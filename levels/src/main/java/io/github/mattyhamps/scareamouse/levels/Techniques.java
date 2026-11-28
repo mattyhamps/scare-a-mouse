@@ -437,6 +437,21 @@ public final class Techniques {
             Tag.CLEAR_PATH, Tag.MOUSE_TURNS, Tag.SPRING);
     /** Everyday building blocks and the most of a room's levels each may use. */
     static final Map<Tag, Double> EVERYDAY = Map.of(Tag.LANE, 0.40, Tag.CATCH, 0.40, Tag.FREEZE, 0.25);
+    /**
+     * Rooms from here to LOOSE_TO allow lane cleared and catch in half their levels (Matt, after playtesting the rebuilt
+     * Library, 28 November 2026): on 9x9 boards every level with 3 or 4 animals to place needs lane blockers, and more
+     * animals made the levels harder where the new tricks on their own didn't. The Library (201-230) keeps 40%.
+     */
+    static final int LOOSE_FROM = 231, LOOSE_TO = 350;
+    static final double LOOSE_SHARE = 0.50;
+
+    /** The share of a room's levels an everyday building block may use, for the room starting at level roomStart. */
+    static double share(Tag g, int roomStart) {
+        if ((g == Tag.LANE || g == Tag.CATCH) && roomStart >= LOOSE_FROM && roomStart <= LOOSE_TO) {
+            return LOOSE_SHARE;
+        }
+        return EVERYDAY.get(g);
+    }
     static final double HEADLINE_SHARE = 1 / 8.0;
     static final int HEADLINE_GAP = 3;
     /** The same puzzle style never comes back within this many levels. */
@@ -450,7 +465,7 @@ public final class Techniques {
      * Rooms rebuilt for the harder castle. Add each room's name here as it's rebuilt: {@code TechniquesTest} then
      * holds it to the repeat limits. Rooms not rebuilt yet are left alone (most of them break the limits today).
      */
-    static final List<String> REBUILT_ROOMS = List.of("Library");
+    static final List<String> REBUILT_ROOMS = List.of("Library", "Study", "Great hall", "Ballroom", "Gallery");
 
     /** A puzzle's style: how many animals you place and which techniques it uses, for example "3: catch, stop". */
     public static String style(Tags t) {
@@ -484,7 +499,7 @@ public final class Techniques {
             }
         }
         for (Map.Entry<Tag, Double> e : EVERYDAY.entrySet()) {
-            int most = (int) Math.floor(count * e.getValue());
+            int most = (int) Math.floor(count * share(e.getKey(), from));
             if (uses.getOrDefault(e.getKey(), 0) > most) {
                 out.add(e.getKey().label + " in " + uses.get(e.getKey()) + " levels (at most " + most + ")");
             }
@@ -509,9 +524,9 @@ public final class Techniques {
     }
 
     /** The most levels of a room of this size that may use a technique (no limit for the rest). */
-    static int most(Tag g, int roomSize) {
+    static int most(Tag g, int roomSize, int roomStart) {
         return HEADLINE.contains(g) ? (int) Math.ceil(roomSize * HEADLINE_SHARE)
-                : EVERYDAY.containsKey(g) ? (int) Math.floor(roomSize * EVERYDAY.get(g)) : Integer.MAX_VALUE;
+                : EVERYDAY.containsKey(g) ? (int) Math.floor(roomSize * share(g, roomStart)) : Integer.MAX_VALUE;
     }
 
     /**
@@ -520,7 +535,7 @@ public final class Techniques {
      * technique than the room may have. {@code LevelsCli make --strict} only keeps candidates that keep the limits, so
      * a room built in order passes {@link #limitProblems} (as long as its recipes leave room for every technique).
      */
-    static String breaks(Tags t, List<Tags> before, int roomSize) {
+    static String breaks(Tags t, List<Tags> before, int roomSize, int roomStart) {
         int n = before.size();
         for (int back = 1; back <= Math.max(HEADLINE_GAP, STYLE_GAP) && back <= n; back++) {
             Tags then = before.get(n - back);
@@ -536,7 +551,7 @@ public final class Techniques {
             }
         }
         for (Tag g : t.tags) {
-            int most = most(g, roomSize);
+            int most = most(g, roomSize, roomStart);
             int used = 0;
             for (Tags b : before) {
                 used += b.tags.contains(g) ? 1 : 0;

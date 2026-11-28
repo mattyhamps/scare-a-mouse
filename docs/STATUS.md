@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 27 November 2026._
+_Last updated: 28 November 2026._
 
 ## Done
 
@@ -240,6 +240,25 @@ _Last updated: 27 November 2026._
   win with fewer animals) with walls or mousetraps, smallest first. Repeat limits: `LevelsCli make` marks down
   candidates that repeat recent styles and headline tricks; `techniques --limits` lists each room's problems;
   rooms in `Techniques.REBUILT_ROOMS` are held to the limits by a test. No levels changed.
+- **The harder castle: the First floor rebuilt (201-350)** (PR #71). Every room keeps the repeat limits
+  (`TechniquesTest`). The table, before and after, is in the pull request.
+  - `Difficulty.score` counts the new techniques: freeze on purpose +3, standoff +3, clear path +2.5, and +1.5
+    for each turn of the mouse after the first. Flames moved from 201 up (the First floor's are now 238, 248, 257,
+    271, 280, 295, 308, 325, 331, 336; the Library has none) and on the floors above; 1-200 kept theirs.
+  - `LevelsCli make --strict` (what `tools/levels/build.sh` runs; `TIMEOUT=420` for slow rooms) only keeps
+    candidates that keep the room's limits, counting the tricks the room's later recipes still need, so a trick a
+    level picks up by chance can't use up a later level's allowance.
+  - The "Standoff!" card is on 203 (`STANDOFF_AT`, checked by a test).
+  - Matt playtested the Library (201-230, about 43 s a level): the 4-animal levels and the freeze on purpose were the
+    slowest; the 2-animal levels with only a new trick were quick. So from 231 to 350 lane cleared and catch may be in
+    half a room's levels (`Techniques.LOOSE_FROM/LOOSE_TO`; the Library keeps 40%), and those rooms have 7-9
+    four-animal levels each. On 9x9 boards every level with 3+ animals needs lane blockers: nothing else built in
+    5 minutes (a freeze on purpose or standoff plus a catch, two catches, three moves, and freeze on purpose +
+    freeze-release + standoff together).
+  - Freeze-on-purpose and standoff levels without blockers, and the wrap-around with a catch, have very few layouts on
+    9x9: after the first two of each they get a red herring or a decoy start, so they don't repeat another level.
+  - Walls only go on kinds of puzzle that build quickly with them (not on freeze on purpose, red herrings, swerve +
+    stop or stop + catch). 350, the boss, is 4 animals (three blockers) with a statue; it took 30 minutes to build.
 
 ## Next
 
@@ -249,10 +268,10 @@ _Last updated: 27 November 2026._
   Capacitor.
 - **The harder castle:** steps 1 and 2 are done (see Done and `docs/HARDER_CASTLE_REPORT.md`). The curve,
   the repeat limits and the order are decided (see the decisions below). The level maker has
-  learned the new techniques (see Done). **Next: rebuild floor by floor from 201**, following the curve and the
-  limits; update `Difficulty.score` for the new techniques first (it doesn't count them yet; changing it moves
-  flames, so it goes with the rebuild), set `STANDOFF_AT` to the first standoff level, and add each rebuilt room
-  to `Techniques.REBUILT_ROOMS`.
+  learned the new techniques (see Done), and the First floor (201-350) is rebuilt. **Next: the Second floor
+  (351-500)** on 10x10 boards, following the curve and the limits, adding each rebuilt room to
+  `Techniques.REBUILT_ROOMS`. Before it, Matt decides whether the 50% lane/catch allowance carries on above the First
+  floor (on 10x10 more kinds of puzzle may build without lane blockers: dry run them first).
 
 1. **The App Store:** ship the finished castle as a phone app called **Mouse in Hole**, as soon as
    possible, on iPhone first and then Android from the same Capacitor project. The plan, Matt's decisions (name, audience, cheese and hints, ads, cheese packs) and the steps
@@ -315,6 +334,9 @@ Notes from Matt's legal and App Store checklist (a separate document):
 - The harder castle's curve (Matt, 27 November 2026): the steeper option, from about 12 at level 201 to about
   17.5 at the Tower top (ordinary levels there about 18.8). 4-animal levels go anywhere they fit, not only on
   flame levels and bosses: Matt wants more difficulty across the board. Breathers and warm-ups stay easy.
+- More animals is the stronger lever for difficulty (Matt's playtest of the rebuilt Library, 28 November 2026):
+  use more 4-animal levels, keep the new tricks for variety (best with 3-4 animals), keep the breathers as they are.
+  Lane cleared and catch may be in 50% of a room's levels from 231 to 350.
 - Repeats (Matt, 27 November 2026): he doesn't want to notice puzzle styles repeating, and wants techniques
   less common wherever possible. The same puzzle style (main trick plus set-up) never within about 8 levels;
   headline tricks at most about 1 in 8-10 and never within 3 levels; lane cleared and catch down to about 40%

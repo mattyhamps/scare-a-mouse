@@ -311,6 +311,9 @@ techniques exist:
   freeze-release from 56% to about 25%.
 - **The builder enforces it:** when choosing among candidates it marks down ones that repeat the styles and
   techniques of the last few levels, and a test fails if a room breaks the limits.
+- **Changed for 231-350 (Matt, 28 November 2026, after playtesting the rebuilt Library):** lane cleared and catch
+  may be in 50% of a room's levels there, because on 9x9 boards every level with 3 or 4 animals needs lane blockers
+  and more animals made levels harder where the new tricks alone didn't. The Library keeps 40%.
 
 Why not 1 in 8-10 for everything: today lane cleared (75%), freeze-release (56%) and catch (55%) are how most
 chains are built, and a hard level uses two or three at once. Holding them to 1 in 10 would leave too few kinds

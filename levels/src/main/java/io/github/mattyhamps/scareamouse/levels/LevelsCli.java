@@ -320,13 +320,14 @@ public final class LevelsCli {
         }
         java.util.Set<Techniques.Tag> mine = asked(recipe);
         final int roomSize = size;
+        final int roomStart = room.start;
         return l -> {
             Techniques.Tags t = Techniques.of(l);
-            if (!t.tags.containsAll(must) || Techniques.breaks(t, before, roomSize) != null) {
+            if (!t.tags.containsAll(must) || Techniques.breaks(t, before, roomSize, roomStart) != null) {
                 return false;
             }
             for (Techniques.Tag g : t.tags) {
-                int most = Techniques.most(g, roomSize);
+                int most = Techniques.most(g, roomSize, roomStart);
                 if (most == Integer.MAX_VALUE) {
                     continue;
                 }
