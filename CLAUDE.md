@@ -41,15 +41,26 @@ into its hole. The levels climb a castle, floor by floor. Owner: Matt (GitHub `m
 Java 21 and Maven, Node 22 for the JavaScript check.
 
 ```
-mvn -B verify                                      # everything except the slow builder test
+mvn -B verify                                      # everything except the two slow suites below
 mvn -B verify -Dbuilder.tests.excluded=none        # also checks every recipe can still be built (slow)
+mvn -B verify -Dfrontier.tests.excluded=none       # also proves the quicker 4/5-animal search (slow)
+mvn -B verify -Dlevels.full=true                   # re-check every level, not just the ones that changed
 node web/test/check-engine.js web/target/site/js/engine.js   # the compiled JavaScript engine
 ```
 
 `mvn verify` puts the playable site in `web/target/site` (serve it over http, for example
 `python -m http.server -d web/target/site`, since the page loads its levels with fetch).
 
-CI runs the builder test only when the physics or the level builder change (see `.github/workflows/ci.yml`).
+LevelsTest only re-checks a level's rules when the level, its rules or the checker's code changed: the
+fingerprints of levels that passed are in `.cache/` (gitignored). If the checker starts using another class,
+add it to `Fingerprints.CODE`.
+
+CI (`.github/workflows/ci.yml`) publishes a pull request's preview as soon as the site builds and the physics
+tests and `check-engine.js` pass. The slow tests run alongside in their own jobs, and the pull request shows red
+if any fail: the levels split over 4 jobs (a push to main checks every level), the builder test only when the
+physics or the level builder change, and FrontierSearchTest only when it, `LevelChecker` or the engine change.
+The live site publishes from main only after every test passed. Running Actions by hand can force the slow
+tests on or off. Leave the full runs to CI.
 
 ## Making levels
 

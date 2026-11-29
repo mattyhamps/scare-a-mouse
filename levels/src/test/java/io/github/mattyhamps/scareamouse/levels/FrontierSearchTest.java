@@ -10,41 +10,65 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Test;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * The quicker search for 4 and 5 animals ({@link FrontierSearch}) must find the same winning placements as
  * trying every square. Checked on real levels, on those levels with one board piece taken away (the checker's
  * clutter rule asks about those), and with one animal fewer in the hand.
+ *
+ * It's slow, and it only proves the quicker search is right, so it runs only when asked
+ * (-Dfrontier.tests.excluded=none): CI runs it when FrontierSearch or the engine changes. Each sampled level is
+ * its own test, so they run in parallel, and CI can split them across jobs (-Dtest.shard, see Shard).
  */
+@org.junit.jupiter.api.Tag("frontier")
 class FrontierSearchTest {
-    @Test
-    void findsTheSamePlacementsAsTryingEverySquare() throws Exception {
-        List<Level> levels = Level.listFromJson(new String(Files.readAllBytes(Paths.get("../data/levels.json")), StandardCharsets.UTF_8));
+    static List<Level> levels;
+
+    @BeforeAll
+    static void load() throws Exception {
+        levels = read();
+    }
+
+    static List<Level> read() throws java.io.IOException {
+        return Level.listFromJson(new String(Files.readAllBytes(Paths.get("../data/levels.json")), StandardCharsets.UTF_8));
+    }
+
+    /** Every 9th level: 1, 10, 19, ... */
+    static IntStream sampled() throws java.io.IOException {
+        int size = read().size();
+        int[] ns = IntStream.iterate(1, n -> n + 9).limit((size + 8) / 9).toArray();
+        return IntStream.range(0, ns.length).filter(Shard::mine).map(k -> ns[k]);
+    }
+
+    @ParameterizedTest(name = "level {0}")
+    @MethodSource("sampled")
+    void findsTheSamePlacementsAsTryingEverySquare(int n) {
         int compared = 0;
-        for (int n = 1; n <= levels.size(); n += 9) {
-            Level level = levels.get(n - 1);
-            List<Level> variants = new ArrayList<>();
-            variants.add(level);
-            for (int i = 1; i < level.fixed.size(); i += 2) {
-                variants.add(level.withoutFixed(i));
-            }
-            for (int i = 0; i < level.walls.size(); i++) {
-                variants.add(level.withoutWall(i));
-            }
-            for (int i = 0; i < level.traps.size(); i++) {
-                variants.add(level.withoutTrap(i));
-            }
-            for (Level v : variants) {
-                for (List<Animal> hand : hands(level.inventory)) {
-                    for (int cap : new int[] {1, 2, 12}) {
-                        compare(n, v, hand, cap);
-                        compared++;
-                    }
+        Level level = levels.get(n - 1);
+        List<Level> variants = new ArrayList<>();
+        variants.add(level);
+        for (int i = 1; i < level.fixed.size(); i += 2) {
+            variants.add(level.withoutFixed(i));
+        }
+        for (int i = 0; i < level.walls.size(); i++) {
+            variants.add(level.withoutWall(i));
+        }
+        for (int i = 0; i < level.traps.size(); i++) {
+            variants.add(level.withoutTrap(i));
+        }
+        for (Level v : variants) {
+            for (List<Animal> hand : hands(level.inventory)) {
+                for (int cap : new int[] {1, 2, 12}) {
+                    compare(n, v, hand, cap);
+                    compared++;
                 }
             }
         }
-        System.out.println("FrontierSearchTest: " + compared + " searches agree");
+        assertEquals(true, compared > 0, "level " + n + ": nothing compared");
     }
 
     /** The level's hand, and the hand with each animal left out. */
