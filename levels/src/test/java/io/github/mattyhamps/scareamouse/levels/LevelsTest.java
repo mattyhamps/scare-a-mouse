@@ -1,6 +1,7 @@
 package io.github.mattyhamps.scareamouse.levels;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -116,13 +117,21 @@ class LevelsTest {
         }
     }
 
-    /** Flames up to 350 only go on levels clearly harder than level 491, Matt's average castle level. */
+    /** Each floor has a flame on its 10 hardest levels (Matt), never on a boss. */
     @Test
-    void flamesAreClearlyHarderThanAnAverageLevel() {
-        for (int n : Difficulty.hardLevels(levels)) {
-            if (n <= Difficulty.FLAME_BAR_TO) {
-                assertTrue(Difficulty.score(levels.get(n - 1)) >= Difficulty.TARGET + Difficulty.FLAME_MARGIN, "flame on level " + n);
+    void eachFloorHasTenFlames() {
+        List<Integer> hard = Difficulty.hardLevels(levels);
+        int from = 1;
+        for (int end : Difficulty.FLOOR_ENDS) {
+            if (end > levels.size()) {
+                break;
             }
+            final int lo = from;
+            assertEquals(Difficulty.FLAMES_PER_FLOOR, hard.stream().filter(n -> n >= lo && n <= end).count(), "flames on levels " + lo + "-" + end);
+            from = end + 1;
+        }
+        for (int boss : Recipe.BOSSES) {
+            assertFalse(hard.contains(boss), "a flame on boss " + boss);
         }
     }
 

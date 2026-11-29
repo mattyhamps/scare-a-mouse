@@ -280,9 +280,10 @@ _Last updated: 28 November 2026._
   - All 80 levels have new names that fit their rooms. Average scores: Orchard 6.3, Stables 8.4, Moat bridge 10.4, Gate
     13.5 (before 5.7, 7.6, 9.1, 9.2). Level 719 became "Dress Form" (its flame made "Dressmaker's Dummy" too wide at 360px).
   - **Difficulty target (Matt):** level 491 "Drill Yard" (score 16.5) should be an average level of the 10x10 castle,
-    from the Cellars up (`Difficulty.TARGET`). Flames only go on levels clearly harder than that, 3 or more above
-    (`Difficulty.FLAME_MARGIN`); for now that applies up to 350, and the floors above keep their flames until rebuilt.
-    Breathers stay well below.
+    from the Cellars up (`Difficulty.TARGET`). Breathers stay well below it.
+  - **Flames: the 10 hardest levels of each floor** (Matt), never a boss (`Difficulty.FLAMES_PER_FLOOR`, `FLOOR_ENDS`;
+    the Towers and roof and the Tower top count as one floor). The Outside's flames are now 60, 71, 73, 76, 85, 88, 92,
+    93, 97 and 99; the Cellars' 105-190; the floors above already had 10 each and keep theirs. A test checks it.
   - Saved progress isn't migrated (no real players yet; Matt resets his own).
 
 ## Next
