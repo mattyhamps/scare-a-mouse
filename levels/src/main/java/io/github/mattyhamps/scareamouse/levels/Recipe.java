@@ -435,167 +435,168 @@ public final class Recipe {
             case 198: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE).withWalls(2, 4);
             case 199: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4);
             case 200: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4); // boss
-            // 201-260: the Library, the first 9x9 boards. A smidge harder than the Kitchens (more levels with
-            // 3 animals in your hand), about half already moving, and about 1 in 5 levels with 1-3 bookshelves.
-            case 201: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 202: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP);
-            case 203: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP);
-            case 204: return new Recipe(Animal.LION, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 205: return new Recipe(Animal.ELEPHANT, 1, false, "New: bookshelves! Like the counters, animals can't run through them.", Trick.WAITING_RUNNER).withWalls(1, 3);
-            case 206: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH);
-            case 207: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 208: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH);
-            case 209: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withWalls(1, 3);
-            case 210: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH);
-            case 211: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.STOP);
-            case 212: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP);
-            case 213: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1);
-            case 214: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 215: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH);
-            case 216: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE);
-            case 217: return new Recipe(Animal.LION, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 218: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.CATCH);
-            case 219: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
-            case 220: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1);
-            case 221: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 222: return new Recipe(Animal.LION, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 223: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP);
-            case 224: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1);
-            case 225: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
-            case 226: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.STOP);
-            case 227: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 228: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH);
-            case 229: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 230: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE).withWalls(1, 3);
-            case 231: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP);
-            case 232: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 233: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH);
-            case 234: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH);
-            case 235: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 236: return new Recipe(Animal.BEAR, 1, false, "", Trick.PLAIN).withWalls(1, 3);
-            case 237: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.CATCH).withWalls(1, 3);
-            case 238: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
-            case 239: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            // 201-230: the Library, the first 9x9 boards. Rebuilt for the harder castle (docs/HARDER_CASTLE.md): each room
+            // keeps the repeat limits (no puzzle style within 8 levels, headline tricks at most 4 times and never within
+            // 3 levels, lane cleared and catch in at most 12 levels, freeze-release in at most 7), checked by
+            // TechniquesTest and kept by `LevelsCli make --strict`. 203 is the first standoff on purpose (its card).
+            // Breathers (one animal: a red herring, the mouse turning) come at the start of a room and after a hard
+            // stretch. Walls (bookshelves) in about 1 level in 5, only on kinds of puzzle that build quickly with them.
+            case 201: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 202: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.STOP);
+            case 203: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
+            case 204: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withHerrings(1, 0);
+            case 205: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3).withTip("New: bookshelves! Like the counters, animals can't run through them.");
+            case 206: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 207: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN);
+            case 208: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 209: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 210: return new Recipe(Animal.LION, 3, false, "", Trick.PLAIN);
+            case 211: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
+            case 212: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH);
+            case 213: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 214: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withHerrings(1, 0);
+            case 215: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
+            case 216: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3);
+            case 217: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 218: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 219: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN);
+            case 220: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.STOP).withWalls(1, 3);
+            case 221: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 222: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 223: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 224: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withMouseTurns(2);
+            case 225: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
+            case 226: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.STOP);
+            case 227: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withHerrings(1, 0);
+            case 228: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN).withHerrings(1, 0);
+            case 229: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMouseTurns(2);
+            case 230: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // tougher
+            // 231-260: the Study (walls are bookshelves too). From here to 350 lane cleared and catch may be in half a room's
+            // levels (Matt, after playtesting the Library: more animals made levels harder, the new tricks on their own
+            // didn't), so most lane-blocker levels have 4 animals to place, and the new tricks come with blockers too.
+            case 231: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE, Trick.WAITING_RUNNER);
+            case 232: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
+            case 233: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 234: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 235: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 236: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 237: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 238: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
+            case 239: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.STOP);
             case 240: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 241: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1);
-            case 242: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH);
-            case 243: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 244: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE);
-            case 245: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 246: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 247: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
-            case 248: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 249: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE).withWalls(1, 3);
-            case 250: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH);
-            case 251: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 252: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE);
-            case 253: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 254: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE);
-            case 255: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.CATCH).withWalls(1, 3);
-            case 256: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withWalls(1, 3);
-            case 257: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP);
-            case 258: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 259: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.STOP);
-            case 260: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH); // tougher
-            // 261-290: the Great hall (9x9). About as hard as the Study; about half already moving, and about
-            // 1 in 5 levels with walls (drawn as banquet tables).
-            case 261: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 262: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH);
-            case 263: return new Recipe(Animal.ELEPHANT, 1, false, "New: banquet tables! Animals can't run through them.", Trick.WAITING_RUNNER).withWalls(1, 3);
-            case 264: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 265: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP);
-            case 266: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1);
-            case 267: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.CATCH);
-            case 268: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 269: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
-            case 270: return new Recipe(Animal.LION, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 271: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE);
-            case 272: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 273: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP);
-            case 274: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE).withWalls(1, 3);
-            case 275: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1);
-            case 276: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH);
-            case 277: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 278: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.STOP);
-            case 279: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
-            case 280: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH);
-            case 281: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 282: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP);
-            case 283: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withCatches(1);
-            case 284: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH);
-            case 285: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 286: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE);
-            case 287: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 288: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.CATCH);
-            case 289: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withMoves(Move.CATCH).withWalls(1, 3);
-            case 290: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH); // tougher
-            // 291-320: the Ballroom. A bit harder: more levels steered with two animals, more blockers in the
-            // mouse's way (cats and dogs, so the animals you place stay varied). About half already moving;
-            // about 1 in 5 with walls (marble pillars). Hands vary from 1 to 3 animals.
-            case 291: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP);
-            case 292: return new Recipe(Animal.CAT, 2, true, "", Trick.PLAIN); // starts with a cat: the chain wraps round through the elephant
-            case 293: return new Recipe(Animal.LION, 1, false, "New: marble pillars! Animals can't run through them.", Trick.PLAIN).withWalls(1, 3);
-            case 294: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH);
-            case 295: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withCatches(1);
-            case 296: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
-            case 297: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 298: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 299: return new Recipe(Animal.CAT, 0, true, "", Trick.FREEZE_RELEASE).withCatches(1); // starts with a cat: the chain wraps round through the elephant
-            case 300: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.STOP);
-            case 301: return new Recipe(Animal.LION, 2, false, "", Trick.PLAIN).withBlockers(Animal.CAT, Animal.DOG);
-            case 302: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP);
-            case 303: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.CATCH);
-            case 304: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE).withWalls(1, 3);
-            case 305: return new Recipe(Animal.CAT, 1, true, "", Trick.PLAIN).withCatches(1); // starts with a cat: the chain wraps round through the elephant
-            case 306: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.STOP);
-            case 307: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE);
-            case 308: return new Recipe(Animal.LION, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 309: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 310: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH);
-            case 311: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withCatches(1);
-            case 312: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP);
-            case 313: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.CATCH);
-            case 314: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE); // starts with a cat: the chain wraps round through the elephant
-            case 315: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH).withWalls(1, 3);
-            case 316: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.STOP);
-            case 317: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG);
-            case 318: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE);
-            case 319: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 320: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH); // tougher
-            // 321-350: the Gallery. Harder again: more blockers and two-animal moves. Still boards start with an
-            // elephant or a lion (the only starts the builder manages on 9x9), and more levels are steered
-            // with a catch or a stop, which is how cats and dogs get into your hand. About 1 in 5
-            // with walls (statues). 350 is the First floor's boss.
-            case 321: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 322: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE);
-            case 323: return new Recipe(Animal.LION, 2, false, "New: statues! Animals can't run through them.", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 324: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.CATCH);
-            case 325: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE);
-            case 326: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
-            case 327: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 328: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP).withWalls(1, 3);
-            case 329: return new Recipe(Animal.CAT, 2, true, "", Trick.PLAIN); // starts with a cat: the chain wraps round through the elephant
-            case 330: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 331: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.CATCH);
-            case 332: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE);
-            case 333: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.STOP);
-            case 334: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
-            case 335: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
-            case 336: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN);
-            case 337: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 338: return new Recipe(Animal.CAT, 1, true, "", Trick.PLAIN).withCatches(1); // starts with a cat: the chain wraps round through the elephant
-            case 339: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
-            case 340: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH);
-            case 341: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE);
-            case 342: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 343: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 344: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN);
-            case 345: return new Recipe(Animal.CAT, 1, true, "", Trick.PLAIN).withWalls(1, 3); // starts with a cat: the chain wraps round through the elephant
-            case 346: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.CATCH);
-            case 347: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN);
-            case 348: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withBlockers(Animal.CAT, Animal.DOG).withMoves(Move.SWERVE, Move.CATCH);
-            case 349: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE); // starts with a cat: the chain wraps round through the elephant
-            case 350: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4); // boss
+            case 241: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 242: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE);
+            case 243: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE).withHerrings(1, 1);
+            case 244: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
+            case 245: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN).withHerrings(0, 1);
+            case 246: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
+            case 247: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP);
+            case 248: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1);
+            case 249: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH);
+            case 250: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 251: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 252: return new Recipe(Animal.CAT, 1, true, "", Trick.PLAIN).withCatches(1);
+            case 253: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withHerrings(1, 0);
+            case 254: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1);
+            case 255: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withCatches(1);
+            case 256: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 257: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1);
+            case 258: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 259: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
+            case 260: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // tougher
+            // 261-290: the Great hall, walls are banquet tables.
+            case 261: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE).withHerrings(1, 1);
+            case 262: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
+            case 263: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3).withTip("New: banquet tables! Animals can't run through them.");
+            case 264: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN).withHerrings(1, 1);
+            case 265: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1);
+            case 266: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP).withWalls(1, 3);
+            case 267: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 268: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withHerrings(0, 1);
+            case 269: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 270: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 271: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 272: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH);
+            case 273: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withMouseTurns(2);
+            case 274: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(2, 4);
+            case 275: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.STOP);
+            case 276: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withCatches(1);
+            case 277: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 278: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 279: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 280: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
+            case 281: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 282: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2);
+            case 283: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withHerrings(1, 0);
+            case 284: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1);
+            case 285: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withHerrings(1, 1);
+            case 286: return new Recipe(Animal.CAT, 1, true, "", Trick.PLAIN).withCatches(1).withHerrings(1, 0);
+            case 287: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 288: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN);
+            case 289: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 290: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // tougher
+            // 291-320: the Ballroom, walls are marble pillars.
+            case 291: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1);
+            case 292: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 293: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3).withTip("New: marble pillars! Animals can't run through them.");
+            case 294: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.STOP);
+            case 295: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
+            case 296: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 297: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 298: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 299: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMoves(Move.CATCH);
+            case 300: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 301: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
+            case 302: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN).withHerrings(1, 0);
+            case 303: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withMouseTurns(3);
+            case 304: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 305: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 306: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 307: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 308: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
+            case 309: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 310: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1);
+            case 311: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP);
+            case 312: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(2, 4);
+            case 313: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withMouseTurns(2);
+            case 314: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
+            case 315: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH);
+            case 316: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 317: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 318: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
+            case 319: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 320: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1); // tougher
+            // 321-350: the Gallery, walls are statues. 350 is the First floor's boss: 4 animals and 2-4 walls.
+            case 321: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE, Trick.WAITING_RUNNER);
+            case 322: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(2, 4);
+            case 323: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3).withTip("New: statues! Animals can't run through them.");
+            case 324: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.STOP);
+            case 325: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1);
+            case 326: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withHerrings(1, 0);
+            case 327: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 328: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 329: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 330: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.SWERVE);
+            case 331: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withCatches(1);
+            case 332: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN).withHerrings(0, 1);
+            case 333: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withMouseTurns(3);
+            case 334: return new Recipe(Animal.LION, 2, false, "", Trick.PLAIN).withHerrings(0, 1);
+            case 335: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.STOP).withWalls(1, 3);
+            case 336: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
+            case 337: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.CATCH);
+            case 338: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1);
+            case 339: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 340: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 341: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH);
+            case 342: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withCatches(1);
+            case 343: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withMouseTurns(3);
+            case 344: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
+            case 345: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH);
+            case 346: return new Recipe(Animal.CAT, 1, true, "", Trick.PLAIN).withCatches(1).withHerrings(1, 0);
+            case 347: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withHerrings(1, 1);
+            case 348: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withCatches(1);
+            case 349: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withMouseTurns(2);
+            case 350: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN).withWalls(1, 3); // boss
             // 351-390: the Chapel, the first 10x10 boards. Eases in (about like the Great hall), about half already
             // moving, about 1 in 5 with walls (pews). Starts mix elephants, lions and cats (wrap-around chains).
             case 351: return new Recipe(Animal.LION, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
