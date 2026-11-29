@@ -286,15 +286,19 @@ _Last updated: 28 November 2026._
     93, 97 and 99; the Cellars' 105-190; the floors above already had 10 each and keep theirs. A test checks it.
   - Saved progress isn't migrated (no real players yet; Matt resets his own).
 
+- **Cheese starts at the castle (level 101)**, stage 2 of the restructure (Matt, 28 November 2026). Before 101 there's
+  no cheese counter, no Hint button and no cheese earned (the Reset and Go buttons share the row), so the Outside is
+  played on your own. Level 101 shows a "Cheese!" card with a gift of 6 cheese (one full hint, given once:
+  `CHEESE_FROM`, `CHEESE_GIFT`, saved as `cm_gift`), and the "Stuck?" how-to-play card's text moved into it. From
+  101: 1 cheese a win with no hints, 3 a boss, 2 for clearing a room; hints still cost 3 and 3 more. Old balances
+  aren't worked out again (no real players yet).
 ## Next
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
-1. The Outside teaches every trick (this pull request, see Done).
-2. Cheese starts at the castle: before 101 no cheese earned, no cheese counter and no Hint button; at 101 a "Cheese!"
-   card with a gift of 6 cheese (one full hint), and the "Stuck?" how-to-play card's text moves into it. `HINT_PRICE`
-   stays [3, 3], 1 cheese a win, 3 a boss. (Mockups shown to Matt.)
+1. The Outside teaches every trick (#72, merged).
+2. Cheese starts at the castle (this pull request, see Done).
 3. The Cellars (101-200) rebuilt at 10x10, average about 16.5 (level 491), 4-animal levels and mixed techniques,
-   breathers about 1 in 8-10, flames only clearly above 16.5.
+   breathers about 1 in 8-10; the flames are its 10 hardest levels.
 4. The First floor (201-350) rebuilt the same way at 10x10 (it is 9x9 now, from #71).
 Then the rest of the harder castle (`docs/HARDER_CASTLE.md`), and the App Store steps (`docs/APP_STORE.md`, next is
 step 2, Capacitor).
@@ -353,7 +357,7 @@ Notes from Matt's legal and App Store checklist (a separate document):
 - The game's name is **Mouse in Hole** (store, app and everything players see). It ships on iPhone first,
   then Android (Google Play), from one Capacitor project. It's for puzzle fans aged
   about 15–45, with plain, friendly text. Matt publishes as an individual. (November 2026)
-- Hints cost 3 cheese for the shaded area and 3 more for the exact square, and new players start with 0
+- Cheese and hints start at the castle (101, with a gift of 6). Hints cost 3 cheese for the shaded area and 3 more for the exact square, and new players start with 0
   cheese. Flame levels only show that they're harder; they pay the same 1 cheese as any level (bosses
   still pay 3). A hint by ad is always available, rewarded ads only. Cheese packs are how players skip ads. There's
   no "remove ads" purchase and no unlimited hints, so cheese keeps its value. Details in `docs/APP_STORE.md`.
