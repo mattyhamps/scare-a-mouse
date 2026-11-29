@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 28 November 2026._
+_Last updated: 29 November 2026._
 
 ## Done
 
@@ -300,14 +300,21 @@ _Last updated: 28 November 2026._
   single-threaded test, the slowest part of every run) and runs only when it, `LevelChecker` or the engine change,
   over 3 jobs; the builder test also runs over 3. The live site publishes only after every test passed. Before:
   about 40 minutes for any pull request, preview included.
+- **The Cellars (101-200) and the First floor (201-350) rebuilt at 10x10**, stages 3 and 4 of the restructure, in
+  one pull request (Matt, 29 November 2026). Every board from 61 on is now 10x10. About a third of the levels have 4
+  animals to place, walls come more often (every Kitchens level has counters), and some levels have a red herring
+  or a decoy start. Breathers are a step easier than their neighbours, not easy. Room averages (an average castle
+  level, 491 "Drill Yard", is 16.5): Storeroom 16.3, Wine cellar 17.3, Dungeon 17.7, Kitchens 17.8; Library 17.2,
+  Study 17.2, Great hall 16.8, Ballroom 17.3, Gallery 17.0 (the Cellars 17.4, the First floor 17.1). The Cellars
+  ramp as planned; the First floor came out flatter than the planned 17.5 to 18.5. The Cellars levels have new
+  names; the First floor keeps its names. Rule changes in the level maker: no lane-cleared cap in 10x10 castle
+  rooms, and a puzzle that mixes two or more tricks neither counts toward nor is blocked by the per-trick limits
+  (the 8-level style rule still applies). All nine rooms are held to the repeat limits (`Techniques.REBUILT_ROOMS`).
 ## Next
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
-1. The Outside teaches every trick (#72, merged).
-2. Cheese starts at the castle (this pull request, see Done).
-3. The Cellars (101-200) rebuilt at 10x10, average about 16.5 (level 491), 4-animal levels and mixed techniques,
-   breathers about 1 in 8-10; the flames are its 10 hardest levels.
-4. The First floor (201-350) rebuilt the same way at 10x10 (it is 9x9 now, from #71).
+the Outside (#72), cheese from 101 (#73) and quicker CI (#74) are merged; the Cellars and the First floor are this
+pull request. Next in the stack: the Second floor (351-500) rebuilt the same way, carrying the ramp on.
 Then the rest of the harder castle (`docs/HARDER_CASTLE.md`), and the App Store steps (`docs/APP_STORE.md`, next is
 step 2, Capacitor).
 
@@ -389,10 +396,11 @@ Notes from Matt's legal and App Store checklist (a separate document):
 
 - A level's pop-up card shows every time the level is opened (Matt: so it can be read again).
 - Boards: the Meadow 7x7, Orchard 8x8, Stables 9x9, then 10x10 from the Moat bridge (61) on, the whole castle included
-  (Matt, 28 November 2026; the First floor is still 9x9 until stage 4 rebuilds it).
+  (Matt, 28 November 2026).
 - Each floor is about as hard as the one before, with a mix of easier and harder levels; the toughest
   get a flame. Rooms of about 30 levels.
-- Walls: about 1 level in 5 has walls in each room (about 6 of 30), spread through the room.
+- Walls: about 1 level in 5 has walls in each room (about 6 of 30), spread through the room. From the Cellars on
+  they come more often (Matt, 29 November 2026: they help the difficulty).
 - A new piece starts at the beginning of a room with a pop-up card and easy levels, and is used
   sparingly afterwards.
 - New pieces ramp up slowly. The first turn-tile test levels jumped from very easy to very hard ("0 to
