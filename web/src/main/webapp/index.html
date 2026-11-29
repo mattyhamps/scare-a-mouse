@@ -379,6 +379,7 @@
   .piece.used{opacity:.25;cursor:default}
   .tray .empty{color:var(--muted);font-size:14px}
   .controls{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}
+  .controls.nohint{grid-template-columns:1fr 1.4fr}  /* before the castle there's no Hint button */
   .controls .btn{white-space:nowrap;padding-left:6px;padding-right:6px}
   /* short screens (a phone's browser): tighter spacing, so more of the height goes to the board */
   @media (max-height:760px){
@@ -408,6 +409,8 @@
   .guide-art .g-sq{width:40px;height:40px;border-radius:6px;background:#e7dcc6;box-shadow:inset 0 0 0 2px #b9a98d;animation:none}
   .guide-art .g-flip svg{transform:scaleX(-1)}
   .guide-art .g-go{font:700 18px Fredoka,system-ui;color:#1d3a10;background:#8fd16a;border-radius:10px;padding:8px 12px;animation:none}
+  .guide-art .g-gift{font:700 26px Fredoka,system-ui;color:#b8862a}
+  .controls .btn[hidden],.cheese[hidden]{display:none}
   .guide-art .g-pew,.guide-art .g-rock,.guide-art .g-maptable,.guide-art .g-rack,.guide-art .g-table,.guide-art .g-pillar,.guide-art .g-statue,.guide-art .g-crate,.guide-art .g-block,.guide-art .g-palm,.guide-art .g-tub,.guide-art .g-stand{position:relative;width:56px;height:56px;animation:none}
   .guide-art .g-counter,.guide-art .g-shelf{position:relative;width:56px;height:56px;animation:none}
   .card.guide h3{margin:0 0 6px}
@@ -944,13 +947,15 @@ Promise.all([
   let seenRooms = store.get('cm_seen_rooms', null), seenAreas = store.get('cm_seen_areas', null);
   if (!seenRooms) { seenRooms = []; for (let r=0; roomExists(r); r++) if (roomReached(r)) seenRooms.push(r); store.set('cm_seen_rooms', seenRooms); }
   if (!doorsSeen) { doorsSeen = []; for (let r=0; roomExists(r); r++) if (roomCleared(r)) doorsSeen.push(r); store.set('cm_doors2', doorsSeen); }
-  // Cheese is scarce: a level solved the first time with no hints earns 1 (a boss level 3; nothing
-  // if you used a hint), and clearing a room earns 2. It buys hints (see HINT_PRICE below).
-  // New players start with 0; players with progress from before cheese existed get it worked out
-  // the same way. Balances saved under the old rules are kept. (docs/APP_STORE.md, Matt's decisions)
+  // Cheese starts at the castle (Matt): before level 101 there's no cheese, no counter and no Hint button,
+  // so the Outside is played on your own. Level 101's card gives a gift of 6 (once) and explains hints.
+  // From there a level solved the first time with no hints earns 1 (a boss level 3; nothing if you used a
+  // hint), and clearing a room earns 2. It buys hints (see HINT_PRICE below). (docs/APP_STORE.md)
+  const CHEESE_FROM = 100, CHEESE_GIFT = 6;   // level 101, the first level in the castle
+  const hasCheese = i => i >= CHEESE_FROM;
   const START_CHEESE = 0;
   let cheese = store.get('cm_cheese', null);
-  if (cheese === null) { let c = START_CHEESE; for (let r=0; roomExists(r); r++) if (roomCleared(r)) c += 2; cheese = c + doneCount(); store.set('cm_cheese', cheese); }
+  if (cheese === null) { cheese = START_CHEESE; store.set('cm_cheese', cheese); }
   // Hints are bought per animal: tap one of your animals, then Hint. Its first hint costs 3 and shades the
   // patch of board it goes in; its second costs 3 more and lights up its exact square. If the animal is already
   // on its right square, the hint confirms that instead (same price), and that animal needs no more hints.
@@ -962,7 +967,7 @@ Promise.all([
     for (const k in old) { const lvl = LEVELS.find(l => levelKey(l) === k); if (!lvl) continue;
       hintBook[k] = { h: lvl.solution.map((_, j) => Math.max(0, Math.min(2, old[k] - 2 * j))), c: lvl.solution.map(() => false) }; }
     store.set('cm_hints3', hintBook); }
-  function showCheese(bump){ const e=$('cheese'); e.innerHTML=`${icon('cheese', 16)} ${cheese}`; if(bump){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
+  function showCheese(bump){ const e=$('cheese'); e.hidden = !hasCheese(li); e.innerHTML=`${icon('cheese', 16)} ${cheese}`; if(bump){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
   function addCheese(n){ cheese = Math.max(0, cheese + n); store.set('cm_cheese', cheese); showCheese(n > 0); }
   if (!seenAreas) { seenAreas = AREAS.map((_,a)=>a).filter(a => roomsOf(a).length && areaReached(a)); store.set('cm_seen_areas', seenAreas); }
   const markSeen = () => {
@@ -1798,9 +1803,10 @@ Promise.all([
       text: 'Tap an animal in your hand, then tap a square to place it. When you\'re ready, press Go and watch!' },
     { art: `<span class="g-wall"></span><span>${art('cat',44)}</span><span>${icon('snow',34)}</span>`, title: 'Good to know',
       text: 'Running animals stop at walls and at the edge of the board. An animal touching two animals it fears freezes until one of them moves away.' },
-    { art: `<span>${icon('cheese',44)}</span><span>${icon('arrow',26)}</span><span class="g-go">Hint</span>`, title: 'Stuck?',
-      text: `Spend cheese on a hint. You earn cheese by solving levels without hints. A hint costs ${HINT_PRICE[0]} cheese, and ${HINT_PRICE[1]} more shows the exact square.` },
   ];
+  // The castle's first level brings in cheese and hints (Matt): its card gives the gift, once.
+  const CHEESE_CARD = { art: `<span>${icon('cheese',44)}</span><span class="g-gift">+${CHEESE_GIFT}</span><span>${icon('arrow',26)}</span><span class="g-go">Hint</span>`, title: 'Cheese!',
+    text: `Welcome to the castle! Here are ${CHEESE_GIFT} cheese to start. Stuck? Spend cheese on a hint: ${HINT_PRICE[0]} cheese shades where an animal goes, and ${HINT_PRICE[1]} more shows the exact square. Solve levels without hints to earn more.` };
   // Standoffs (rule 4) aren't a new piece, but a level that needs one on purpose would be unfair without it (Matt):
   // the card shows on the first such level. STANDOFF_AT is that level's index; it's set when the castle is rebuilt.
   const STANDOFF_CARD = { art: `<span>${art('dog',40)}</span><span>${icon('arrow',22)}</span><span class="g-sq"></span><span class="g-flip">${icon('arrow',22)}</span><span>${art('bear',40)}</span>`,
@@ -1860,6 +1866,7 @@ Promise.all([
   function showNewCard(i) {
     const top = ROOMS.length - 1;
     if (NEW_CARDS[i]) showGuide([NEW_CARDS[i]]);
+    else if (i === CHEESE_FROM) showGuide([CHEESE_CARD], () => { if (!store.get('cm_gift', false)) { store.set('cm_gift', true); addCheese(CHEESE_GIFT); } });
     else if (STANDOFF_AT !== null && i === STANDOFF_AT) showGuide([STANDOFF_CARD]);
     else if (!DEMO && i === room(top).end - 1 && roomCleared(top)) showGuide([FINALE_CARD]);
   }
@@ -1986,6 +1993,7 @@ Promise.all([
   function updateButtons(){
     $('goBtn').disabled = mode==='running' || mode==='replay';
     const j = hintTarget(), price = j === null ? 0 : hintPrice(j);
+    $('hintBtn').hidden = !hasCheese(li); $('hintBtn').parentElement.classList.toggle('nohint', !hasCheese(li));
     $('hintBtn').disabled = mode!=='edit' || !price;
     $('hintBtn').innerHTML = price ? `Hint · ${price} ${icon('cheese', 18)}` : 'Hint';
     $('resetBtn').disabled = mode==='running' || mode==='replay' || (mode==='edit' && !placed.length);
@@ -2116,9 +2124,9 @@ Promise.all([
       renderDots();
       const last = li===LEVELS.length-1, cleared = !wasCleared && roomCleared(rIdx);
       // Cheese for a first solve: 1 with no hints (3 on a boss level), none with; +2 for clearing a room.
-      const forLevel = first && !hintShown ? (isBoss(li) ? 3 : 1) : 0, earned = forLevel + (cleared ? 2 : 0);
+      const paid = hasCheese(li), forLevel = paid && first && !hintShown ? (isBoss(li) ? 3 : 1) : 0, earned = forLevel + (paid && cleared ? 2 : 0);
       if (earned) setTimeout(() => addCheese(earned), 600);
-      const cheeseLine = !first ? '' : earned ? ` +${earned} cheese` + (cleared && forLevel ? ` (${forLevel} + 2 for the room)` : cleared ? ' for the room' : '')
+      const cheeseLine = !first || !paid ? '' : earned ? ` +${earned} cheese` + (cleared && forLevel ? ` (${forLevel} + 2 for the room)` : cleared ? ' for the room' : '')
         : ' Solve without hints to earn cheese.';
       const badge = isBoss(li) ? icon('crown', 40) : isHard(li) ? icon('flame', 40) : '';
       $('winBig').innerHTML = cleared ? badge + icon('door', 72) + icon('sparkle', 30) : badge + art('mouse', 64) + holeArt(70);
@@ -2284,6 +2292,7 @@ Promise.all([
     toast(`This hint costs ${cost} cheese. Solve levels without hints to earn more.`);
   }
   function hint(){
+    if (!hasCheese(li)) return;
     if(mode==='failed') backToStart();
     if(mode!=='edit') return;
     const sol=L.solution, j = hintTarget();
@@ -2460,7 +2469,7 @@ Promise.all([
     const b=$('resetProgress');
     if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='Tap again to erase all progress'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('armed'); b.textContent='Reset progress (testing)'; },3000); return; }
     clearTimeout(b._t); b.classList.remove('armed'); b.textContent='Reset progress (testing)';
-    solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
+    solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
   };
   $('picker').onclick=e=>{ if(e.target.id==='picker') { endTrip(); $('picker').classList.remove('show'); } };
   $('goBtn').onclick=go; $('resetBtn').onclick=reset; $('hintBtn').onclick=hint;

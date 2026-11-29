@@ -23,8 +23,9 @@ show screenshots of visual changes first, as usual.
   runners or Codemagic) and upload to TestFlight. Matt tests on his iPhone.
 - **How the game earns:**
   - **Hints cost cheese:** 3 for the shaded area, 3 more for the exact square (one animal fully shown = 6).
-  - **New players start with 0 cheese.** The first levels are easy, so everyone has about 20 by level 20.
-  - **Earning:** 1 per first solve with no hints, 3 on a boss, and 2 for clearing a room. Flame levels
+  - **Cheese starts at the castle (level 101):** no cheese or hints in the Outside (1-100), then a gift of 6
+    on level 101's "Cheese!" card (Matt, 28 November 2026).
+  - **Earning (from 101):** 1 per first solve with no hints, 3 on a boss, and 2 for clearing a room. Flame levels
     still show that they're extra hard (the flame on the map, by the level number and in the tip) but pay
     the same 1 cheese as any other level (Matt). Using any hint on a level means that level earns nothing.
   - **A hint by ad is always there.** When a player can't afford a hint, the hint button offers "Watch an ad
