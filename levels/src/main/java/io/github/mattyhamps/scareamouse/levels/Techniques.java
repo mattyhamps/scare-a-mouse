@@ -567,6 +567,11 @@ public final class Techniques {
 
     /** The share of a room's levels an everyday building block may use, for the room starting at level roomStart. */
     static double share(Tag g, int roomStart) {
+        // No cap on lane cleared in the 10x10 castle rooms (Matt, 29 November 2026): on 10x10 almost every puzzle with
+        // 3 or 4 animals to place clears a lane, so a cap would keep most of the harder puzzles out.
+        if (g == Tag.LANE && roomStart > 100 && Recipe.sizeForLevel(roomStart) == 10) {
+            return 1.0;
+        }
         if ((g == Tag.LANE || g == Tag.CATCH) && roomStart >= LOOSE_FROM && roomStart <= LOOSE_TO) {
             return LOOSE_SHARE;
         }
@@ -585,7 +590,26 @@ public final class Techniques {
      * Rooms rebuilt for the harder castle. Add each room's name here as it's rebuilt: {@code TechniquesTest} then
      * holds it to the repeat limits. Rooms not rebuilt yet are left alone (most of them break the limits today).
      */
-    static final List<String> REBUILT_ROOMS = List.of("Library", "Study", "Great hall", "Ballroom", "Gallery");
+    static final List<String> REBUILT_ROOMS = List.of("Storeroom", "Wine cellar", "Dungeon", "Kitchens",
+            "Library", "Study", "Great hall", "Ballroom", "Gallery");
+
+    /**
+     * Tricks a puzzle can mix. A puzzle with two or more of them is a mix: it's a different puzzle from each trick on
+     * its own, so it neither counts toward nor is held back by the per-trick limits (Matt, 29 November 2026: puzzles
+     * with 3 or 4 tricks would always hit them). The style rule still applies to mixes: the same mix never comes back
+     * within STYLE_GAP levels. Lane cleared isn't counted here, since it's in almost every 10x10 puzzle.
+     */
+    static final Set<Tag> MIX_TRICKS = EnumSet.of(Tag.STOP, Tag.SWERVE, Tag.CATCH, Tag.FREEZE, Tag.WAITING, Tag.WRAP,
+            Tag.STANDOFF, Tag.PIN, Tag.CLEAR_PATH, Tag.MOUSE_TURNS, Tag.SPRING);
+
+    /** Whether the per-trick limits apply to this puzzle: they do unless it mixes two or more tricks. */
+    static boolean single(Tags t) {
+        int n = 0;
+        for (Tag g : t.tags) {
+            n += MIX_TRICKS.contains(g) ? 1 : 0;
+        }
+        return n < 2;
+    }
 
     /** A puzzle's style: how many animals you place and which techniques it uses, for example "3: catch, stop". */
     public static String style(Tags t) {
@@ -609,7 +633,9 @@ public final class Techniques {
         Map<Tag, Integer> uses = new LinkedHashMap<>();
         for (Tags t : tags) {
             for (Tag g : t.tags) {
-                uses.merge(g, 1, Integer::sum);
+                if (single(t) || !MIX_TRICKS.contains(g)) {
+                    uses.merge(g, 1, Integer::sum);
+                }
             }
         }
         for (Tag g : HEADLINE) {
@@ -628,7 +654,7 @@ public final class Techniques {
             for (int back = 1; back <= Math.max(HEADLINE_GAP, STYLE_GAP) && i - back >= 0; back++) {
                 Tags now = tags.get(i);
                 Tags then = tags.get(i - back);
-                if (back <= HEADLINE_GAP) {
+                if (back <= HEADLINE_GAP && single(now) && single(then)) {
                     for (Tag g : now.tags) {
                         if (HEADLINE.contains(g) && then.tags.contains(g)) {
                             out.add((from + i) + " repeats " + g.label + " from " + (from + i - back));
@@ -659,7 +685,7 @@ public final class Techniques {
         int n = before.size();
         for (int back = 1; back <= Math.max(HEADLINE_GAP, STYLE_GAP) && back <= n; back++) {
             Tags then = before.get(n - back);
-            if (back <= HEADLINE_GAP) {
+            if (back <= HEADLINE_GAP && single(t) && single(then)) {
                 for (Tag g : t.tags) {
                     if (HEADLINE.contains(g) && then.tags.contains(g)) {
                         return g.label + " was " + back + " level(s) back";
@@ -671,10 +697,13 @@ public final class Techniques {
             }
         }
         for (Tag g : t.tags) {
+            if (!single(t) && MIX_TRICKS.contains(g)) {
+                continue;   // a mix doesn't use up the per-trick limits
+            }
             int most = most(g, roomSize, roomStart);
             int used = 0;
             for (Tags b : before) {
-                used += b.tags.contains(g) ? 1 : 0;
+                used += b.tags.contains(g) && (single(b) || !MIX_TRICKS.contains(g)) ? 1 : 0;
             }
             if (used + 1 > most) {
                 return g.label + " would be in " + (used + 1) + " levels of the room (at most " + most + ")";
@@ -699,7 +728,7 @@ public final class Techniques {
                 penalty += 100;
             }
             for (Tag g : t.tags) {
-                if (back <= HEADLINE_GAP && HEADLINE.contains(g) && then.tags.contains(g)) {
+                if (back <= HEADLINE_GAP && HEADLINE.contains(g) && then.tags.contains(g) && single(t) && single(then)) {
                     penalty += 50;
                 }
             }

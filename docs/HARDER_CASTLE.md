@@ -97,7 +97,10 @@ the new techniques before rebuilding.
    - Show the share of each technique per room.
 4. **Rebuild floor by floor,** one pull request per floor or two:
    - Keep each room's look, its names (rename where a puzzle changes, 20 characters at most and none
-     repeated), its walls, traps and trapdoors at about the same rates, and its boss.
+     repeated) and its boss. Walls come more often than before (they help the difficulty, Matt).
+   - Board pieces don't phase out (Matt, 29 November 2026): turn tiles (501), mousetraps (801) and trapdoors (951)
+     are in between a quarter and a third of the levels on the floor that introduces them, then in about 1 level in 5
+     on every floor above. They never appear before their own floor.
    - Flames come from `LevelsCli hard --write`.
    - Run all the usual checks.
    - Include the technique counts before and after.
