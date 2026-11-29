@@ -278,6 +278,10 @@ public final class LevelsCli {
      * as long as the rest of the room still fits: not in the 3 levels after it if they ask for it, and within the room's
      * allowance counting every later recipe that asks for it.
      */
+    private static java.util.Set<Techniques.Tag> t(Level l) {
+        return Techniques.of(l).tags;
+    }
+
     private static java.util.function.Predicate<Level> strictFilter(List<Level> levels, int n, Recipe recipe) throws IOException {
         Techniques.Room room = null;
         for (Techniques.Room r : Techniques.rooms(Paths.get("web/src/main/webapp/index.html"), Integer.MAX_VALUE)) {
@@ -285,8 +289,44 @@ public final class LevelsCli {
                 room = r;
             }
         }
+        java.util.Set<Techniques.Tag> wanted = Recipe.wants(n);
+        if (n <= Recipe.TEACHING_END) {
+            // The Outside teaches: a level may only use tricks taught before it (or the ones its recipe asks for),
+            // so each trick turns up first where it is meant to. No room limits here: a new trick gets a few levels.
+            java.util.Set<Techniques.Tag> taught = java.util.EnumSet.copyOf(asked(recipe));
+            taught.addAll(wanted);
+            if (recipe.laneBlockers > 0 || recipe.wrapAround) {
+                taught.add(Techniques.Tag.TWO_STARTS);   // a lane blocker always starts a second chain
+            }
+            for (int k = 1; k < n && k <= levels.size(); k++) {
+                taught.addAll(Techniques.of(levels.get(k - 1)).tags);
+            }
+            java.util.Set<Techniques.Tag> need = java.util.EnumSet.copyOf(wanted);
+            for (Recipe.Move m : recipe.moves) {
+                if (m == Recipe.Move.PIN) {
+                    need.add(Techniques.Tag.PIN);
+                } else if (m == Recipe.Move.STANDOFF) {
+                    need.add(Techniques.Tag.STANDOFF);
+                }
+            }
+            if (recipe.mouseTurns >= 2) {
+                need.add(Techniques.Tag.MOUSE_TURNS);
+            }
+            return l -> {
+                Techniques.Tags t = Techniques.of(l);
+                if (!t.tags.containsAll(need)) {
+                    return false;
+                }
+                for (Techniques.Tag g : t.tags) {
+                    if (Recipe.TAUGHT.contains(g) && !taught.contains(g)) {
+                        return false;
+                    }
+                }
+                return true;
+            };
+        }
         if (room == null) {
-            return l -> true;
+            return l -> t(l).containsAll(wanted);
         }
         List<Techniques.Tags> before = new ArrayList<>();
         for (int k = room.start; k < n && k <= levels.size(); k++) {
@@ -323,7 +363,7 @@ public final class LevelsCli {
         final int roomStart = room.start;
         return l -> {
             Techniques.Tags t = Techniques.of(l);
-            if (!t.tags.containsAll(must) || Techniques.breaks(t, before, roomSize, roomStart) != null) {
+            if (!t.tags.containsAll(must) || !t.tags.containsAll(wanted) || Techniques.breaks(t, before, roomSize, roomStart) != null) {
                 return false;
             }
             for (Techniques.Tag g : t.tags) {

@@ -116,6 +116,16 @@ class LevelsTest {
         }
     }
 
+    /** Flames up to 350 only go on levels clearly harder than level 491, Matt's average castle level. */
+    @Test
+    void flamesAreClearlyHarderThanAnAverageLevel() {
+        for (int n : Difficulty.hardLevels(levels)) {
+            if (n <= Difficulty.FLAME_BAR_TO) {
+                assertTrue(Difficulty.score(levels.get(n - 1)) >= Difficulty.TARGET + Difficulty.FLAME_MARGIN, "flame on level " + n);
+            }
+        }
+    }
+
     /** The "Standoff!" card shows on the first level whose recipe needs a standoff on purpose (STANDOFF_AT in index.html). */
     @Test
     void standoffCardIsOnTheFirstStandoffLevel() throws IOException {

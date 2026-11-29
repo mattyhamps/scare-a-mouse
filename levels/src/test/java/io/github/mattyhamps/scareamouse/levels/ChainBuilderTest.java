@@ -23,8 +23,22 @@ class ChainBuilderTest {
      * Rare recipes and a seed that is known to build them (found by searching offline), tried first so the
      * test stays quick. If a change to the rules or the builder stops it working, the normal search runs.
      */
-    private static final java.util.Map<Integer, Long> KNOWN_SEEDS = java.util.Map.of(223, 1_038L, 234, 1_000L, 238, 1_208L, 291, 349_538L, 305, 2_266_370L,
-            306, 120_352L, 350, 18_769L);
+    private static final java.util.Map<Integer, Long> KNOWN_SEEDS = java.util.Map.ofEntries(
+            java.util.Map.entry(64, 1_031L),
+            java.util.Map.entry(69, 1_095L),
+            java.util.Map.entry(73, 1_002L),
+            java.util.Map.entry(78, 1_029L),
+            java.util.Map.entry(79, 1_013L),
+            java.util.Map.entry(86, 1_006L),
+            java.util.Map.entry(89, 1_031L),
+            java.util.Map.entry(98, 1_017L),
+            java.util.Map.entry(223, 1_038L),
+            java.util.Map.entry(234, 1_000L),
+            java.util.Map.entry(238, 1_208L),
+            java.util.Map.entry(291, 349_538L),
+            java.util.Map.entry(305, 2_266_370L),
+            java.util.Map.entry(306, 120_352L),
+            java.util.Map.entry(350, 18_769L));
 
     /**
      * The first level made with each distinct recipe. Many levels share a recipe (with different layouts),

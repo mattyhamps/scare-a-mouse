@@ -806,8 +806,8 @@ Promise.all([
   function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
 
   // The castle: the Outside, then floors of rooms (plus the cellars below). Each area's last level is
-  // its boss. A new board size (7x7 outside, 8x8 on the first floor, 9x9 on the second, then 10x10)
-  // starts with a new area.
+  // its boss. Boards grow through the Outside a room at a time (7x7 Meadow, 8x8 Orchard, 9x9 Stables,
+  // 10x10 from the Moat bridge on); a level's board size comes with the level.
   const AREAS = [
     {name:'Outside',         kind:'outside'},
     {name:'Cellars',         kind:'cellars'},
@@ -1805,10 +1805,10 @@ Promise.all([
   // the card shows on the first such level. STANDOFF_AT is that level's index; it's set when the castle is rebuilt.
   const STANDOFF_CARD = { art: `<span>${art('dog',40)}</span><span>${icon('arrow',22)}</span><span class="g-sq"></span><span class="g-flip">${icon('arrow',22)}</span><span>${art('bear',40)}</span>`,
     title: 'Standoff!', text: 'When two animals run for the same square at the same moment, neither can get in. Both stop and stay put.' };
-  const STANDOFF_AT = 202;   // level 203, the first standoff on purpose (LevelsTest checks it)
+  const STANDOFF_AT = 65;    // level 66, the first standoff on purpose (LevelsTest checks it)
   const NEW_CARDS = {
     12: { art: scares('lion','bear'), title: 'New animal: the lion!', text: 'Lions scare bears.' },
-    32: { art: `<div class="g-row">${scares('elephant','lion')}</div><div class="g-row">${scares('mouse','elephant')}</div>`, title: 'New animal: the elephant!',
+    25: { art: `<div class="g-row">${scares('elephant','lion')}</div><div class="g-row">${scares('mouse','elephant')}</div>`, title: 'New animal: the elephant!',
           text: 'Elephants scare lions. And elephants are scared of mice!' },
     170: { art: '<span class="g-counter"></span><span class="g-counter"></span>', title: 'New: kitchen counters!',
            text: 'Animals can\'t run through counters. A running animal stops when it reaches one.' },

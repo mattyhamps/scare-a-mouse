@@ -260,18 +260,43 @@ _Last updated: 28 November 2026._
   - Walls only go on kinds of puzzle that build quickly with them (not on freeze on purpose, red herrings, swerve +
     stop or stop + catch). 350, the boss, is 4 animals (three blockers) with a statue; it took 30 minutes to build.
 
+- **The Outside teaches every trick (levels 21-100)**, stage 1 of the restructure (Matt, 28 November 2026). The Meadow
+  (1-20) is unchanged (it's the `?demo`). Boards grow: Orchard 8x8, Stables 9x9, Moat bridge and Gate 10x10
+  (`Recipe.sizeForLevel`). Each room brings in its tricks, a couple of easy levels each, then mixes them:
+  - Orchard: stop, two to place, the elephant (its card moved from 33 to 26), wrap-around;
+  - Stables: catch, lane cleared, waiting runner, two starters, the mouse waiting behind an animal, a double scare;
+  - Moat bridge: freeze-release, freeze on purpose, standoff (the "Standoff!" card moved to 66), the mouse turning, an
+    animal scared twice, a runner frozen as it arrives, the first 4 to place;
+  - Gate: clear path, two tricks together, runners that meet in time, a runner parked by a wall, 4-animal levels, and
+    the boss (100).
+  - No tips or cards for tricks (Matt): players work them out. Only a rule gets a pop-up (like the standoff collision);
+    any other rule is run by Matt first.
+  - `make --strict` in the Outside only keeps a level whose tricks were already taught (or that its recipe asks for), so
+    each trick first turns up where it's planned (`Recipe.TEACHING_END`, `Recipe.TAUGHT`, `Recipe.WANTS`).
+  - New puzzle types, found by playing and tagged by `Techniques` (Matt: include unexplored ones): double scare, scared
+    twice, frozen mid-run, mouse waits, runners meet, parked by a wall, full circle. Across the old 1,100 levels they were
+    rare (parked 2, mouse waits about 8, frozen mid-run about 25, double scare about 30, runners meet and scared twice
+    about 85-90; full circle is common, about 280). Levels with a lane blocker make them often enough to ask for them.
+  - All 80 levels have new names that fit their rooms. Average scores: Orchard 6.3, Stables 8.4, Moat bridge 10.4, Gate
+    13.5 (before 5.7, 7.6, 9.1, 9.2). Level 719 became "Dress Form" (its flame made "Dressmaker's Dummy" too wide at 360px).
+  - **Difficulty target (Matt):** level 491 "Drill Yard" (score 16.5) should be an average level of the 10x10 castle,
+    from the Cellars up (`Difficulty.TARGET`). Flames only go on levels clearly harder than that, 3 or more above
+    (`Difficulty.FLAME_MARGIN`); for now that applies up to 350, and the floors above keep their flames until rebuilt.
+    Breathers stay well below.
+  - Saved progress isn't migrated (no real players yet; Matt resets his own).
+
 ## Next
 
-**Where to start (Matt, 27 November 2026):** two jobs, each in its own pull requests, each starting from
-`main`:
-- **App Store step 1** (`docs/APP_STORE.md`): done in its pull request (see Done). Next is step 2,
-  Capacitor.
-- **The harder castle:** steps 1 and 2 are done (see Done and `docs/HARDER_CASTLE_REPORT.md`). The curve,
-  the repeat limits and the order are decided (see the decisions below). The level maker has
-  learned the new techniques (see Done), and the First floor (201-350) is rebuilt. **Next: the Second floor
-  (351-500)** on 10x10 boards, following the curve and the limits, adding each rebuilt room to
-  `Techniques.REBUILT_ROOMS`. Before it, Matt decides whether the 50% lane/catch allowance carries on above the First
-  floor (on 10x10 more kinds of puzzle may build without lane blockers: dry run them first).
+**The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
+1. The Outside teaches every trick (this pull request, see Done).
+2. Cheese starts at the castle: before 101 no cheese earned, no cheese counter and no Hint button; at 101 a "Cheese!"
+   card with a gift of 6 cheese (one full hint), and the "Stuck?" how-to-play card's text moves into it. `HINT_PRICE`
+   stays [3, 3], 1 cheese a win, 3 a boss. (Mockups shown to Matt.)
+3. The Cellars (101-200) rebuilt at 10x10, average about 16.5 (level 491), 4-animal levels and mixed techniques,
+   breathers about 1 in 8-10, flames only clearly above 16.5.
+4. The First floor (201-350) rebuilt the same way at 10x10 (it is 9x9 now, from #71).
+Then the rest of the harder castle (`docs/HARDER_CASTLE.md`), and the App Store steps (`docs/APP_STORE.md`, next is
+step 2, Capacitor).
 
 1. **The App Store:** ship the finished castle as a phone app called **Mouse in Hole**, as soon as
    possible, on iPhone first and then Android from the same Capacitor project. The plan, Matt's decisions (name, audience, cheese and hints, ads, cheese packs) and the steps
@@ -350,7 +375,8 @@ Notes from Matt's legal and App Store checklist (a separate document):
   stats (where people stop or use hints) to fix any level that's too hard.
 
 - A level's pop-up card shows every time the level is opened (Matt: so it can be read again).
-- Boards stay 10×10 from the Second floor on.
+- Boards: the Meadow 7x7, Orchard 8x8, Stables 9x9, then 10x10 from the Moat bridge (61) on, the whole castle included
+  (Matt, 28 November 2026; the First floor is still 9x9 until stage 4 rebuilds it).
 - Each floor is about as hard as the one before, with a mix of easier and harder levels; the toughest
   get a flame. Rooms of about 30 levels.
 - Walls: about 1 level in 5 has walls in each room (about 6 of 30), spread through the room.

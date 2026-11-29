@@ -67,9 +67,20 @@ public final class Difficulty {
     }
 
     /**
-     * The extra-hard levels of one area (levels from..to, 1-based): the hardest few, about 1 in 15, not
-     * counting the boss (it has its crown) or the first 10 levels of the game.
+     * The extra-hard levels of one area (levels from..to, 1-based): the hardest few, at most about 1 in 15, not
+     * counting the boss (it has its crown) or the first 10 levels of the game. Up to level 350 a flame also needs a
+     * score of at least TARGET + FLAME_MARGIN.
      */
+    /**
+     * Matt's yardstick (28 November 2026): level 491 "Drill Yard" (3 to place, 10 on the board) should be an average
+     * level of the 10x10 castle from the Cellars up. Its score is the target average for those rooms.
+     */
+    public static final double TARGET = 16.5;
+    /** Flames only go on levels clearly harder than that (Matt): at least this much above {@link #TARGET}. */
+    public static final double FLAME_MARGIN = 3.0;
+    /** The levels already rebuilt to the new curve, where the flame bar applies; the floors above keep theirs until rebuilt. */
+    public static final int FLAME_BAR_TO = 350;
+
     public static List<Integer> hardest(List<Level> levels, int from, int to, int boss) {
         List<double[]> scored = new ArrayList<>();
         for (int n = Math.max(from, 11); n <= to; n++) {
@@ -89,6 +100,9 @@ public final class Difficulty {
                 break;
             }
             int n = (int) c[0];
+            if (n <= FLAME_BAR_TO && c[1] < TARGET + FLAME_MARGIN) {
+                continue;   // not clearly harder than an average castle level
+            }
             if (out.stream().noneMatch(p -> Math.abs(p - n) <= spread)) {
                 out.add(n);
             }
