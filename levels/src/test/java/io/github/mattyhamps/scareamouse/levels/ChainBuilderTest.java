@@ -29,6 +29,7 @@ class ChainBuilderTest {
             java.util.Map.entry(73, 1_002L),
             java.util.Map.entry(78, 1_029L),
             java.util.Map.entry(79, 1_013L),
+            java.util.Map.entry(82, 1_020L),
             java.util.Map.entry(86, 1_006L),
             java.util.Map.entry(89, 1_031L),
             java.util.Map.entry(98, 1_017L),
