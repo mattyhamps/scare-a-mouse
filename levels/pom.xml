@@ -28,6 +28,14 @@
   <properties>
     <!-- set to "none" to run the builder test (see the surefire settings below) -->
     <builder.tests.excluded>builder</builder.tests.excluded>
+    <!-- set to "none" to run FrontierSearchTest, which proves the quicker 4/5-animal search is right (slow;
+         CI runs it when FrontierSearch or the engine changes) -->
+    <frontier.tests.excluded>frontier</frontier.tests.excluded>
+    <!-- LevelsTest re-checks only levels that changed (see Fingerprints): true checks every level -->
+    <levels.full>false</levels.full>
+    <levels.fingerprints>${project.basedir}/../.cache/level-fingerprints.txt</levels.fingerprints>
+    <!-- CI splits slow tests across jobs, e.g. 2/4 (see Shard); empty runs everything -->
+    <test.shard></test.shard>
   </properties>
 
   <build>
@@ -37,10 +45,13 @@
         <configuration>
           <systemPropertyVariables>
             <levels.file>${project.basedir}/../data/levels.json</levels.file>
+            <levels.full>${levels.full}</levels.full>
+            <levels.fingerprints>${levels.fingerprints}</levels.fingerprints>
+            <test.shard>${test.shard}</test.shard>
           </systemPropertyVariables>
           <!-- The builder test (tag "builder") is slow and only matters when the rules or the builder
                change, so it's skipped unless you ask for it: mvn verify -Dbuilder.tests.excluded=none -->
-          <excludedGroups>${builder.tests.excluded}</excludedGroups>
+          <excludedGroups>${builder.tests.excluded},${frontier.tests.excluded}</excludedGroups>
         </configuration>
       </plugin>
     </plugins>

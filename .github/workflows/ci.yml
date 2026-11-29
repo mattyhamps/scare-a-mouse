@@ -5,6 +5,16 @@ name: Build, test and publish
 #   Preview: https://mattyhamps.github.io/scare-a-mouse/pr-preview/pr-<number>/
 #   Old:     https://mattyhamps.github.io/scare-a-mouse/v1/ (frozen copies of earlier versions, v1, v2...)
 # All are folders on the gh-pages branch (Settings > Pages > Deploy from a branch: gh-pages).
+#
+# The jobs, so the preview comes quickly and the slow tests run alongside:
+#   site     compiles, runs the physics tests, builds the site and checks the compiled JavaScript engine.
+#   preview  publishes a pull request's preview as soon as "site" passes.
+#   levels   checks the levels (LevelsTest, TechniquesTest), split over 4 jobs. Only levels that changed are
+#            checked again (see levels/.../Fingerprints.java); a push to main checks every level.
+#   builder  can every kind of recipe still be built? Only when the physics or the level builder change.
+#   frontier does the quicker 4/5-animal search agree with trying every square? Only when it or the engine changes.
+#   live     publishes the live site from main, only after every test passed.
+# A pull request shows red if any job fails.
 
 on:
   push:
@@ -12,30 +22,34 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
+    inputs:
+      slow:
+        description: 'Builder and frontier tests: auto (decide from the changes), all, or none'
+        default: auto
+        type: choice
+        options: [auto, all, none]
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  changes:
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
+    outputs:
+      builder: ${{ steps.decide.outputs.builder }}
+      frontier: ${{ steps.decide.outputs.frontier }}
+      full: ${{ steps.decide.outputs.full }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # full history, to see which files changed
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      # The builder test (can every kind of recipe still be built?) is slow and only matters when the
-      # physics or the level builder change. Adding or rebuilding levels (Recipe.java, levels.json),
-      # the page and everything else skip it.
-      - name: Decide whether to run the builder test
-        id: changes
+      # The builder test is slow and only matters when the physics or the level builder change: adding or
+      # rebuilding levels (Recipe.java, levels.json), the page and everything else skip it. FrontierSearchTest
+      # only matters when the quicker search, the checker it's compared with, or the engine change.
+      - name: Decide which slow tests to run
+        id: decide
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             base="origin/${{ github.base_ref }}"
@@ -44,40 +58,125 @@ jobs:
           fi
           changed=$(git diff --name-only "$base"...HEAD 2>/dev/null || git diff --name-only HEAD~1)
           echo "$changed"
-          if echo "$changed" | grep -E '^(engine/src/main/|levels/src/main/)' | grep -vE '/(Recipe|LevelsCli|Difficulty|TurnLab|Duplicates)\.java$' | grep -q .; then
-            echo "builder=none" >> "$GITHUB_OUTPUT"
-            echo "Physics or builder code changed: running the builder test."
-          else
-            echo "builder=builder" >> "$GITHUB_OUTPUT"
-            echo "No physics or builder changes: skipping the builder test."
+          builder=false; frontier=false
+          if echo "$changed" | grep -E '^(engine/src/main/|levels/src/main/)' | grep -vE '/(Recipe|LevelsCli|Difficulty|TurnLab|Duplicates)\.java$' | grep -q . \
+             || echo "$changed" | grep -qE '/ChainBuilderTest\.java$'; then
+            builder=true
           fi
+          if echo "$changed" | grep -qE '^engine/src/main/|/(FrontierSearch|LevelChecker|FrontierSearchTest)\.java$'; then
+            frontier=true
+          fi
+          case "${{ inputs.slow }}" in
+            all) builder=true; frontier=true ;;
+            none) builder=false; frontier=false ;;
+          esac
+          full=false
+          if [ "${{ github.event_name }}" = "push" ]; then full=true; fi
+          echo "builder=$builder" >> "$GITHUB_OUTPUT"
+          echo "frontier=$frontier" >> "$GITHUB_OUTPUT"
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "Builder test: $builder. Frontier test: $frontier. Every level checked: $full."
 
-      # Compiles everything, runs the physics tests and checks every level (plus the builder test when
-      # needed), then TeaVM compiles the engine to web/target/site/js/engine.js.
-      - name: Build and test
-        run: mvn -B verify -Dbuilder.tests.excluded=${{ steps.changes.outputs.builder }}
-
+  # Compiles everything, runs the physics tests, then TeaVM compiles the engine to web/target/site/js/engine.js,
+  # and the same physics fixtures and all levels run through the compiled JavaScript, so a TeaVM problem can't
+  # reach a preview or the live site.
+  site:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build the site and run the physics tests
+        run: mvn -B verify -pl engine,web
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-
-      # Runs the same physics fixtures and all levels through the compiled JavaScript,
-      # so a TeaVM problem can't reach a preview or the live site.
       - name: Check the JavaScript build of the engine
         run: node web/test/check-engine.js web/target/site/js/engine.js
-
       - uses: actions/upload-artifact@v7
         with:
           name: site
           path: web/target/site
 
-  publish:
-    needs: build
-    # Runs after a successful build, or on its own to remove a closed pull request's preview.
+  levels:
+    needs: changes
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # The fingerprints of levels that passed (see Fingerprints.java). Pull requests start from main's.
+      - name: Restore the fingerprints of levels that passed
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache
+          key: level-fingerprints-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: level-fingerprints-${{ matrix.shard }}-
+      - name: Check the levels (part ${{ matrix.shard }} of 4)
+        run: mvn -B verify -pl levels -am -Dtest.shard=${{ matrix.shard }}/4 -Dlevels.full=${{ needs.changes.outputs.full }}
+      # Saved even when a level fails: the file only lists levels that passed.
+      - name: Save the fingerprints
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: .cache
+          key: level-fingerprints-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  builder:
+    needs: changes
+    if: needs.changes.outputs.builder == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build every kind of recipe (part ${{ matrix.shard }} of 3)
+        run: mvn -B test -pl levels -am -Dgroups=builder -Dbuilder.tests.excluded=none -Dsurefire.failIfNoSpecifiedTests=false -Dtest.shard=${{ matrix.shard }}/3
+
+  frontier:
+    needs: changes
+    if: needs.changes.outputs.frontier == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Compare the quicker search with trying every square (part ${{ matrix.shard }} of 3)
+        run: mvn -B test -pl levels -am -Dgroups=frontier -Dfrontier.tests.excluded=none -Dsurefire.failIfNoSpecifiedTests=false -Dtest.shard=${{ matrix.shard }}/3
+
+  preview:
+    needs: site
+    # As soon as the site is built, or on its own to remove a closed pull request's preview.
     # Dependabot's pull requests get no preview (their token can't publish).
     if: >-
       always()
-      && (needs.build.result == 'success' || github.event.action == 'closed')
+      && github.event_name == 'pull_request'
+      && (needs.site.result == 'success' || github.event.action == 'closed')
       && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
@@ -87,56 +186,24 @@ jobs:
       group: gh-pages
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
       - name: Download the built site
         if: github.event.action != 'closed'
         uses: actions/download-artifact@v8
         with:
           name: site
           path: site
-
-      - name: Publish to the gh-pages branch
+      - name: Publish the preview to the gh-pages branch
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
           PR: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git ls-remote --exit-code --heads "$remote" gh-pages >/dev/null; then
-            git clone --quiet --depth 1 --branch gh-pages "$remote" pages
-          else
-            git init --quiet pages
-            git -C pages checkout --quiet --orphan gh-pages
-            git -C pages remote add origin "$remote"
-          fi
-          cd pages
-          if [ "$EVENT" = "pull_request" ]; then
-            target="pr-preview/pr-$PR"
-            rm -rf "$target"
-            if [ "$ACTION" != "closed" ]; then
-              mkdir -p "$target"
-              cp -R ../site/. "$target/"
-            fi
-            message="Preview for pull request #$PR ($ACTION)"
-          else
-            # Live site at the top level; leave the previews and the frozen old versions (v1, v2...) alone.
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name pr-preview ! -regex '\./v[0-9]+' -exec rm -rf {} +
-            cp -R ../site/. .
-            message="Publish ${GITHUB_SHA::7} from main"
-          fi
-          touch .nojekyll
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Nothing to publish."
-            exit 0
-          fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --quiet -m "$message"
-          git push --quiet origin gh-pages
-
+        run: bash .github/scripts/publish-pages.sh
       - name: Comment the preview link on the pull request
-        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        if: github.event.action != 'closed'
         uses: actions/github-script@v9
         with:
           script: |
@@ -144,7 +211,7 @@ jobs:
             const url = `https://${context.repo.owner}.github.io/${context.repo.repo}/pr-preview/pr-${pr}/`;
             const marker = '<!-- preview-link -->';
             const body = `${marker}\n**Preview:** ${url}\n\nUpdated for ${context.sha.slice(0, 7)}. ` +
-              `It can take a minute to appear. Progress in the preview is kept separate from the live game.`;
+              `It can take a minute to appear, and the slower tests may still be running. Progress in the preview is kept separate from the live game.`;
             const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: pr });
             const existing = comments.find(c => c.body.includes(marker));
             if (existing) {
@@ -152,3 +219,37 @@ jobs:
             } else {
               await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body });
             }
+
+  live:
+    needs: [site, levels, builder, frontier]
+    # Only from main, and only when every test passed (the builder and frontier tests may be skipped).
+    if: >-
+      always()
+      && github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/main'
+      && needs.site.result == 'success'
+      && needs.levels.result == 'success'
+      && (needs.builder.result == 'success' || needs.builder.result == 'skipped')
+      && (needs.frontier.result == 'success' || needs.frontier.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      - name: Download the built site
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - name: Publish the live site to the gh-pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ''
+          PR: ''
+        run: bash .github/scripts/publish-pages.sh

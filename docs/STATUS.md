@@ -292,6 +292,14 @@ _Last updated: 28 November 2026._
   `CHEESE_FROM`, `CHEESE_GIFT`, saved as `cm_gift`), and the "Stuck?" how-to-play card's text moved into it. From
   101: 1 cheese a win with no hints, 3 a boss, 2 for clearing a room; hints still cost 3 and 3 more. Old balances
   aren't worked out again (no real players yet).
+- **Quicker CI, checking just as much** (Matt, 29 November 2026). The preview publishes as soon as the site builds
+  and the physics tests and the compiled-engine check pass; the slow tests run alongside in their own jobs and the
+  pull request still shows red if any fail. LevelsTest only re-checks levels whose JSON or rules changed, unless
+  the checker's code changed (`Fingerprints`, kept with actions/cache; `-Dlevels.full=true` and every push to main
+  check all of them), and it's split over 4 jobs. FrontierSearchTest is one test per sampled level (it was one long
+  single-threaded test, the slowest part of every run) and runs only when it, `LevelChecker` or the engine change,
+  over 3 jobs; the builder test also runs over 3. The live site publishes only after every test passed. Before:
+  about 40 minutes for any pull request, preview included.
 ## Next
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:

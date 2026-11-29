@@ -47,7 +47,9 @@ class ChainBuilderTest {
      */
     static IntStream recipes() {
         java.util.Set<String> seen = new java.util.HashSet<>();
-        return IntStream.rangeClosed(61, 500).filter(n -> seen.add(Recipe.forLevel(n).key()));
+        int[] kinds = IntStream.rangeClosed(61, 500).filter(n -> seen.add(Recipe.forLevel(n).key())).toArray();
+        // CI can split them across jobs (-Dtest.shard, see Shard)
+        return IntStream.range(0, kinds.length).filter(Shard::mine).map(k -> kinds[k]);
     }
 
     @ParameterizedTest(name = "recipe for level {0}")

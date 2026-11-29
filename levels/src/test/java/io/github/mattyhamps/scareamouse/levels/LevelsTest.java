@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import io.github.mattyhamps.scareamouse.engine.Level;
 import java.io.IOException;
@@ -13,18 +14,45 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Every level in data/levels.json must pass its rules. This is what keeps rule changes honest. */
+/**
+ * Every level in data/levels.json must pass its rules. This is what keeps rule changes honest.
+ *
+ * Checking a level's rules is slow, so a level that already passed is only checked again if it, its rules or
+ * the checker's code changed (see {@link Fingerprints}; -Dlevels.full=true checks them all). CI can split the
+ * levels across jobs with -Dtest.shard (see {@link Shard}); the checks across the whole game run in the first.
+ */
 class LevelsTest {
     static List<Level> levels;
+    static final java.util.concurrent.atomic.AtomicInteger checked = new java.util.concurrent.atomic.AtomicInteger();
+    static final java.util.concurrent.atomic.AtomicInteger remembered = new java.util.concurrent.atomic.AtomicInteger();
 
     @BeforeAll
     static void load() throws IOException {
         levels = read();
+    }
+
+    @AfterAll
+    static void saveFingerprints() {
+        if (checked.get() + remembered.get() > 0) {
+            Fingerprints.save(levels);
+            System.out.println("LevelsTest: checked the rules of " + checked.get() + " levels; " + remembered.get()
+                    + " were unchanged since they last passed" + (Fingerprints.FULL ? "" : " (-Dlevels.full=true checks them all)"));
+        }
+    }
+
+    /** The checks across the whole game (no repeats, names, flames, cards, room drawings...) run in the first shard. */
+    @BeforeEach
+    void wholeGameChecksInTheFirstShard(TestInfo info) {
+        boolean perLevel = info.getTestMethod().map(m -> m.isAnnotationPresent(ParameterizedTest.class)).orElse(false);
+        assumeTrue(perLevel || Shard.first(), "checked in the first shard");
     }
 
     static List<Level> read() throws IOException {
@@ -50,8 +78,17 @@ class LevelsTest {
     @MethodSource("generated")
     void passesRules(int n) {
         Level l = levels.get(n - 1);
-        LevelChecker.Verdict v = LevelChecker.check(l, LevelRules.forLevel(n));
+        LevelRules rules = LevelRules.forLevel(n);
+        String fingerprint = Fingerprints.of(l, rules);
+        if (Fingerprints.alreadyPassed(fingerprint)) {
+            remembered.incrementAndGet();
+            Fingerprints.passed(fingerprint);
+            return;
+        }
+        LevelChecker.Verdict v = LevelChecker.check(l, rules);
         assertNotNull(v, "level " + n + " \"" + l.name + "\" fails its rules");
+        checked.incrementAndGet();
+        Fingerprints.passed(fingerprint);
     }
 
     /**
@@ -217,6 +254,6 @@ class LevelsTest {
     }
 
     static IntStream generated() throws IOException {
-        return IntStream.rangeClosed(4, read().size());
+        return IntStream.rangeClosed(4, read().size()).filter(n -> Shard.mine(n));
     }
 }
