@@ -67,18 +67,29 @@ public final class Difficulty {
     }
 
     /**
-     * The extra-hard levels of one area (levels from..to, 1-based): the hardest few, about 1 in 15, not
-     * counting the boss (it has its crown) or the first 10 levels of the game.
+     * The extra-hard levels of one floor (levels from..to, 1-based): its 10 hardest, not counting bosses (they have
+     * their crown) or the first 10 levels of the game.
      */
-    public static List<Integer> hardest(List<Level> levels, int from, int to, int boss) {
+    /**
+     * Matt's yardstick (28 November 2026): level 491 "Drill Yard" (3 to place, 10 on the board) should be an average
+     * level of the 10x10 castle from the Cellars up. Its score is the target average for those rooms.
+     */
+    public static final double TARGET = 16.5;
+    /** Flames: the 10 hardest levels of each floor (Matt, 28 November 2026). */
+    public static final int FLAMES_PER_FLOOR = 10;
+    /** The last level of each floor (the Outside, the Cellars, then each floor up to the Towers and roof with the Tower top). */
+    static final int[] FLOOR_ENDS = {100, 200, 350, 500, 650, 800, 950, 1100};
+
+    public static List<Integer> hardest(List<Level> levels, int from, int to) {
         List<double[]> scored = new ArrayList<>();
         for (int n = Math.max(from, 11); n <= to; n++) {
-            if (n != boss) {
+            final int level = n;
+            if (java.util.Arrays.stream(Recipe.BOSSES).noneMatch(b -> b == level)) {
                 scored.add(new double[] {n, score(levels.get(n - 1))});
             }
         }
         scored.sort((a, b) -> a[1] != b[1] ? Double.compare(b[1], a[1]) : Double.compare(a[0], b[0]));
-        int want = Math.round((to - from + 1) / 15f);
+        int want = FLAMES_PER_FLOOR;
         // From the Royal floor on, flames are spread out: a level within SPREAD of one already picked is
         // skipped for the next hardest, so a room doesn't get three flames in a row. Earlier floors keep
         // their flames (and the cheese already earned on them).
@@ -98,18 +109,18 @@ public final class Difficulty {
     }
 
     /**
-     * The extra-hard levels of the whole game, area by area (each area ends with its boss, see
+     * The extra-hard levels of the whole game, floor by floor (see FLOOR_ENDS; bosses are left out, see
      * {@link Recipe#BOSSES}). The game marks them with a flame; data/hard-levels.json holds this list.
      */
     public static List<Integer> hardLevels(List<Level> levels) {
         List<Integer> out = new ArrayList<>();
         int from = 1;
-        for (int boss : Recipe.BOSSES) {
+        for (int end : FLOOR_ENDS) {
             if (from > levels.size()) {
                 break;
             }
-            out.addAll(hardest(levels, from, Math.min(boss, levels.size()), boss));
-            from = boss + 1;
+            out.addAll(hardest(levels, from, Math.min(end, levels.size())));
+            from = end + 1;
         }
         return out;
     }

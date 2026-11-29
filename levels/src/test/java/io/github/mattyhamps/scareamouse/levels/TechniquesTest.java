@@ -26,8 +26,8 @@ class TechniquesTest {
         // 1016: moving, a stop and a missing link put back
         t = Techniques.of(levels.get(1015));
         assertTrue(t.tags.containsAll(List.of(Tag.STOP, Tag.CATCH)), t.toString());
-        // 33: one elephant next to the lion, nothing else going on
-        assertEquals("[]", Techniques.of(levels.get(32)).tags.toString());
+        // 26: one elephant next to the lion, nothing else going on (the elephant card)
+        assertEquals("[]", Techniques.of(levels.get(25)).tags.toString());
     }
 
     @Test

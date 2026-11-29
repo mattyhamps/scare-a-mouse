@@ -1,6 +1,7 @@
 package io.github.mattyhamps.scareamouse.levels;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -113,6 +114,24 @@ class LevelsTest {
                 assertTrue(hard.get(i) - hard.get(i - 1) > Difficulty.SPREAD,
                         "flames " + hard.get(i - 1) + " and " + hard.get(i) + " are too close");
             }
+        }
+    }
+
+    /** Each floor has a flame on its 10 hardest levels (Matt), never on a boss. */
+    @Test
+    void eachFloorHasTenFlames() {
+        List<Integer> hard = Difficulty.hardLevels(levels);
+        int from = 1;
+        for (int end : Difficulty.FLOOR_ENDS) {
+            if (end > levels.size()) {
+                break;
+            }
+            final int lo = from;
+            assertEquals(Difficulty.FLAMES_PER_FLOOR, hard.stream().filter(n -> n >= lo && n <= end).count(), "flames on levels " + lo + "-" + end);
+            from = end + 1;
+        }
+        for (int boss : Recipe.BOSSES) {
+            assertFalse(hard.contains(boss), "a flame on boss " + boss);
         }
     }
 

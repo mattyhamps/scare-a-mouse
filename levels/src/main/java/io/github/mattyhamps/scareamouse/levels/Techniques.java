@@ -43,7 +43,15 @@ public final class Techniques {
         TRAPDOOR("trapdoor"),
         TURN_TILE("turn tile"),
         WALLS("walls"),
-        MOVING("moving start");     // the board starts moving on its own when you press Go
+        MOVING("moving start"),     // the board starts moving on its own when you press Go
+        // Puzzle types found by playing, not yet designed on purpose (Matt, 28 November 2026: find unexplored ones).
+        DOUBLE("double scare"),     // one animal sends two others running on the same step
+        RESCARE("scared twice"),    // an animal (not the mouse) runs, stops, and later runs off another way
+        FREEZE_RUN("frozen mid-run"), // a runner halts because it arrives between two animals it fears
+        MOUSE_WAITS("mouse waits"), // the mouse is held up behind an animal, then carries on
+        MEET("runners meet"),       // a runner turns away from another animal that is itself running (timing)
+        PARKED("parked by a wall"), // a runner stops for good at a wall, and from there scares the next one
+        FULL_CIRCLE("full circle"); // all six kinds of animal run in one solution
 
         public final String label;
 
@@ -266,7 +274,119 @@ public final class Techniques {
                 }
             }
         }
+        newTypes(t, level, f, dx, dy, steps, mouse);
         return t;
+    }
+
+    private static boolean touching(SimResult.Snapshot a, SimResult.Snapshot b) {
+        return !a.gone && !b.gone && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) == 1;
+    }
+
+    /** The puzzle types the level maker doesn't design yet (see {@link Tag#DOUBLE} and below). */
+    private static void newTypes(Tags t, Level level, List<List<SimResult.Snapshot>> f, int[][] dx, int[][] dy, int steps, int mouse) {
+        int n = f.get(0).size();
+        java.util.EnumSet<Animal> ran = java.util.EnumSet.noneOf(Animal.class);
+        for (int i = 0; i < n; i++) {
+            for (int k = 1; k <= steps; k++) {
+                if (dx[i][k] != 0 || dy[i][k] != 0) {
+                    ran.add(f.get(0).get(i).type);
+                }
+            }
+        }
+        if (ran.size() == Animal.values().length) {
+            t.tags.add(Tag.FULL_CIRCLE);
+        }
+        for (int k = 1; k <= steps; k++) {
+            List<SimResult.Snapshot> before = f.get(k - 1);
+            for (int i = 0; i < n; i++) {
+                boolean moves = dx[i][k] != 0 || dy[i][k] != 0;
+                boolean wasMoving = k >= 2 && (dx[i][k - 1] != 0 || dy[i][k - 1] != 0);
+                SimResult.Snapshot me = before.get(i);
+                if (me.gone) {
+                    continue;
+                }
+                int fears = 0;
+                for (int j = 0; j < n; j++) {
+                    if (j != i && before.get(j).type == me.type.predator() && touching(before.get(j), me)) {
+                        fears++;
+                        // MEET: turned or started away from an animal that was itself running into place
+                        boolean jRan = k >= 2 && (dx[j][k - 1] != 0 || dy[j][k - 1] != 0);
+                        boolean away = moves && me.x - before.get(j).x == dx[i][k] && me.y - before.get(j).y == dy[i][k];
+                        boolean changed = wasMoving && (dx[i][k] != dx[i][k - 1] || dy[i][k] != dy[i][k - 1]);
+                        if (jRan && away && changed && i != mouse) {
+                            t.tags.add(Tag.MEET);
+                        }
+                        // DOUBLE: j starts two animals on this step
+                        if (moves && !wasMoving && away) {
+                            for (int o = i + 1; o < n; o++) {
+                                SimResult.Snapshot ot = before.get(o);
+                                boolean oMoves = dx[o][k] != 0 || dy[o][k] != 0;
+                                boolean oWas = k >= 2 && (dx[o][k - 1] != 0 || dy[o][k - 1] != 0);
+                                if (ot.type == me.type && touching(ot, before.get(j)) && oMoves && !oWas
+                                        && ot.x - before.get(j).x == dx[o][k] && ot.y - before.get(j).y == dy[o][k]) {
+                                    t.tags.add(Tag.DOUBLE);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (wasMoving && !moves && fears >= 2) {
+                    t.tags.add(Tag.FREEZE_RUN);
+                }
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            // runs, then a rest, then runs again: another way (scared twice) or, for the mouse, the same way (waited)
+            int lx = 0;
+            int ly = 0;
+            boolean rested = false;
+            int stoppedAt = -1;
+            for (int k = 1; k <= steps; k++) {
+                boolean moves = dx[i][k] != 0 || dy[i][k] != 0;
+                if (!moves) {
+                    if (lx != 0 || ly != 0) {
+                        rested = true;
+                        if (stoppedAt < 0) {
+                            stoppedAt = k - 1;
+                        }
+                    }
+                    continue;
+                }
+                if (rested) {
+                    boolean same = dx[i][k] == lx && dy[i][k] == ly;
+                    if (i == mouse && same) {
+                        t.tags.add(Tag.MOUSE_WAITS);
+                    } else if (i != mouse && !same) {
+                        t.tags.add(Tag.RESCARE);
+                    }
+                }
+                rested = false;
+                stoppedAt = -1;
+                lx = dx[i][k];
+                ly = dy[i][k];
+            }
+            // PARKED: it ran, stopped for good, and later something it touches runs off away from it
+            SimResult.Snapshot at = stoppedAt > 0 ? f.get(stoppedAt).get(i) : null;
+            boolean wallAhead = false;
+            if (at != null) {
+                for (int[] w : level.walls) {
+                    wallAhead |= w[0] == at.x + lx && w[1] == at.y + ly;
+                }
+            }
+            if (i != mouse && wallAhead) {
+                for (int k = stoppedAt + 1; k <= steps; k++) {
+                    for (int o = 0; o < n; o++) {
+                        SimResult.Snapshot ot = f.get(k - 1).get(o);
+                        boolean oMoves = dx[o][k] != 0 || dy[o][k] != 0;
+                        boolean oWas = k >= 2 && (dx[o][k - 1] != 0 || dy[o][k - 1] != 0);
+                        if (ot.type.predator() == at.type && touching(ot, at) && oMoves && !oWas
+                                && ot.x - at.x == dx[o][k] && ot.y - at.y == dy[o][k]) {
+                            t.tags.add(Tag.PARKED);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /** A room of the castle: its name and its last level (from ROOMS in index.html). */
