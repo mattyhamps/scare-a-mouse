@@ -1816,14 +1816,6 @@ Promise.all([
     12: { art: scares('lion','bear'), title: 'New animal: the lion!', text: 'Lions scare bears.' },
     25: { art: `<div class="g-row">${scares('elephant','lion')}</div><div class="g-row">${scares('mouse','elephant')}</div>`, title: 'New animal: the elephant!',
           text: 'Elephants scare lions. And elephants are scared of mice!' },
-    170: { art: '<span class="g-counter"></span><span class="g-counter"></span>', title: 'New: kitchen counters!',
-           text: 'Animals can\'t run through counters. A running animal stops when it reaches one.' },
-    204: { art: '<span class="g-shelf"></span><span class="g-shelf"></span>', title: 'New: bookshelves!',
-           text: 'Like the counters, animals can\'t run through bookshelves.' },
-    262: { art: '<span class="g-table"></span><span class="g-table"></span>', title: 'New: banquet tables!',
-           text: 'Animals can\'t run through the tables. A running animal stops when it reaches one.' },
-    292: { art: '<span class="g-pillar"></span><span class="g-pillar"></span>', title: 'New: marble pillars!',
-           text: 'Animals can\'t run through the pillars either.' },
     352: { art: '<span class="g-pew"></span><span class="g-pew"></span>', title: 'New: chapel pews!',
            text: 'Animals can\'t run through the pews. A running animal stops when it reaches one.' },
     392: { art: '<span class="g-rock"></span><span class="g-rock"></span>', title: 'New: rock walls!',
@@ -1840,8 +1832,6 @@ Promise.all([
            text: 'When another animal runs over a trap, it snaps shut. After that, it\'s safe for the mouse.' },
     950: { art: `<span>${art('mouse',40)}</span><span>${icon('arrow',22)}</span><span class="g-door">${trapdoorSvg()}</span><span class="g-door">${trapdoorSvg()}</span><span>${icon('arrow',22)}</span>`, title: 'New: trapdoors!',
            text: 'Trapdoors come in pairs. An animal that runs onto one drops through and comes out of the other, still running the same way. You can\'t put animals on trapdoors.' },
-    322: { art: '<span class="g-statue"></span><span class="g-statue"></span>', title: 'New: statues!',
-           text: 'Animals can\'t run through the statues. Mind the art!' },
   };
   // The finale: clearing the Tower top, the top of the castle. A card says so, and that more is on the way beyond the castle (Matt).
   const FINALE_CARD = { art: `<span>${art('mouse',48)}</span><span>${icon('crown',40)}</span><span>${icon('door',44)}</span>`, title: 'You reached the top of the castle!',

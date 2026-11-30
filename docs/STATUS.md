@@ -407,6 +407,10 @@ Notes from Matt's legal and App Store checklist (a separate document):
   (about 1 in 8–10) is kept as a breather, but overall the game keeps getting more challenging. Levels after 1100 keep climbing. After launch, use player
   stats (where people stop or use hints) to fix any level that's too hard.
 
+- No tips or cards for walls (Matt, 30 November 2026): walls work the same whatever they look like and show up
+  from level 2, so the "New: kitchen counters!" style tips (171, 205, 263, 293, 323) and pop-up cards (counters,
+  bookshelves, banquet tables, marble pillars, statues) are gone. The Second floor's wall cards (pews, rock walls,
+  map tables, weapon racks) go with the Second floor's rebuild.
 - Recipes the builder test skips (Matt, 29 November 2026): a recipe no seed builds within the test's time may be
   skipped and logged in `ChainBuilderTest.SKIPPED` (with why), since LevelsTest still checks the level itself. A
   skip only holds while the game's mechanics and the recipe stay the same: if the engine, the checker or the level
