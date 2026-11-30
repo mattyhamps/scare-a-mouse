@@ -296,6 +296,22 @@ _Last updated: 30 November 2026._
     93, 97 and 99; the Cellars' 105-190; the floors above already had 10 each and keep theirs. A test checks it.
   - Saved progress isn't migrated (no real players yet; Matt resets his own).
 
+- **The Second floor (351-500) rebuilt at 10x10** (Matt, 29-30 November 2026), after the Cellars and First floor
+  (#75). It climbs on from the First floor: Chapel about 18.8, Secret passage 19.1, Map room 19.5, Armory 19.85
+  (Matt asked for 18.5 up to 19.5; it came out about 0.3 harder, kept since challenge comes first). About 70% have
+  4 animals to place, walls in about a third, a red herring or decoy start in some, breathers about 1 in 7. The boss
+  (500) is 4 to place with walls.
+  - Built, measured, then 21 of the weakest 3-animal levels rebuilt with 4, then the floor put in ramped order
+    (names and the room boundaries stay with the slots). Two recipes that wouldn't build in time (399, 448: a freeze
+    with a catch, walls and a decoy or herring) became a 4-animal freeze with walls and the same decoy or herring.
+  - The old Second floor recipes are kept as `Recipe.oldSecondFloor`, since the Third and Fourth floors reuse them
+    (`thirdFloor` and `fourthFloor`): their levels don't change.
+  - Level 491 "Drill Yard", the difficulty yardstick (16.5), is now a different puzzle; the yardstick stays 16.5
+    (`Difficulty.TARGET`).
+  - No pop-up cards for its walls (pews, rock walls, map tables, weapon racks): walls work the same whatever they look
+    like (Matt, 30 November 2026).
+  - Builder-test seeds for its recipes are in `data/builder-seeds.txt` (`LevelsCli seeds 351 500`).
+
 - **Cheese starts at the castle (level 101)**, stage 2 of the restructure (Matt, 28 November 2026). Before 101 there's
   no cheese counter, no Hint button and no cheese earned (the Reset and Go buttons share the row), so the Outside is
   played on your own. Level 101 shows a "Cheese!" card with a gift of 6 cheese (one full hint, given once:
