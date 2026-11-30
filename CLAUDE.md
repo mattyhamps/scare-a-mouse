@@ -65,14 +65,21 @@ tests on or off. Leave the full runs to CI.
 ## Making levels
 
 1. Write the recipes in `levels/.../Recipe.java` (`designed(n)`; the Third and Fourth floors are in `thirdFloor(n)` and `fourthFloor(n)`).
-2. Build the levels with `tools/levels/build.sh FROM TO` (from the repo root, in Git Bash on Windows)
+   Before building, `LevelsCli plan FROM TO` estimates each room's difficulty from its recipes (from levels
+   already built with the same kind of recipe, usually within about 0.3), so the ramp can be set on paper and
+   the levels built once.
+2. A whole floor: push the branch with the new recipes, then build on GitHub's machines in parallel with the
+   "Build levels" workflow (`gh workflow run build-levels.yml --ref BRANCH -f from=501 -f to=650`), download its
+   `levels` artifact (`gh run download RUN -n levels -D data`) and commit it. A few levels at a time, build the levels with `tools/levels/build.sh FROM TO` (from the repo root, in Git Bash on Windows)
    after `mvn -q -pl levels -am package -DskipTests`. It first does a quick dry run (`LevelsCli probe`)
    and stops if any recipe is slow, so change that recipe first (a turn tile on a recipe that is already
    hard, like a moving board with a waiting runner, can take forever). Then it builds each level in
    order and stops after two failed tries on one level instead of grinding on. By hand, one level is:
    `java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli make 651 --candidates 3 --balance 10 --write`
    (on Windows use `;` between the two classpath folders). If it finds nothing, try `--seed` with another
-   number. `make` refuses a level that repeats another one.
+   number. `make` refuses a level that repeats another one. `make --write` also saves a seed for the builder
+   test (`data/builder-seeds.txt`, see `BuilderSeeds`), so ChainBuilderTest replays it instead of searching;
+   commit that file with the levels. For levels built before that, `LevelsCli seeds FROM TO` finds them.
 3. Give each new level a name that fits its room (every name in the game is different, 20 characters at most so it
    fits on a phone; `node tools/screens/names.js` checks the real header at 360px and 390px).
 4. `LevelsCli hard --write` updates `data/hard-levels.json` (the flame marks), then run the tests.
