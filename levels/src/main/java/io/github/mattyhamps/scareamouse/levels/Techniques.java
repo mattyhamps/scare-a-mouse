@@ -591,7 +591,8 @@ public final class Techniques {
      * holds it to the repeat limits. Rooms not rebuilt yet are left alone (most of them break the limits today).
      */
     static final List<String> REBUILT_ROOMS = List.of("Storeroom", "Wine cellar", "Dungeon", "Kitchens",
-            "Library", "Study", "Great hall", "Ballroom", "Gallery", "Chapel", "Secret passage", "Map room", "Armory");
+            "Library", "Study", "Great hall", "Ballroom", "Gallery", "Chapel", "Secret passage", "Map room", "Armory",
+            "Guard room", "Toy room", "Hall of mirrors", "Bathhouse", "Trophy room");
 
     /**
      * Tricks a puzzle can mix. A puzzle with two or more of them is a mix: it's a different puzzle from each trick on
