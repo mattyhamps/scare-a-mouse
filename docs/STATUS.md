@@ -412,6 +412,9 @@ Notes from Matt's legal and App Store checklist (a separate document):
   skip only holds while the game's mechanics and the recipe stay the same: if the engine, the checker or the level
   maker change, the test tries the recipe again, and it must be checked again (Matt: revisit skipped levels after
   any change to the game's mechanics). None are skipped now: the Kitchens boss (200) got a known seed.
+  The Cellars and First floor recipes now have saved seeds (`data/builder-seeds.txt`, found with `LevelsCli seeds
+  101 350`), since 102 and 120 timed out on CI. Two (180, 189) are left to the normal search: their seeds take
+  25 to 30 minutes to replay, and the normal search already passed on CI.
 - A level's pop-up card shows every time the level is opened (Matt: so it can be read again).
 - Boards: the Meadow 7x7, Orchard 8x8, Stables 9x9, then 10x10 from the Moat bridge (61) on, the whole castle included
   (Matt, 28 November 2026).
