@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 29 November 2026._
+_Last updated: 30 November 2026._
 
 ## Done
 
@@ -30,6 +30,16 @@ _Last updated: 29 November 2026._
   `node tools/screens/spots.js` measures every room.
 - Building levels: `LevelsCli probe` is a quick dry run of a batch's recipes, and `tools/levels/build.sh`
   runs it first, then builds in order and stops after two failed tries on a level.
+- Faster level building (30 November 2026, after a night spent building one floor on the PC and the builder test
+  timing out on CI):
+  - `LevelsCli plan FROM TO` estimates each room's difficulty from its recipes before anything is built, from
+    levels already built with the same kind of recipe (within about 0.3 on four rooms checked).
+  - The "Build levels" workflow (`.github/workflows/build-levels.yml`, run by hand) builds a range on up to 20
+    of GitHub's machines at once, merges them, builds again any level that repeats another, and hands back
+    levels.json, the flames and the builder-test seeds as an artifact to commit. It changes nothing by itself.
+  - `make --write` saves a seed for the builder test (`data/builder-seeds.txt`); ChainBuilderTest replays it,
+    which is quick and always the same, and only searches when the mechanics changed. `LevelsCli seeds FROM TO`
+    finds seeds for levels built before. This replaces hunting for seeds by hand (`KNOWN_SEEDS`).
 - Claude Code is set up on Matt's Windows PC (JDK 21, Maven, Node 22, Playwright, Python 3.13 for the
   art scripts, and the GitHub CLI signed in as mattyhamps).
 - Tester link: https://mattyhamps.github.io/scare-a-mouse/?demo plays only the Meadow (levels 1–20) with

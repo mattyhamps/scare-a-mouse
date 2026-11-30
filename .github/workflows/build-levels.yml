@@ -1,0 +1,136 @@
+name: Build levels
+
+# Builds a range of levels on many machines at once, instead of one at a time on a PC (a floor of 150 levels
+# takes a night there, about an hour or two here). Run it by hand from the Actions tab: pick the branch with the
+# new recipes, the levels to build and how many machines to use. It changes nothing in the repository: the result
+# is an artifact ("levels") with data/levels.json, data/builder-seeds.txt and data/hard-levels.json, to download
+# (gh run download RUN -n levels -D data) and commit on that branch.
+#
+# Each machine builds its share of the levels in order (tools/levels/build.sh). Machines don't see each other's
+# new levels, so afterwards any level that repeats another is built again, one at a time, against the merged
+# levels. The repeat limits within a room are checked by TechniquesTest on the pull request as usual. If a
+# machine stops on a level (two tries failed), the others' levels are still merged and the log says which.
+# From the command line: gh workflow run build-levels.yml --ref BRANCH -f from=501 -f to=650
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'First level to build'
+        required: true
+      to:
+        description: 'Last level to build'
+        required: true
+      machines:
+        description: 'How many machines (at most 20)'
+        default: '15'
+      timeout:
+        description: 'Seconds per try at a level'
+        default: '900'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.split.outputs.shards }}
+    steps:
+      - name: Split the levels between the machines
+        id: split
+        run: |
+          from=${{ inputs.from }}; to=${{ inputs.to }}; m=${{ inputs.machines }}
+          [ "$m" -gt 20 ] && m=20
+          count=$(( to - from + 1 )); [ "$m" -gt "$count" ] && m=$count
+          shards="["
+          for k in $(seq 0 $(( m - 1 ))); do
+            a=$(( from + k * count / m )); b=$(( from + (k + 1) * count / m - 1 ))
+            shards="$shards{\"from\":$a,\"to\":$b},"
+          done
+          echo "shards=${shards%,}]" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -q -pl levels -am package -DskipTests
+      - name: Build levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
+        run: SKIP_PROBE=1 TIMEOUT=${{ inputs.timeout }} bash tools/levels/build.sh ${{ matrix.shard.from }} ${{ matrix.shard.to }}
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out
+          echo "${{ matrix.shard.from }} ${{ matrix.shard.to }}" > out/range.txt
+          cp data/levels.json out/
+          cp data/builder-seeds.txt out/ 2>/dev/null || true
+          cp tools/levels/build.log out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shard-${{ matrix.shard.from }}
+          path: out
+
+  merge:
+    needs: build
+    if: always() && needs.build.result != 'cancelled'   # merge what was built even if a machine stopped on a level
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: mvn -B -q -pl levels -am package -DskipTests
+      - uses: actions/download-artifact@v7
+        with:
+          path: shards
+          pattern: shard-*
+      - name: Merge the machines' levels
+        run: node tools/levels/merge-shards.js data/levels.json shards
+      - name: Build again any level that repeats another
+        run: |
+          cli() { java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli "$@"; }
+          for round in 1 2 3; do
+            repeats=$(cli repeats ${{ inputs.from }} ${{ inputs.to }})
+            [ -z "$repeats" ] && break
+            echo "Repeats: $repeats"
+            for n in $repeats; do
+              cli make "$n" --candidates 3 --balance 10 --seed $(( n * 1000 + round * 104729 )) \
+                --timeout ${{ inputs.timeout }} --strict --write || true
+            done
+          done
+          repeats=$(cli repeats ${{ inputs.from }} ${{ inputs.to }})
+          [ -n "$repeats" ] && { echo "Still repeating: $repeats"; exit 1; } || true
+      - name: Flames
+        run: java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli hard --write
+      - name: Logs
+        if: always()
+        run: |
+          cat shards/*/build.log > data/build.log 2>/dev/null || true
+          if grep STOPPED data/build.log; then echo "::warning::Some levels weren't built (see above): change their recipes and build them again"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: levels
+          path: |
+            data/levels.json
+            data/builder-seeds.txt
+            data/hard-levels.json
+            data/build.log

@@ -108,6 +108,17 @@ class ChainBuilderTest {
         return IntStream.range(0, kinds.length).filter(Shard::mine).map(k -> kinds[k]);
     }
 
+    /** The level maker's saved seeds (see {@link BuilderSeeds}). */
+    private static final java.util.Map<String, BuilderSeeds.Seed> SAVED = loadSaved();
+
+    private static java.util.Map<String, BuilderSeeds.Seed> loadSaved() {
+        try {
+            return BuilderSeeds.load(java.nio.file.Paths.get("..", BuilderSeeds.FILE));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     @ParameterizedTest(name = "recipe for level {0}")
     @MethodSource("recipes")
     void recipeProducesAValidLevel(int n) {
@@ -116,6 +127,19 @@ class ChainBuilderTest {
         org.junit.jupiter.api.Assumptions.assumeFalse(print != null && print.equals(SKIPPED.get(n)),
                 "recipe " + n + " is skipped (see SKIPPED): the mechanics haven't changed since");
         Level found = null;
+        // The level maker saves a seed for each kind of recipe it builds (data/builder-seeds.txt) and how many
+        // candidates that seed takes. Building is the same every time from the same seed, so replaying it finds
+        // the level quickly. If it doesn't, the mechanics changed since: then search as below.
+        BuilderSeeds.Seed saved = SAVED.get(recipe.key());
+        if (saved != null) {
+            LevelGenerator.Rng rng = new LevelGenerator.Rng(saved.seed);
+            for (int attempt = 0; attempt < saved.tries && found == null; attempt++) {
+                Level candidate = ChainBuilder.candidate(recipe, rng, "test");
+                if (candidate != null && LevelChecker.check(candidate, recipe.rules()) != null) {
+                    found = candidate;
+                }
+            }
+        }
         // Like the level maker, search from several seeds: a fresh seed every few thousand attempts, until a
         // level turns up or the time runs out. (One fixed seed and a fixed number of attempts was too strict
         // for the rarer recipes, such as an already-moving chain with a swerve and a stop.)
