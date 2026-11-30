@@ -310,7 +310,8 @@ _Last updated: 30 November 2026._
     (`Difficulty.TARGET`).
   - No pop-up cards for its walls (pews, rock walls, map tables, weapon racks): walls work the same whatever they look
     like (Matt, 30 November 2026).
-  - Builder-test seeds for its recipes are in `data/builder-seeds.txt` (`LevelsCli seeds 351 500`).
+  - Builder-test seeds for its recipes, and for the Outside's (61-100), are in `data/builder-seeds.txt`
+    (`LevelsCli seeds`), so every recipe kind has one except 180 and 189 (see the builder test decision below).
 
 - **Cheese starts at the castle (level 101)**, stage 2 of the restructure (Matt, 28 November 2026). Before 101 there's
   no cheese counter, no Hint button and no cheese earned (the Reset and Go buttons share the row), so the Outside is
