@@ -296,6 +296,23 @@ _Last updated: 30 November 2026._
     93, 97 and 99; the Cellars' 105-190; the floors above already had 10 each and keep theirs. A test checks it.
   - Saved progress isn't migrated (no real players yet; Matt resets his own).
 
+- **The Second floor (351-500) rebuilt at 10x10** (Matt, 29-30 November 2026), after the Cellars and First floor
+  (#75). It climbs on from the First floor: Chapel about 18.8, Secret passage 19.1, Map room 19.5, Armory 19.85
+  (Matt asked for 18.5 up to 19.5; it came out about 0.3 harder, kept since challenge comes first). About 70% have
+  4 animals to place, walls in about a third, a red herring or decoy start in some, breathers about 1 in 7. The boss
+  (500) is 4 to place with walls.
+  - Built, measured, then 21 of the weakest 3-animal levels rebuilt with 4, then the floor put in ramped order
+    (names and the room boundaries stay with the slots). Two recipes that wouldn't build in time (399, 448: a freeze
+    with a catch, walls and a decoy or herring) became a 4-animal freeze with walls and the same decoy or herring.
+  - The old Second floor recipes are kept as `Recipe.oldSecondFloor`, since the Third and Fourth floors reuse them
+    (`thirdFloor` and `fourthFloor`): their levels don't change.
+  - Level 491 "Drill Yard", the difficulty yardstick (16.5), is now a different puzzle; the yardstick stays 16.5
+    (`Difficulty.TARGET`).
+  - No pop-up cards for its walls (pews, rock walls, map tables, weapon racks): walls work the same whatever they look
+    like (Matt, 30 November 2026).
+  - Builder-test seeds for its recipes, and for the Outside's (61-100), are in `data/builder-seeds.txt`
+    (`LevelsCli seeds`), so every recipe kind has one except 180 and 189 (see the builder test decision below).
+
 - **Cheese starts at the castle (level 101)**, stage 2 of the restructure (Matt, 28 November 2026). Before 101 there's
   no cheese counter, no Hint button and no cheese earned (the Reset and Go buttons share the row), so the Outside is
   played on your own. Level 101 shows a "Cheese!" card with a gift of 6 cheese (one full hint, given once:
@@ -326,8 +343,10 @@ _Last updated: 30 November 2026._
 ## Next
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
-the Outside (#72), cheese from 101 (#73) and quicker CI (#74) are merged; the Cellars and the First floor are this
-pull request. Next in the stack: the Second floor (351-500) rebuilt the same way, carrying the ramp on.
+the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
+floor (#75) are merged; the Second floor is this pull request. Next: the Third floor (501-650) with turn tiles in
+a quarter to a third of its levels, a very short dip then a quick climb back to the ramp (Matt), planned with
+`LevelsCli plan` and built with the Build levels workflow. Matt asked to pause after the Second floor.
 Then the rest of the harder castle (`docs/HARDER_CASTLE.md`), and the App Store steps (`docs/APP_STORE.md`, next is
 step 2, Capacitor).
 
@@ -410,7 +429,7 @@ Notes from Matt's legal and App Store checklist (a separate document):
 - No tips or cards for walls (Matt, 30 November 2026): walls work the same whatever they look like and show up
   from level 2, so the "New: kitchen counters!" style tips (171, 205, 263, 293, 323) and pop-up cards (counters,
   bookshelves, banquet tables, marble pillars, statues) are gone. The Second floor's wall cards (pews, rock walls,
-  map tables, weapon racks) go with the Second floor's rebuild.
+  map tables, weapon racks) went with the Second floor's rebuild.
 - Recipes the builder test skips (Matt, 29 November 2026): a recipe no seed builds within the test's time may be
   skipped and logged in `ChainBuilderTest.SKIPPED` (with why), since LevelsTest still checks the level itself. A
   skip only holds while the game's mechanics and the recipe stay the same: if the engine, the checker or the level

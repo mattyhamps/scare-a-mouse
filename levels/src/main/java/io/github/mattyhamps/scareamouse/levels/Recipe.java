@@ -660,6 +660,243 @@ public final class Recipe {
             case 348: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place, made harder for the ramp
             case 349: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withHerrings(1, 0);
             case 350: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // 4 to place, boss
+            // 351-500: the Second floor, rebuilt at 10x10 (Matt, 30 November 2026): it climbs on from the First floor,
+            // about 18.3 (Chapel) to about 19.6 (Armory), with a small step down at the floor's start. About half have 4 animals
+            // to place, most 3-animal levels have walls, and some have a red herring or a decoy start. Breathers (marked) are a
+            // step easier than the levels around them.
+            // 351-390: the Chapel (walls are pews)
+            case 351: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withWalls(2, 4); // 4 to place, made harder for the ramp
+            case 352: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 353: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 354: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 355: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 356: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 357: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // 4 to place
+            case 358: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3);
+            case 359: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP); // breather
+            case 360: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 361: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
+            case 362: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 363: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 364: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1); // breather
+            case 365: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 366: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 367: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 368: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 369: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 370: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 371: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 372: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 373: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 374: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 375: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 376: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
+            case 377: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 378: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP); // breather
+            case 379: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 380: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.STOP); // breather
+            case 381: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 382: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 383: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 384: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
+            case 385: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 386: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1); // breather
+            case 387: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3);
+            case 388: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 389: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 390: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3).withHerrings(0, 1); // 4 to place, made harder for the ramp
+            // 391-420: the Secret passage (walls are rock)
+            case 391: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1); // breather
+            case 392: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 393: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 394: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 395: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 396: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withWalls(1, 3).withHerrings(1, 0);
+            case 397: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 398: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 399: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 400: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 401: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(2, 4);
+            case 402: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 403: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
+            case 404: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 405: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.STOP); // breather
+            case 406: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 407: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP); // breather
+            case 408: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 409: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3).withHerrings(1, 0); // 4 to place, made harder for the ramp
+            case 410: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 411: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3).withHerrings(0, 1);
+            case 412: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 413: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3);
+            case 414: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 415: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.STOP); // breather
+            case 416: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 417: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withHerrings(0, 1); // 4 to place, made harder for the ramp
+            case 418: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 419: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN).withWalls(1, 3); // 4 to place
+            case 420: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            // 421-460: the Map room (walls are map tables)
+            case 421: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 422: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3);
+            case 423: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 424: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 425: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3);
+            case 426: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 427: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN).withWalls(1, 3); // 4 to place
+            case 428: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1); // breather
+            case 429: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3).withHerrings(1, 0); // 4 to place, made harder for the ramp
+            case 430: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP); // breather
+            case 431: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 432: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 433: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 434: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 435: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1); // breather
+            case 436: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 437: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 438: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 439: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1); // breather
+            case 440: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 441: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(2, 4).withHerrings(0, 1); // 4 to place, made harder for the ramp
+            case 442: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 443: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 444: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 445: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(2, 4);
+            case 446: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 447: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 448: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withWalls(2, 4);
+            case 449: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 450: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withWalls(2, 4);
+            case 451: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 452: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4);
+            case 453: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 454: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(2, 4);
+            case 455: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 456: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 457: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 458: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP); // breather
+            case 459: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 460: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4);
+            // 461-500: the Armory (walls are weapon racks)
+            case 461: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4).withHerrings(1, 0);
+            case 462: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.STOP); // breather
+            case 463: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 464: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1); // breather
+            case 465: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3).withHerrings(0, 1); // 4 to place, made harder for the ramp
+            case 466: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 467: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 468: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP); // breather
+            case 469: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 470: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 471: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 472: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 473: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 474: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 475: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 476: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 477: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 478: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 479: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withHerrings(0, 1); // 4 to place, made harder for the ramp
+            case 480: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3);
+            case 481: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 482: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 483: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 484: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // 4 to place
+            case 485: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP); // breather
+            case 486: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 487: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
+            case 488: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 489: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1); // breather
+            case 490: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3); // 4 to place, made harder for the ramp
+            case 491: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 492: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
+            case 493: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 494: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4);
+            case 495: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
+            case 496: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 497: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
+            case 498: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
+            case 499: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
+            case 500: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // 4 to place, boss
+            default: return null;
+        }
+    }
+
+    /** Levels with a turn tile on the Third floor, after the first few (501-515), which all have one. */
+    static final java.util.Set<Integer> THIRD_FLOOR_TURNS = new java.util.HashSet<>(java.util.Arrays.asList(
+            518, 526, 529, 536, 543, 549, 555, 562, 568, 575, 581, 588, 594, 601, 607, 614, 620, 627, 633, 640, 647, 650));
+
+    /**
+     * 501-650: the Third floor (Guard room, Toy room, Hall of mirrors, Bathhouse, Trophy room), 10x10.
+     * Turn tiles come in at 501 and ramp up slowly: one animal and a short chain (501-506), a second
+     * animal (507-509), then a trick (510-515). From 516 on the floor follows the Second floor's mix
+     * (each level uses the recipe of the level 150 before it, so it's about as hard), with a turn tile
+     * in about 1 level in 6 or 7. 650 is the boss.
+     */
+    private static Recipe thirdFloor(int n) {
+        String newTiles = "New: turn tiles! An animal that runs onto one goes the way it points.";
+        switch (n) {
+            case 501: return new Recipe(Animal.BEAR, 0, false, newTiles, Trick.PLAIN).withTurnTiles(1);
+            case 502: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withTurnTiles(1);
+            case 503: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withTurnTiles(1);
+            case 504: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withTurnTiles(1);
+            case 505: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withTurnTiles(1);
+            case 506: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withTurnTiles(1);
+            case 507: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withCatches(1).withTurnTiles(1);
+            case 508: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withTurnTiles(1);
+            case 509: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withTurnTiles(1);
+            case 510: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1);
+            case 511: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
+            case 512: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1);
+            case 513: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH);
+            case 514: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1).withTurnTiles(1);
+            case 515: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG);
+            default:
+                break;
+        }
+        // Walls work the same whatever they look like, so new wall drawings get no tip or card.
+        Recipe r = oldSecondFloor(n - 150).withTip("");
+        return THIRD_FLOOR_TURNS.contains(n) ? r.withTurnTiles(1) : r;
+    }
+
+    /** Levels with a turn tile on the Fourth floor: about 1 in 6 or 7, in other places than the Third floor's. */
+    static final java.util.Set<Integer> FOURTH_FLOOR_TURNS = new java.util.HashSet<>(java.util.Arrays.asList(
+            653, 659, 666, 672, 679, 685, 692, 698, 705, 711, 718, 724, 731, 737, 744, 752, 757, 763, 770, 776, 783, 789, 797));
+
+    /** Levels with walls on the Fourth floor: 6 in each room of 30. The first ones in the Music room and Clock tower carry the drum and gear tips. */
+    static final java.util.Set<Integer> FOURTH_FLOOR_WALLS = new java.util.HashSet<>(java.util.Arrays.asList(
+            653, 658, 664, 674, 678, 680,      // Treasury
+            683, 686, 692, 697, 702, 707,      // Music room
+            711, 716, 720, 726, 733, 738,      // Sewing room
+            744, 749, 754, 759, 763, 769,      // Guest bedrooms
+            771, 779, 785, 790, 797, 800));    // Clock tower
+
+    /**
+     * 651-800: the Fourth floor (Treasury, Music room, Sewing room, Guest bedrooms, Clock tower), 10x10.
+     * Nothing new to learn: like the Third floor, each level uses the Second floor's recipe (the level 300
+     * before it), so the floor is about as hard as the one before, with a turn tile in about 1 level in 6
+     * or 7. 800 is the boss.
+     */
+    private static Recipe fourthFloor(int n) {
+        // Round walls could be mistaken for animals, so the first drums and gears are announced (Matt's call).
+        String tip = n == 683 ? "New: drums! Animals can't run through them."
+                : n == 771 ? "New: gears! Animals can't run through them." : "";
+        Recipe r = oldSecondFloor(n - 300).withTip(tip);
+        // Walls in about 1 level in 5, spread through each room (the Second floor's Secret passage had them in most).
+        if (FOURTH_FLOOR_WALLS.contains(n) && r.wallsMax == 0) {
+            r = r.withWalls(1, 3);
+        } else if (!FOURTH_FLOOR_WALLS.contains(n) && r.wallsMax > 0) {
+            r = r.withWalls(0, 0);
+        }
+        return FOURTH_FLOOR_TURNS.contains(n) ? r.withTurnTiles(1) : r;
+    }
+
+    /**
+     * The Second floor's recipes before it was rebuilt at 10x10 (30 November 2026). The Third and Fourth floors
+     * reuse them (the level 150 and 300 before), so they stay until those floors are rebuilt.
+     */
+    private static Recipe oldSecondFloor(int n) {
+        switch (n) {
             // 351-390: the Chapel, the first 10x10 boards. Eases in (about like the Great hall), about half already
             // moving, about 1 in 5 with walls (pews). Starts mix elephants, lions and cats (wrap-around chains).
             case 351: return new Recipe(Animal.LION, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
@@ -817,75 +1054,6 @@ public final class Recipe {
             case 500: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(2, 4); // boss
             default: return null;
         }
-    }
-
-    /** Levels with a turn tile on the Third floor, after the first few (501-515), which all have one. */
-    static final java.util.Set<Integer> THIRD_FLOOR_TURNS = new java.util.HashSet<>(java.util.Arrays.asList(
-            518, 526, 529, 536, 543, 549, 555, 562, 568, 575, 581, 588, 594, 601, 607, 614, 620, 627, 633, 640, 647, 650));
-
-    /**
-     * 501-650: the Third floor (Guard room, Toy room, Hall of mirrors, Bathhouse, Trophy room), 10x10.
-     * Turn tiles come in at 501 and ramp up slowly: one animal and a short chain (501-506), a second
-     * animal (507-509), then a trick (510-515). From 516 on the floor follows the Second floor's mix
-     * (each level uses the recipe of the level 150 before it, so it's about as hard), with a turn tile
-     * in about 1 level in 6 or 7. 650 is the boss.
-     */
-    private static Recipe thirdFloor(int n) {
-        String newTiles = "New: turn tiles! An animal that runs onto one goes the way it points.";
-        switch (n) {
-            case 501: return new Recipe(Animal.BEAR, 0, false, newTiles, Trick.PLAIN).withTurnTiles(1);
-            case 502: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 503: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 504: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 505: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 506: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 507: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withCatches(1).withTurnTiles(1);
-            case 508: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withCatches(1).withTurnTiles(1);
-            case 509: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 510: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1);
-            case 511: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 512: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1);
-            case 513: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH);
-            case 514: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1).withTurnTiles(1);
-            case 515: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG);
-            default:
-                break;
-        }
-        // Walls work the same whatever they look like, so new wall drawings get no tip or card.
-        Recipe r = designed(n - 150).withTip("");
-        return THIRD_FLOOR_TURNS.contains(n) ? r.withTurnTiles(1) : r;
-    }
-
-    /** Levels with a turn tile on the Fourth floor: about 1 in 6 or 7, in other places than the Third floor's. */
-    static final java.util.Set<Integer> FOURTH_FLOOR_TURNS = new java.util.HashSet<>(java.util.Arrays.asList(
-            653, 659, 666, 672, 679, 685, 692, 698, 705, 711, 718, 724, 731, 737, 744, 752, 757, 763, 770, 776, 783, 789, 797));
-
-    /** Levels with walls on the Fourth floor: 6 in each room of 30. The first ones in the Music room and Clock tower carry the drum and gear tips. */
-    static final java.util.Set<Integer> FOURTH_FLOOR_WALLS = new java.util.HashSet<>(java.util.Arrays.asList(
-            653, 658, 664, 674, 678, 680,      // Treasury
-            683, 686, 692, 697, 702, 707,      // Music room
-            711, 716, 720, 726, 733, 738,      // Sewing room
-            744, 749, 754, 759, 763, 769,      // Guest bedrooms
-            771, 779, 785, 790, 797, 800));    // Clock tower
-
-    /**
-     * 651-800: the Fourth floor (Treasury, Music room, Sewing room, Guest bedrooms, Clock tower), 10x10.
-     * Nothing new to learn: like the Third floor, each level uses the Second floor's recipe (the level 300
-     * before it), so the floor is about as hard as the one before, with a turn tile in about 1 level in 6
-     * or 7. 800 is the boss.
-     */
-    private static Recipe fourthFloor(int n) {
-        // Round walls could be mistaken for animals, so the first drums and gears are announced (Matt's call).
-        String tip = n == 683 ? "New: drums! Animals can't run through them."
-                : n == 771 ? "New: gears! Animals can't run through them." : "";
-        Recipe r = designed(n - 300).withTip(tip);
-        // Walls in about 1 level in 5, spread through each room (the Second floor's Secret passage had them in most).
-        if (FOURTH_FLOOR_WALLS.contains(n) && r.wallsMax == 0) {
-            r = r.withWalls(1, 3);
-        } else if (!FOURTH_FLOOR_WALLS.contains(n) && r.wallsMax > 0) {
-            r = r.withWalls(0, 0);
-        }
-        return FOURTH_FLOOR_TURNS.contains(n) ? r.withTurnTiles(1) : r;
     }
 
     /** The first trapdoor level, made by hand like level 1 (Matt): TrapdoorLab.intro, through LevelsCli make. */
