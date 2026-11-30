@@ -33,13 +33,69 @@ class ChainBuilderTest {
             java.util.Map.entry(86, 1_006L),
             java.util.Map.entry(89, 1_031L),
             java.util.Map.entry(98, 1_017L),
-            java.util.Map.entry(223, 1_038L),
+            java.util.Map.entry(101, 1_006L),
+            java.util.Map.entry(104, 1_036L),
+            java.util.Map.entry(106, 1_008L),
+            java.util.Map.entry(107, 1_010L),
+            java.util.Map.entry(131, 1_053L),
+            java.util.Map.entry(171, 1_010L),
+            java.util.Map.entry(173, 1_035L),
+            java.util.Map.entry(177, 1_024L),
+            java.util.Map.entry(232, 1_024L),
             java.util.Map.entry(234, 1_000L),
-            java.util.Map.entry(238, 1_208L),
-            java.util.Map.entry(291, 349_538L),
-            java.util.Map.entry(305, 2_266_370L),
-            java.util.Map.entry(306, 120_352L),
-            java.util.Map.entry(350, 18_769L));
+            java.util.Map.entry(200, 100_008L));
+
+    /**
+     * Recipes the test leaves out, because no seed builds them within its time (Matt, 29 November 2026). The level
+     * itself is still checked by LevelsTest on every change; only building a new one from the recipe isn't tested.
+     * Each is left out only while the recipe and the game's mechanics (the engine, the checker and the level
+     * maker, {@link #MECHANICS}) are the same as when it was skipped: the value is their fingerprint then. If
+     * either changes, the recipe is tried again, and if it can't be built in time the failure says so and prints
+     * the new fingerprint. Then check the recipe still builds (LevelsCli make) before skipping it again.
+     *
+     * None are skipped now (the Kitchens boss, 200, got a known seed after a longer search instead).
+     */
+    private static final java.util.Map<Integer, String> SKIPPED = java.util.Map.of();
+
+    /** What decides whether a recipe can be built, relative to the levels module. */
+    static final String[] MECHANICS = {
+        "../engine/src/main",
+        "src/main/java/io/github/mattyhamps/scareamouse/levels/ChainBuilder.java",
+        "src/main/java/io/github/mattyhamps/scareamouse/levels/LevelGenerator.java",
+        "src/main/java/io/github/mattyhamps/scareamouse/levels/LevelChecker.java",
+        "src/main/java/io/github/mattyhamps/scareamouse/levels/LevelRules.java",
+        "src/main/java/io/github/mattyhamps/scareamouse/levels/FrontierSearch.java",
+    };
+
+    /** A fingerprint of the mechanics and this recipe (line endings don't matter). */
+    static String fingerprint(Recipe recipe) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            for (String root : MECHANICS) {
+                java.util.List<java.nio.file.Path> files;
+                try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(java.nio.file.Paths.get(root))) {
+                    files = walk.filter(java.nio.file.Files::isRegularFile)
+                            .sorted(java.util.Comparator.comparing((java.nio.file.Path x) -> x.toString().replace('\\', '/')))
+                            .collect(java.util.stream.Collectors.toList());   // the same order on Windows and Linux
+                }
+                for (java.nio.file.Path f : files) {
+                    String text = new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8).replace("\r", "");
+                    md.update(f.toString().replace('\\', '/').getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    md.update((byte) 0);
+                    md.update(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    md.update((byte) 0);
+                }
+            }
+            md.update(recipe.key().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : md.digest()) {
+                hex.append(String.format("%02x", b));
+            }
+            return hex.substring(0, 16);
+        } catch (java.io.IOException | java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     /**
      * The first level made with each distinct recipe. Many levels share a recipe (with different layouts),
@@ -56,6 +112,9 @@ class ChainBuilderTest {
     @MethodSource("recipes")
     void recipeProducesAValidLevel(int n) {
         Recipe recipe = Recipe.forLevel(n);
+        String print = SKIPPED.containsKey(n) ? fingerprint(recipe) : null;
+        org.junit.jupiter.api.Assumptions.assumeFalse(print != null && print.equals(SKIPPED.get(n)),
+                "recipe " + n + " is skipped (see SKIPPED): the mechanics haven't changed since");
         Level found = null;
         // Like the level maker, search from several seeds: a fresh seed every few thousand attempts, until a
         // level turns up or the time runs out. (One fixed seed and a fixed number of attempts was too strict
@@ -70,7 +129,9 @@ class ChainBuilderTest {
                 }
             }
         }
-        assertNotNull(found, "no valid level built for recipe " + n);
+        assertNotNull(found, "no valid level built for recipe " + n + (print == null ? ""
+                : ". It was skipped, but the mechanics or the recipe changed since (fingerprint now " + print
+                + "): check it still builds with LevelsCli make, then update SKIPPED"));
         assertTrue(Simulator.run(found, found.solution).win, "intended solution wins");
         assertFalse(found.inventory.contains(Animal.MOUSE), "never a mouse in your hand");
         assertTrue(found.inventory.size() == recipe.handSize(), "hand size matches the recipe");

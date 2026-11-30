@@ -304,9 +304,12 @@ _Last updated: 29 November 2026._
   one pull request (Matt, 29 November 2026). Every board from 61 on is now 10x10. About a third of the levels have 4
   animals to place, walls come more often (every Kitchens level has counters), and some levels have a red herring
   or a decoy start. Breathers are a step easier than their neighbours, not easy. Room averages (an average castle
-  level, 491 "Drill Yard", is 16.5): Storeroom 16.3, Wine cellar 17.3, Dungeon 17.7, Kitchens 17.8; Library 17.2,
-  Study 17.2, Great hall 16.8, Ballroom 17.3, Gallery 17.0 (the Cellars 17.4, the First floor 17.1). The Cellars
-  ramp as planned; the First floor came out flatter than the planned 17.5 to 18.5. The Cellars levels have new
+  level, 491 "Drill Yard", is 16.5): Storeroom 16.3, Wine cellar 17.3, Dungeon 17.7, Kitchens 17.8; Library 16.4,
+  Study 16.9, Great hall 17.8, Ballroom 18.1, Gallery 18.4 (the Cellars 17.4, the First floor 17.5). The First floor
+  first came out flat (about 17.1 in every room), so its levels were put in a climbing order (each slot keeps its
+  name and tip, the recipes moved with the levels, and the order keeps every repeat limit) and 13 of the easier
+  non-breathers in the Great hall, Ballroom and Gallery were rebuilt with 4 animals to place. The Library starts a
+  step below the Kitchens, a breath at the start of the new floor. The Cellars levels have new
   names; the First floor keeps its names. Rule changes in the level maker: no lane-cleared cap in 10x10 castle
   rooms, and a puzzle that mixes two or more tricks neither counts toward nor is blocked by the per-trick limits
   (the 8-level style rule still applies). All nine rooms are held to the repeat limits (`Techniques.REBUILT_ROOMS`).
@@ -394,6 +397,11 @@ Notes from Matt's legal and App Store checklist (a separate document):
   (about 1 in 8–10) is kept as a breather, but overall the game keeps getting more challenging. Levels after 1100 keep climbing. After launch, use player
   stats (where people stop or use hints) to fix any level that's too hard.
 
+- Recipes the builder test skips (Matt, 29 November 2026): a recipe no seed builds within the test's time may be
+  skipped and logged in `ChainBuilderTest.SKIPPED` (with why), since LevelsTest still checks the level itself. A
+  skip only holds while the game's mechanics and the recipe stay the same: if the engine, the checker or the level
+  maker change, the test tries the recipe again, and it must be checked again (Matt: revisit skipped levels after
+  any change to the game's mechanics). None are skipped now: the Kitchens boss (200) got a known seed.
 - A level's pop-up card shows every time the level is opened (Matt: so it can be read again).
 - Boards: the Meadow 7x7, Orchard 8x8, Stables 9x9, then 10x10 from the Moat bridge (61) on, the whole castle included
   (Matt, 28 November 2026).
