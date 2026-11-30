@@ -25,6 +25,11 @@ import java.util.List;
  *                                  --write saves it into levels.json
  *   probe FROM TO [--timeout SEC]  dry run: try each recipe in FROM..TO once (default 30s each), save
  *                                  nothing, and list the ones that are slow; run it before a big build
+ *   plan FROM TO [--each]          estimate each room's difficulty in FROM..TO from its recipes, before
+ *                                  building: from the levels already built with the same kind of recipe
+ *   repeats FROM TO                which levels in FROM..TO repeat another level (prints their numbers)
+ *   seeds FROM TO [--timeout SEC]  find builder-test seeds (data/builder-seeds.txt) for recipes that have none;
+ *                                  make --write saves one for each level it builds
  *   --file PATH                    levels file (default data/levels.json)
  * </pre>
  */
@@ -77,6 +82,22 @@ public final class LevelsCli {
             case "trial":   // docs/HARDER_CASTLE.md step 2: try new kinds of puzzle, save nothing
                 DryRun.run(Long.parseLong(option(args, "--timeout", "60")), option(args, "--only", null));
                 System.exit(0);   // don't wait for checks still running past the time limit
+                break;
+            case "plan":   // estimate how hard each room will be from its recipes, before building
+                plan(levels, Integer.parseInt(args[1]), Integer.parseInt(args[2]), contains(args, "--each"));
+                break;
+            case "repeats": {   // levels in FROM..TO that repeat another level (after building in parallel)
+                List<Integer> repeats = new ArrayList<>();
+                for (int n = Integer.parseInt(args[1]); n <= Integer.parseInt(args[2]); n++) {
+                    if (Duplicates.twin(levels, levels.get(n - 1), n) > 0) {
+                        repeats.add(n);
+                    }
+                }
+                System.out.println(repeats.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(" ")));
+                break;
+            }
+            case "seeds":   // builder-test seeds for recipes that have none (see BuilderSeeds)
+                seeds(file, args);
                 break;
             case "probe":
                 probe(Integer.parseInt(args[1]), Integer.parseInt(args[2]),
@@ -265,9 +286,113 @@ public final class LevelsCli {
             }
             Files.write(file, Level.listToJson(levels).getBytes(StandardCharsets.UTF_8));
             System.out.println("Saved to " + file);
+            recordSeed(seedsFile(file), recipe, built);
         } else {
             System.out.println(io.github.mattyhamps.scareamouse.engine.Json.write(level.toJson()));
         }
+    }
+
+    /**
+     * Estimates the difficulty ({@link Difficulty#score}) of each level in FROM..TO from its recipe, before it is built:
+     * the average of the 10x10 levels outside FROM..TO built with the same kind of recipe, or failing that the same
+     * hand size and walls or not. Prints each room's average (and each level's estimate with --each).
+     */
+    private static void plan(List<Level> levels, int from, int to, boolean each) throws IOException {
+        java.util.Map<String, double[]> byKey = new java.util.HashMap<>();
+        java.util.Map<String, double[]> byShape = new java.util.HashMap<>();
+        for (int n = Recipe.TEACHING_END + 1; n <= levels.size(); n++) {
+            if ((n >= from && n <= to) || Recipe.sizeForLevel(n) != 10) {
+                continue;
+            }
+            Recipe r = Recipe.forLevel(n);
+            if (r == null) {   // made another way (the mouse-and-cats trap levels)
+                continue;
+            }
+            double s = Difficulty.score(levels.get(n - 1));
+            byKey.computeIfAbsent(r.key(), k -> new double[2]);
+            byKey.get(r.key())[0] += s;
+            byKey.get(r.key())[1]++;
+            byShape.computeIfAbsent(shape(r), k -> new double[2]);
+            byShape.get(shape(r))[0] += s;
+            byShape.get(shape(r))[1]++;
+        }
+        List<Techniques.Room> rooms = Techniques.rooms(Paths.get("web/src/main/webapp/index.html"), levels.size());
+        double floorSum = 0;
+        int floorCount = 0;
+        for (Techniques.Room room : rooms) {
+            double sum = 0;
+            int count = 0;
+            for (int n = Math.max(from, room.start); n <= Math.min(to, room.end); n++) {
+                Recipe r = Recipe.forLevel(n);
+                if (r == null) {
+                    continue;
+                }
+                double[] k = byKey.get(r.key());
+                double[] sh = byShape.get(shape(r));
+                double est = k != null ? k[0] / k[1] : sh != null ? sh[0] / sh[1] : Double.NaN;
+                if (each) {
+                    System.out.printf("  %d  %5.1f  %s%s%n", n, est, k != null ? "" : sh != null ? "(by hand size) " : "(no estimate) ", r.key());
+                }
+                if (!Double.isNaN(est)) {
+                    sum += est;
+                    count++;
+                }
+            }
+            if (count > 0) {
+                System.out.printf("%-16s %d-%d  about %.1f%n", room.name, Math.max(from, room.start), Math.min(to, room.end), sum / count);
+                floorSum += sum;
+                floorCount += count;
+            }
+        }
+        if (floorCount > 0) {
+            System.out.printf("All of %d-%d   about %.1f%n", from, to, floorSum / floorCount);
+        }
+    }
+
+    private static String shape(Recipe r) {
+        return r.handSize() + (r.wallsMax > 0 ? " walls" : "") + (r.turnTiles > 0 ? " turns" : "");
+    }
+
+    /** The builder test's seeds file, next to the levels file. */
+    private static Path seedsFile(Path levelsFile) {
+        return levelsFile.toAbsolutePath().resolveSibling(Paths.get(BuilderSeeds.FILE).getFileName());
+    }
+
+    private static void recordSeed(Path seeds, Recipe recipe, ChainBuilder.Built built) throws IOException {
+        if (BuilderSeeds.record(seeds, recipe, built.replaySeed, built.replayTries)) {
+            System.out.println("Builder test seed " + built.replaySeed + " (" + built.replayTries + " tries) saved to " + seeds);
+        }
+    }
+
+    /**
+     * seeds FROM TO: finds a builder-test seed for each kind of recipe in FROM..TO that has none yet (for levels made
+     * before the level maker saved them). Uses every core and stops at the first level that passes the checker.
+     */
+    private static void seeds(Path levelsFile, String[] args) throws IOException, InterruptedException {
+        int from = Integer.parseInt(args[1]);
+        int to = Integer.parseInt(args[2]);
+        long timeout = Long.parseLong(option(args, "--timeout", "600"));
+        int threads = Integer.parseInt(option(args, "--threads", String.valueOf(Runtime.getRuntime().availableProcessors())));
+        Path file = seedsFile(levelsFile);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        int missing = 0;
+        for (int n = 61; n <= to; n++) {   // the builder test's recipes start at 61
+            Recipe recipe = Recipe.forLevel(n);
+            if (!seen.add(recipe.key()) || n < from || BuilderSeeds.load(file).containsKey(recipe.key())) {
+                continue;
+            }
+            long start = System.currentTimeMillis();
+            ChainBuilder.Built built = ChainBuilder.find(recipe, "test", n * 1000L, threads, 1, timeout);
+            if (built == null) {
+                System.out.println(n + ": no level in " + timeout + "s");
+                missing++;
+                continue;
+            }
+            BuilderSeeds.record(file, recipe, built.replaySeed, built.replayTries);
+            System.out.printf("%d: seed %d, %d tries (%.1fs)%n", n, built.replaySeed, built.replayTries,
+                    (System.currentTimeMillis() - start) / 1000.0);
+        }
+        System.exit(missing == 0 ? 0 : 1);
     }
 
     /**
@@ -460,6 +585,6 @@ public final class LevelsCli {
     }
 
     private static void usage() {
-        System.out.println("Usage: audit | check N | hard [--write] | techniques [N] [--from N] [--csv PATH] | probe FROM TO [--timeout SEC] | make N [--seed S] [--threads T] [--timeout SEC] [--name NAME] [--tip TIP] [--write]  [--file PATH]");
+        System.out.println("Usage: audit | check N | hard [--write] | techniques [N] [--from N] [--csv PATH] | probe FROM TO [--timeout SEC] | seeds FROM TO [--timeout SEC] | make N [--seed S] [--threads T] [--timeout SEC] [--name NAME] [--tip TIP] [--write]  [--file PATH]");
     }
 }
