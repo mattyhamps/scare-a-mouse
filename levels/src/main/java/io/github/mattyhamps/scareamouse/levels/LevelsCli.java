@@ -351,6 +351,11 @@ public final class LevelsCli {
             if (r == null) {
                 continue;
             }
+            java.util.Set<Techniques.Tag> theirs = asked(r);
+            theirs.retainAll(Techniques.MIX_TRICKS);
+            if (theirs.size() >= 2) {
+                continue;   // a mix of tricks doesn't use up the per-trick limits (Techniques.single)
+            }
             for (Techniques.Tag g : asked(r)) {
                 later.merge(g, 1, Integer::sum);
                 if (k - n <= Techniques.HEADLINE_GAP) {
@@ -366,14 +371,15 @@ public final class LevelsCli {
             if (!t.tags.containsAll(must) || !t.tags.containsAll(wanted) || Techniques.breaks(t, before, roomSize, roomStart) != null) {
                 return false;
             }
+            boolean single = Techniques.single(t);
             for (Techniques.Tag g : t.tags) {
                 int most = Techniques.most(g, roomSize, roomStart);
-                if (most == Integer.MAX_VALUE) {
-                    continue;
+                if (most == Integer.MAX_VALUE || (!single && Techniques.MIX_TRICKS.contains(g))) {
+                    continue;   // no limit, or a mix (it doesn't count toward the per-trick limits)
                 }
                 int used = 0;
                 for (Techniques.Tags b : before) {
-                    used += b.tags.contains(g) ? 1 : 0;
+                    used += b.tags.contains(g) && (Techniques.single(b) || !Techniques.MIX_TRICKS.contains(g)) ? 1 : 0;
                 }
                 if (used + 1 + later.getOrDefault(g, 0) > most) {
                     return false;   // the room's later levels need this allowance

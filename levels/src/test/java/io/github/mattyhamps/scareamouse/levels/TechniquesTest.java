@@ -58,9 +58,11 @@ class TechniquesTest {
 
     @Test
     void limitsSpotRepeatsInTodaysLevels() throws Exception {
-        // The Watchtower (1001-1025) has stops in 1011, 1016, 1018: the limits must notice
+        // The Watchtower (1001-1025) has stops in 1011, 1016, 1018, mixed with other tricks, so the per-trick limits leave
+        // them alone (a mix is its own puzzle), but 1025 is the same mix as 1018: the style rule must notice
         List<String> p = Techniques.limitProblems(levels(), 1001, 1025);
-        assertTrue(p.stream().anyMatch(s -> s.contains("repeats stop")), p.toString());
+        assertTrue(p.stream().anyMatch(s -> s.contains("1025 repeats the style of 1018")), p.toString());
+        assertTrue(p.stream().noneMatch(s -> s.contains("repeats stop")), p.toString());
         assertEquals("2: stop, swerve, freeze-release, moving start", Techniques.style(Techniques.of(levels().get(1010))));
     }
 }
