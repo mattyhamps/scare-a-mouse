@@ -1476,6 +1476,12 @@ public final class ChainBuilder {
         public final LevelChecker.Verdict verdict;
         public final double score;
         public final long seed;
+        /**
+         * For the builder test: a seed whose own thread found a level passing the checker after {@link #replayTries}
+         * candidates, the fewest of all the threads (see {@link BuilderSeeds}). 0 tries if not known.
+         */
+        public long replaySeed;
+        public int replayTries;
 
         Built(Level level, LevelChecker.Verdict verdict, double score, long seed) {
             this.level = level;
@@ -1520,17 +1526,30 @@ public final class ChainBuilder {
                              java.util.function.ToDoubleFunction<Level> penalty) throws InterruptedException {
         LevelRules rules = recipe.rules();
         List<Built> found = Collections.synchronizedList(new ArrayList<>());
+        long[] replay = {0, 0};   // seed, tries: the thread that first passed the checker in the fewest candidates
         java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
         for (int t = 0; t < threads; t++) {
             final long seed = baseSeed + t;
             pool.submit(() -> {
                 LevelGenerator.Rng rng = new LevelGenerator.Rng(seed);
+                int tries = 0;
+                boolean passed = false;
                 while (found.size() < want && !Thread.currentThread().isInterrupted()) {
                     Level candidate = candidate(recipe, rng, name);
+                    tries++;
                     if (candidate == null) {
                         continue;
                     }
                     LevelChecker.Verdict v = LevelChecker.check(candidate, rules);
+                    if (v != null && !passed) {   // what the builder test would find replaying this seed
+                        passed = true;
+                        synchronized (replay) {
+                            if (replay[1] == 0 || tries < replay[1]) {
+                                replay[0] = seed;
+                                replay[1] = tries;
+                            }
+                        }
+                    }
                     if (v != null && keep.test(candidate)) {
                         // keep the builder's chain-ordered solution (hints reveal it in this order)
                         found.add(new Built(candidate, v, Interest.score(candidate), seed));
@@ -1554,6 +1573,12 @@ public final class ChainBuilder {
                     best = b;
                     bestValue = value;
                 }
+            }
+        }
+        if (best != null) {
+            synchronized (replay) {
+                best.replaySeed = replay[0];
+                best.replayTries = (int) replay[1];
             }
         }
         return best;
