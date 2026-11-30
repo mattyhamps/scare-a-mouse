@@ -326,14 +326,26 @@ _Last updated: 30 November 2026._
   single-threaded test, the slowest part of every run) and runs only when it, `LevelChecker` or the engine change,
   over 3 jobs; the builder test also runs over 3. The live site publishes only after every test passed. Before:
   about 40 minutes for any pull request, preview included.
+- **The Cellars (101-200) and the First floor (201-350) rebuilt at 10x10**, stages 3 and 4 of the restructure, in
+  one pull request (Matt, 29 November 2026). Every board from 61 on is now 10x10. About a third of the levels have 4
+  animals to place, walls come more often (every Kitchens level has counters), and some levels have a red herring
+  or a decoy start. Breathers are a step easier than their neighbours, not easy. Room averages (an average castle
+  level, 491 "Drill Yard", is 16.5): Storeroom 16.3, Wine cellar 17.3, Dungeon 17.7, Kitchens 17.8; Library 16.4,
+  Study 16.9, Great hall 17.8, Ballroom 18.1, Gallery 18.4 (the Cellars 17.4, the First floor 17.5). The First floor
+  first came out flat (about 17.1 in every room), so its levels were put in a climbing order (each slot keeps its
+  name and tip, the recipes moved with the levels, and the order keeps every repeat limit) and 13 of the easier
+  non-breathers in the Great hall, Ballroom and Gallery were rebuilt with 4 animals to place. The Library starts a
+  step below the Kitchens, a breath at the start of the new floor. The Cellars levels have new
+  names; the First floor keeps its names. Rule changes in the level maker: no lane-cleared cap in 10x10 castle
+  rooms, and a puzzle that mixes two or more tricks neither counts toward nor is blocked by the per-trick limits
+  (the 8-level style rule still applies). All nine rooms are held to the repeat limits (`Techniques.REBUILT_ROOMS`).
 ## Next
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
-1. The Outside teaches every trick (#72, merged).
-2. Cheese starts at the castle (this pull request, see Done).
-3. The Cellars (101-200) rebuilt at 10x10, average about 16.5 (level 491), 4-animal levels and mixed techniques,
-   breathers about 1 in 8-10; the flames are its 10 hardest levels.
-4. The First floor (201-350) rebuilt the same way at 10x10 (it is 9x9 now, from #71).
+the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
+floor (#75) are merged; the Second floor is this pull request. Next: the Third floor (501-650) with turn tiles in
+a quarter to a third of its levels, a very short dip then a quick climb back to the ramp (Matt), planned with
+`LevelsCli plan` and built with the Build levels workflow. Matt asked to pause after the Second floor.
 Then the rest of the harder castle (`docs/HARDER_CASTLE.md`), and the App Store steps (`docs/APP_STORE.md`, next is
 step 2, Capacitor).
 
@@ -413,12 +425,25 @@ Notes from Matt's legal and App Store checklist (a separate document):
   (about 1 in 8–10) is kept as a breather, but overall the game keeps getting more challenging. Levels after 1100 keep climbing. After launch, use player
   stats (where people stop or use hints) to fix any level that's too hard.
 
+- No tips or cards for walls (Matt, 30 November 2026): walls work the same whatever they look like and show up
+  from level 2, so the "New: kitchen counters!" style tips (171, 205, 263, 293, 323) and pop-up cards (counters,
+  bookshelves, banquet tables, marble pillars, statues) are gone. The Second floor's wall cards (pews, rock walls,
+  map tables, weapon racks) went with the Second floor's rebuild.
+- Recipes the builder test skips (Matt, 29 November 2026): a recipe no seed builds within the test's time may be
+  skipped and logged in `ChainBuilderTest.SKIPPED` (with why), since LevelsTest still checks the level itself. A
+  skip only holds while the game's mechanics and the recipe stay the same: if the engine, the checker or the level
+  maker change, the test tries the recipe again, and it must be checked again (Matt: revisit skipped levels after
+  any change to the game's mechanics). None are skipped now: the Kitchens boss (200) got a known seed.
+  The Cellars and First floor recipes now have saved seeds (`data/builder-seeds.txt`, found with `LevelsCli seeds
+  101 350`), since 102 and 120 timed out on CI. Two (180, 189) are left to the normal search: their seeds take
+  25 to 30 minutes to replay, and the normal search already passed on CI.
 - A level's pop-up card shows every time the level is opened (Matt: so it can be read again).
 - Boards: the Meadow 7x7, Orchard 8x8, Stables 9x9, then 10x10 from the Moat bridge (61) on, the whole castle included
-  (Matt, 28 November 2026; the First floor is still 9x9 until stage 4 rebuilds it).
+  (Matt, 28 November 2026).
 - Each floor is about as hard as the one before, with a mix of easier and harder levels; the toughest
   get a flame. Rooms of about 30 levels.
-- Walls: about 1 level in 5 has walls in each room (about 6 of 30), spread through the room.
+- Walls: about 1 level in 5 has walls in each room (about 6 of 30), spread through the room. From the Cellars on
+  they come more often (Matt, 29 November 2026: they help the difficulty).
 - A new piece starts at the beginning of a room with a pop-up card and easy levels, and is used
   sparingly afterwards.
 - New pieces ramp up slowly. The first turn-tile test levels jumped from very easy to very hard ("0 to

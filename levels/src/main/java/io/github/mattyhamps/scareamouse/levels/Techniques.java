@@ -590,8 +590,8 @@ public final class Techniques {
      * Rooms rebuilt for the harder castle. Add each room's name here as it's rebuilt: {@code TechniquesTest} then
      * holds it to the repeat limits. Rooms not rebuilt yet are left alone (most of them break the limits today).
      */
-    static final List<String> REBUILT_ROOMS = List.of("Library", "Study", "Great hall", "Ballroom",
-            "Gallery", "Chapel", "Secret passage", "Map room", "Armory");
+    static final List<String> REBUILT_ROOMS = List.of("Storeroom", "Wine cellar", "Dungeon", "Kitchens",
+            "Library", "Study", "Great hall", "Ballroom", "Gallery", "Chapel", "Secret passage", "Map room", "Armory");
 
     /**
      * Tricks a puzzle can mix. A puzzle with two or more of them is a mix: it's a different puzzle from each trick on
