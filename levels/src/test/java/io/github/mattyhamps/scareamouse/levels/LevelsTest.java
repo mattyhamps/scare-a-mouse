@@ -188,6 +188,18 @@ class LevelsTest {
         assertEquals(first, m.group(1), "STANDOFF_AT should be the first standoff level's index (level number - 1)");
     }
 
+    /** A level whose recipe asks for puzzle patterns (Recipe.withPatterns) shows them in its solution. */
+    @Test
+    void levelsShowThePatternsTheirRecipesAskFor() {
+        for (int n = 1; n <= levels.size(); n++) {
+            Recipe r = Recipe.forLevel(n);
+            if (r != null && !r.patterns().isEmpty()) {
+                assertTrue(r.shows(levels.get(n - 1)), "level " + n + " doesn't show " + r.patterns() + ": "
+                        + Techniques.of(levels.get(n - 1)));
+            }
+        }
+    }
+
     /** The flame marks in the game come from data/hard-levels.json; it must match the levels (LevelsCli hard --write). */
     @Test
     void hardLevelsListIsUpToDate() throws IOException {

@@ -122,6 +122,36 @@ public final class Recipe {
         this.tricks = tricks;
     }
 
+    /**
+     * Puzzle patterns the level's solution must show (see {@link Techniques.Tag#PING_PONG} and below): the level maker
+     * keeps only candidates that show all of them, and the builder test checks them too.
+     */
+    private java.util.Set<Techniques.Tag> patterns = java.util.EnumSet.noneOf(Techniques.Tag.class);
+
+    /** The patterns this recipe asks for (a copy). */
+    public java.util.Set<Techniques.Tag> patterns() {
+        return patterns.isEmpty() ? java.util.EnumSet.noneOf(Techniques.Tag.class) : java.util.EnumSet.copyOf(patterns);
+    }
+
+    /** The same recipe, asking for these patterns as well. */
+    public Recipe withPatterns(Techniques.Tag... more) {
+        Recipe r = keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
+                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
+        r.patterns.addAll(java.util.Arrays.asList(more));
+        return r;
+    }
+
+    /** Whether a level made from this recipe shows the patterns it asks for. */
+    public boolean shows(io.github.mattyhamps.scareamouse.engine.Level level) {
+        return patterns.isEmpty() || Techniques.of(level).tags.containsAll(patterns);
+    }
+
+    /** A copy made from this recipe keeps the patterns it asks for. */
+    private Recipe keep(Recipe copy) {
+        copy.patterns = patterns();
+        return copy;
+    }
+
     public int handSize() {
         return (starterOnBoard ? 0 : 1) + moves.length + laneBlockers + springTraps;
     }
@@ -131,7 +161,7 @@ public final class Recipe {
      * squares that would give a second, easier solution.
      */
     public Recipe withWalls(int min, int max) {
-        return new Recipe(size, moves, starterOnBoard, min, max, trigger, laneBlockers, wrapAround, tip, blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, min, max, trigger, laneBlockers, wrapAround, tip, blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /** Everything that shapes the puzzle (not the tip), so two levels made the same way have the same key. */
@@ -142,7 +172,8 @@ public final class Recipe {
                 + " " + wallsMin + "-" + wallsMax + (turnTiles > 0 ? " turns " + turnTiles : "")
                 + (trapsMax > 0 ? " traps " + trapsMin + "-" + trapsMax : "") + (springTraps > 0 ? " spring " + springTraps : "")
                 + (trapdoors > 0 ? " trapdoors " + trapdoors : "") + (mouseTurns > 0 ? " mouse turns " + mouseTurns : "")
-                + (herrings > 0 ? " herrings " + herrings : "") + (decoys > 0 ? " decoys " + decoys : "");
+                + (herrings > 0 ? " herrings " + herrings : "") + (decoys > 0 ? " decoys " + decoys : "")
+                + (patterns.isEmpty() ? "" : " shows " + patterns.toString().toLowerCase(java.util.Locale.ROOT));
     }
 
     /** True if the board starts moving on its own when you press Go. */
@@ -157,61 +188,61 @@ public final class Recipe {
     public Recipe withCatches(int count) {
         Move[] more = java.util.Arrays.copyOf(moves, moves.length + count);
         java.util.Arrays.fill(more, moves.length, more.length, Move.CATCH);
-        return new Recipe(size, more, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
-                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, more, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
+                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /** The same recipe as an already-moving level: the starter is on the board, and you make these moves. */
     public Recipe withMoves(Move... newMoves) {
-        return new Recipe(size, newMoves, true, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, newMoves, true, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /** The same recipe with another tip. */
     public Recipe withTip(String newTip) {
-        return new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, newTip, blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, newTip, blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /** The same recipe with turn tiles that the chain has to use. */
     public Recipe withTurnTiles(int count) {
-        return new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers, count, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers, count, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /** The same recipe with mousetraps that close off other solutions (the mouse has to be steered around them). */
     public Recipe withTraps(int min, int max) {
-        return new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers,
-                turnTiles, min, max, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers,
+                turnTiles, min, max, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /** The same recipe with mousetraps on the mouse's way, each with one more animal for you to spring it. */
     public Recipe withSpringTraps(int count) {
-        return new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers,
-                turnTiles, trapsMin, trapsMax, count, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers,
+                turnTiles, trapsMin, trapsMax, count, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /** The same recipe with your own animals for these moves, without starting the board moving (like withCatches). */
     public Recipe withPlaced(Move... more) {
         Move[] all = java.util.Arrays.copyOf(moves, moves.length + more.length);
         System.arraycopy(more, 0, all, moves.length, more.length);
-        return new Recipe(size, all, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
-                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, all, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
+                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /** The same recipe where the mouse turns this many times on its way to the hole. */
     public Recipe withMouseTurns(int count) {
-        return new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
-                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, count, herrings, decoys, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
+                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, count, herrings, decoys, tricks));
     }
 
     /** The same recipe with red herrings and decoy starts (board animals that play no part, on purpose). */
     public Recipe withHerrings(int herringCount, int decoyCount) {
-        return new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
-                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herringCount, decoyCount, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
+                blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herringCount, decoyCount, tricks));
     }
 
     /** The same recipe with a trapdoor pair that the chain has to use. */
     public Recipe withTrapdoors(int pairs) {
-        return new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers,
-                turnTiles, trapsMin, trapsMax, springTraps, pairs, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers,
+                turnTiles, trapsMin, trapsMax, springTraps, pairs, mouseTurns, herrings, decoys, tricks));
     }
 
     /** Checker rules that go with this recipe. */
@@ -226,7 +257,7 @@ public final class Recipe {
 
     /** The same recipe, with only these blocker animals (for example only dogs, so you place lions not elephants). */
     public Recipe withBlockers(Animal... types) {
-        return new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, types, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, types, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     /**
@@ -277,7 +308,7 @@ public final class Recipe {
 
     /** The same recipe on a bigger (or smaller) square board. */
     public Recipe withSize(int newSize) {
-        return new Recipe(newSize, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks);
+        return keep(new Recipe(newSize, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip, blockers, turnTiles, trapsMin, trapsMax, springTraps, trapdoors, mouseTurns, herrings, decoys, tricks));
     }
 
     public boolean has(Trick t) {

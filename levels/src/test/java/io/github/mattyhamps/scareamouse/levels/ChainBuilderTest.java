@@ -135,7 +135,7 @@ class ChainBuilderTest {
             LevelGenerator.Rng rng = new LevelGenerator.Rng(saved.seed);
             for (int attempt = 0; attempt < saved.tries && found == null; attempt++) {
                 Level candidate = ChainBuilder.candidate(recipe, rng, "test");
-                if (candidate != null && LevelChecker.check(candidate, recipe.rules()) != null) {
+                if (candidate != null && LevelChecker.check(candidate, recipe.rules()) != null && recipe.shows(candidate)) {
                     found = candidate;
                 }
             }
@@ -148,7 +148,7 @@ class ChainBuilderTest {
             LevelGenerator.Rng rng = new LevelGenerator.Rng(k < 0 ? KNOWN_SEEDS.get(n) : n * 31L + k * 7919L);
             for (int attempt = 0; attempt < ATTEMPTS_PER_SEED && found == null; attempt++) {
                 Level candidate = ChainBuilder.candidate(recipe, rng, "test");
-                if (candidate != null && LevelChecker.check(candidate, recipe.rules()) != null) {
+                if (candidate != null && LevelChecker.check(candidate, recipe.rules()) != null && recipe.shows(candidate)) {
                     found = candidate;
                 }
             }

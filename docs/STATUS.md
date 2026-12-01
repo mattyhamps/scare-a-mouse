@@ -34,6 +34,11 @@ _Last updated: 30 November 2026._
   out boards, and about half of that was building a text key every step to spot endless loops. The key is now a
   compact exact one, and two animals heading for one square are found without a map. Same results (the same level
   turns up on the same try), about 1.7-2x faster level checks.
+- Recipes can ask for puzzle patterns (30 November 2026): `Recipe.withPatterns(Tag...)` (for example
+  `.withPatterns(Tag.PING_PONG)`). The level maker keeps only candidates whose solution shows them, the builder test
+  and its saved seeds check them too, the patterns are part of the recipe's kind (`key()`), and LevelsTest checks that
+  every level shows the patterns its recipe asks for. No recipe asks for any yet, so no level changes. The dry run
+  (`LevelsCli trial`) now asks through the recipe the same way.
 - Puzzle patterns tagged (30 November 2026), the first step towards levels that feel distinct (see Next). `Techniques`
   now finds 12 more patterns in a level's solution: ping-pong, perfect timing, melting wall, bodyguard, long way home,
   conga line, passing by (a drive-by: one runner sends two or more off), wrong end first, twins, escort, traffic jam and
@@ -365,8 +370,8 @@ the mouse helps, conga line, passing by, unfreeze, wrong end first, twins), vari
 maker preferring boards unlike the ones just before. No new board pieces for now, and no room "signatures": the
 patterns mix through every room. Then the castle is rebuilt from the Cellars (the Outside gets gentle versions of a
 few). Matt liked all of the examples and added more (escort, traffic jam, sandwich, parked runner, double scare, and
-combinations). Tags and dry runs are done (see Done); next, teach the builder traffic jam and sandwich, let recipes ask
-for patterns, then a plan per floor for Matt.
+combinations). Tags and dry runs are done (see Done); recipes can ask for them (see Done); next, teach the builder traffic jam and
+sandwich, then a plan per floor for Matt.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
