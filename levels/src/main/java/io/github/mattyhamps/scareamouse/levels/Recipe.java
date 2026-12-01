@@ -156,6 +156,7 @@ public final class Recipe {
 
     /**
      * The patterns every level made from this recipe shows: the ones it asks for, the traffic jam and sandwich moves,
+     * perfect timing for a standoff or a traffic jam,
      * a bodyguard for a stop (your animal only stands in the runner's way), the long way home when the mouse turns
      * twice, and for a wrap-around both the wrap-around
      * and an escort (the mouse and the elephant it scares run side by side). Every stop and wrap-around level in the
@@ -166,6 +167,9 @@ public final class Recipe {
         for (Move m : moves) {
             if (m == Move.JAM) {
                 sure.add(Techniques.Tag.TRAFFIC_JAM);
+                sure.add(Techniques.Tag.TIMING);   // a traffic jam starts with a standoff
+            } else if (m == Move.STANDOFF) {
+                sure.add(Techniques.Tag.TIMING);   // two runners arriving on the same step
             } else if (m == Move.SANDWICH) {
                 sure.add(Techniques.Tag.SANDWICH);
             } else if (m == Move.STOP) {

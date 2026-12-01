@@ -139,11 +139,12 @@ class TechniquesTest {
     @Test
     void surePatternsIncludeMovesStopsAndWrapArounds() {
         assertEquals(java.util.EnumSet.of(Tag.WRAP, Tag.ESCORT), Recipe.forLevel(104).surePatterns());
-        assertEquals(java.util.EnumSet.of(Tag.TRAFFIC_JAM), Recipe.forLevel(106).surePatterns());
+        assertEquals(java.util.EnumSet.of(Tag.TRAFFIC_JAM, Tag.TIMING), Recipe.forLevel(106).surePatterns());
         assertEquals(java.util.EnumSet.of(Tag.PARKED), Recipe.forLevel(103).surePatterns());
         assertEquals(java.util.EnumSet.of(Tag.BODYGUARD), Recipe.forLevel(101).surePatterns());
         assertTrue(Recipe.forLevel(111).surePatterns().isEmpty());
         assertEquals(java.util.EnumSet.of(Tag.LONG_WAY), Recipe.forLevel(135).surePatterns());
+        assertEquals(java.util.EnumSet.of(Tag.TIMING), Recipe.forLevel(142).surePatterns());
     }
 
     /** Rooms built with the pattern rules keep them. */
