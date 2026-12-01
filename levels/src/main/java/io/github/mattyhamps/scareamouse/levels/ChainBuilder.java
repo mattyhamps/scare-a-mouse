@@ -72,6 +72,12 @@ public final class ChainBuilder {
         int mouseTurns;                                  // the mouse turns this many times on its way to the hole
         int tx;                                          // where the starter is
         int ty;
+        // TRAFFIC JAM: your two animals, on the board while the chain is built (they set off at once, so the
+        // draft counts as moving until they go into your hand at the end), and where the next link's search starts
+        final List<Integer> mine = new ArrayList<>();
+        int from;
+        boolean wasMoving;
+        int[] jam;                                       // the square where your jam animal waits
 
         Draft(int n) {
             this.n = n;
@@ -125,6 +131,7 @@ public final class ChainBuilder {
                 fixed.remove(idx);
                 chain.remove(Integer.valueOf(idx));
                 guards.remove(Integer.valueOf(idx));
+                mine.remove(Integer.valueOf(idx));
             }
         }
     }
@@ -191,6 +198,26 @@ public final class ChainBuilder {
             }
             doorAt = rng.pick(free);
         }
+        // Which link is a traffic jam: your animal is that link, held up beside the runner before it and then turned
+        // onto its way by your other animal; the link after it (or the mouse) goes beside its new way.
+        int jamAt = -1;
+        for (Recipe.Move m : recipe.moves) {
+            if (m == Recipe.Move.JAM) {
+                List<Integer> free = new ArrayList<>();
+                for (int k = 1; k < plan.size() && !wrap; k++) {
+                    boolean nextFree = k + 1 == plan.size() ? doorAt != plan.size()
+                            : !swerveAt[k + 1] && !turnAt[k + 1] && doorAt != k + 1 && !plan.get(k + 1).attached;
+                    if (!swerveAt[k] && !turnAt[k] && doorAt != k && plan.get(k).trick == Recipe.Trick.PLAIN
+                            && !plan.get(k).attached && nextFree) {
+                        free.add(k);
+                    }
+                }
+                if (free.isEmpty() || jamAt >= 0) {
+                    return null;   // one jam per level
+                }
+                jamAt = rng.pick(free);
+            }
+        }
 
         // First link: your first animal right behind the first chain animal.
         boolean placedFirst = false;
@@ -219,6 +246,9 @@ public final class ChainBuilder {
         if (!applyTrickAtFirst(d, plan.get(0), rng)) {
             return null;
         }
+        if (wrap && d.mouseTurns > 0 && !stopMouseShort(d, rng)) {
+            return null;
+        }
 
         for (int s = 1; s < plan.size(); s++) {
             if (plan.get(s).attached) {
@@ -228,13 +258,17 @@ public final class ChainBuilder {
                 continue;
             }
             boolean ok = s == doorAt ? dropThenStep(d, plan.get(s), rng, wrap && s == plan.size() - 1, false)
+                    : s == jamAt ? jamThenStep(d, plan.get(s), rng)
                     : turnAt[s] ? turnThenStep(d, plan.get(s), rng, wrap && s == plan.size() - 1)
                     : applyStep(d, plan.get(s), rng, wrap && s == plan.size() - 1, swerveAt[s]);
             if (!ok) {
                 return null;
             }
         }
-        if (!wrap && (doorAt == plan.size() ? !dropThenStep(d, null, rng, false, true) : !placeMouseAndHole(d, rng, 0))) {
+        if (!wrap && (doorAt == plan.size() ? !dropThenStep(d, null, rng, false, true) : !placeMouseAndHole(d, rng, takeFrom(d)))) {
+            return null;
+        }
+        if (jamAt >= 0 && !jamToHand(d)) {
             return null;
         }
         if (wrap && d.holeX == -1) {
@@ -258,6 +292,11 @@ public final class ChainBuilder {
                 return null;
             }
             if (m == Recipe.Move.STANDOFF && !addStandoff(d, rng)) {
+                return null;
+            }
+        }
+        for (Recipe.Move m : recipe.moves) {
+            if (m == Recipe.Move.SANDWICH && !sandwichOffBoard(d, rng)) {
                 return null;
             }
         }
@@ -316,8 +355,9 @@ public final class ChainBuilder {
         // Never on the first link (your animal could send it any way, which gives extra solutions),
         // and never on the wrap-around mouse.
         int firstUsable = 1;
-        for (int k = 0; k < recipe.tricks.length; k++) {
-            Recipe.Trick trick = recipe.tricks[k];
+        Recipe.Trick[] tricks = withSandwiches(recipe);
+        for (int k = 0; k < tricks.length; k++) {
+            Recipe.Trick trick = tricks[k];
             if (trick == Recipe.Trick.PLAIN) {
                 continue;
             }
@@ -344,7 +384,7 @@ public final class ChainBuilder {
         List<Step> plan = new ArrayList<>();
         for (int i = 0; i < types.size(); i++) {
             if (at[i] >= 100) {
-                Recipe.Trick trick = recipe.tricks[at[i] - 100];
+                Recipe.Trick trick = tricks[at[i] - 100];
                 if (trick == Recipe.Trick.FREEZE_RELEASE) {
                     plan.add(new Step(trick, types.get(i), types.get(i + 1), types.get(i)));
                     i += 1;
@@ -421,7 +461,7 @@ public final class ChainBuilder {
         if (swerve) {
             return swerveThenStep(d, step, rng, wrapFinal);
         }
-        return placeStep(d, step, rng, wrapFinal, 0);
+        return placeStep(d, step, rng, wrapFinal, takeFrom(d));
     }
 
     /**
@@ -601,7 +641,7 @@ public final class ChainBuilder {
                 ok = addTrickAnimals(d, step, d.fixed.get(d.fixed.size() - 1), new int[] {o[2], o[3]}, rng);
             }
             if (ok && wrapFinal) {
-                ok = closeWrapAround(d);
+                ok = d.mouseTurns > 0 ? closeWrapTurning(d) : closeWrapAround(d);
             }
             if (ok) {
                 return true;
@@ -678,6 +718,9 @@ public final class ChainBuilder {
         int last = 0;
         for (int idx : d.chain) {
             int f = firstMove(r.frames, idx);
+            if (f >= 0 && d.mine.contains(idx)) {
+                continue;   // a traffic jam's animal sets off at once and joins the chain later
+            }
             if (f < 0 || f < last) { // a released animal can start on the same step its blocker leaves
                 return false;
             }
@@ -798,6 +841,83 @@ public final class ChainBuilder {
     }
 
     /**
+     * A wrap-around chain whose mouse turns: a board animal (one the mouse neither scares nor fears) stands on the
+     * mouse's first run, so it stops short of the edge and the cat that turns it back later has room beside it.
+     */
+    private static boolean stopMouseShort(Draft d, LevelGenerator.Rng rng) {
+        int mouse = d.chain.get(0);
+        List<int[]> path = path(d, mouse);
+        if (path == null || path.size() < 4) {
+            return false;
+        }
+        Animal[] kinds = {Animal.DOG, Animal.BEAR, Animal.LION};
+        for (int tries = 0; tries < TRIES_PER_STEP / 4; tries++) {
+            int[] at = path.get(3 + (int) (rng.next() * (path.size() - 3)));
+            int stop = d.add(kinds[(int) (rng.next() * kinds.length)], at[0], at[1]);
+            d.guards.add(stop);
+            if (valid(d)) {
+                return true;
+            }
+            d.removeLast(1);
+        }
+        return false;
+    }
+
+    /**
+     * Ends a wrap-around chain whose mouse turns: on its second run the mouse comes up beside a cat on the board and
+     * turns away from it, and the hole is on that last stretch. A cat on the side the mouse first ran to sends it back
+     * past where it started, so its first step took it further from the hole (the long way home).
+     */
+    private static boolean closeWrapTurning(Draft d) {
+        SimResult r = Simulator.record(d.level(), d.placed);
+        int[] start = mouseRestBeforeLastRun(r.frames);
+        SimResult.Snapshot end = r.lastFrame().get(0);
+        int sx = Integer.signum(end.x - start[0]);
+        int sy = Integer.signum(end.y - start[1]);
+        if (sx != 0 && sy != 0 || sx == 0 && sy == 0) {
+            return false;
+        }
+        int[] first = null;   // the mouse's first step
+        for (int f = 1; f < r.frames.size() && first == null; f++) {
+            SimResult.Snapshot a = r.frames.get(f).get(0);
+            SimResult.Snapshot b = r.frames.get(f - 1).get(0);
+            if (a.x != b.x || a.y != b.y) {
+                first = new int[] {a.x - b.x, a.y - b.y};
+            }
+        }
+        int run = Math.abs(end.x - start[0]) + Math.abs(end.y - start[1]);
+        for (int len = 1; len < run; len++) {
+            int tx = start[0] + len * sx;
+            int ty = start[1] + len * sy;
+            for (int[] side : DIRS) {
+                if (side[0] * sx + side[1] * sy != 0) {
+                    continue;
+                }
+                int cx = tx + side[0];
+                int cy = ty + side[1];
+                if (!d.free(cx, cy) || first == null || side[0] != first[0] || side[1] != first[1]) {
+                    continue;   // only the cat that turns the mouse back the way it came
+                }
+                List<int[]> holes = laneToHole(d, tx, ty, new int[] {-side[0], -side[1]});
+                int cat = d.add(Animal.CAT, cx, cy);
+                d.guards.add(cat);
+                for (int[] h : holes) {
+                    d.holeX = h[0];
+                    d.holeY = h[1];
+                    SimResult w = Simulator.record(d.level(), d.placed);
+                    if (w.win && allChainMoved(d) && mouseRanTwice(w.frames) && guardsStill(d, w)) {
+                        return true;
+                    }
+                }
+                d.holeX = -1;
+                d.holeY = -1;
+                d.removeLast(1);
+            }
+        }
+        return false;
+    }
+
+    /**
      * From (x, y) heading in dir: the squares where the hole could go, each with a clear run to it.
      * The hole is never right next to the mouse, so the mouse always runs at least two squares.
      * Farthest squares come first.
@@ -880,6 +1000,9 @@ public final class ChainBuilder {
         }
         for (int k = 0; k < d.guards.size(); k++) {
             d.guards.set(k, d.guards.get(k) + by);
+        }
+        for (int k = 0; k < d.mine.size(); k++) {
+            d.mine.set(k, d.mine.get(k) + by);
         }
     }
 
@@ -1211,6 +1334,303 @@ public final class ChainBuilder {
             }
             d.placed.remove(d.placed.size() - 1);
             d.removeLast(2);
+        }
+        return false;
+    }
+
+    /** The recipe's tricks, plus a freeze-release for each SANDWICH (its two holders become yours at the end). */
+    private static Recipe.Trick[] withSandwiches(Recipe recipe) {
+        List<Recipe.Trick> out = new ArrayList<>(java.util.Arrays.asList(recipe.tricks));
+        for (Recipe.Move m : recipe.moves) {
+            if (m == Recipe.Move.SANDWICH) {
+                out.add(Recipe.Trick.FREEZE_RELEASE);
+            }
+        }
+        return out.toArray(new Recipe.Trick[0]);
+    }
+
+    /**
+     * SANDWICH: a freeze-release in the chain (a chain animal frozen between the runner before it and a guard of the
+     * same kind) becomes yours: both holders come off the board into your hand. With them in place the board animal
+     * starts frozen; the runner before is scared away by its own predator passing, so only one fear is left and the
+     * frozen animal bolts and carries the chain on.
+     */
+    private static boolean sandwichOffBoard(Draft d, LevelGenerator.Rng rng) {
+        List<int[]> options = new ArrayList<>();   // {holder that runs off, guard, frozen chain animal}
+        for (int y : d.chain) {
+            Piece yp = d.fixed.get(y);
+            for (int s : d.chain) {
+                Piece sp = d.fixed.get(s);
+                if (sp.type.predator() != yp.type || Math.abs(sp.x - yp.x) + Math.abs(sp.y - yp.y) != 1) {
+                    continue;
+                }
+                for (int g : d.guards) {
+                    Piece gp = d.fixed.get(g);
+                    if (gp.type == yp.type && Math.abs(sp.x - gp.x) + Math.abs(sp.y - gp.y) == 1) {
+                        options.add(new int[] {y, g, s});
+                    }
+                }
+            }
+        }
+        Collections.shuffle(options, new java.util.Random((long) (rng.next() * Long.MAX_VALUE)));
+        for (int[] o : options) {
+            Piece yp = d.fixed.get(o[0]);
+            Piece gp = d.fixed.get(o[1]);
+            List<Piece> fixed = new ArrayList<>(d.fixed);
+            fixed.remove(Math.max(o[0], o[1]));
+            fixed.remove(Math.min(o[0], o[1]));
+            Level without = new Level("", "", d.n, d.n, d.holeX, d.holeY, d.walls, fixed,
+                    Collections.<Animal>emptyList(), Collections.<Piece>emptyList(), d.turns, Collections.<int[]>emptyList(), d.doors);
+            if (!d.moving && Simulator.run(without, Collections.<Piece>emptyList()).moved > 0) {
+                continue;
+            }
+            List<Piece> placed = new ArrayList<>(d.placed);
+            placed.add(yp);
+            placed.add(gp);
+            if (!Simulator.run(without, placed).win) {
+                continue;
+            }
+            // both are needed: with only one of them (or neither) where it stands, the level doesn't win
+            List<Piece> onlyY = new ArrayList<>(d.placed);
+            onlyY.add(yp);
+            List<Piece> onlyG = new ArrayList<>(d.placed);
+            onlyG.add(gp);
+            if (Simulator.run(without, onlyY).win || Simulator.run(without, onlyG).win || Simulator.run(without, d.placed).win) {
+                continue;
+            }
+            // nor one of them on any side of the frozen animal, setting it off at once
+            Piece sp = d.fixed.get(o[2]);
+            boolean early = false;
+            for (int[] e : DIRS) {
+                int x = sp.x + e[0];
+                int y = sp.y + e[1];
+                boolean open = x >= 0 && y >= 0 && x < d.n && y < d.n && (d.free(x, y) || x == yp.x && y == yp.y || x == gp.x && y == gp.y);
+                if (open) {
+                    List<Piece> one = new ArrayList<>(d.placed);
+                    one.add(new Piece(yp.type, x, y));
+                    early |= Simulator.run(without, one).win;
+                }
+            }
+            if (early) {
+                continue;
+            }
+            for (int idx : new int[] {Math.max(o[0], o[1]), Math.min(o[0], o[1])}) {
+                d.fixed.remove(idx);
+                d.chain.remove(Integer.valueOf(idx));
+                d.guards.remove(Integer.valueOf(idx));
+                for (int k = 0; k < d.chain.size(); k++) {
+                    if (d.chain.get(k) > idx) {
+                        d.chain.set(k, d.chain.get(k) - 1);
+                    }
+                }
+                for (int k = 0; k < d.guards.size(); k++) {
+                    if (d.guards.get(k) > idx) {
+                        d.guards.set(k, d.guards.get(k) - 1);
+                    }
+                }
+            }
+            d.placed.add(yp);
+            d.placed.add(gp);
+            return true;
+        }
+        return false;
+    }
+
+    /** Where the next link's search along the runner's path starts (after a traffic jam: past the turn), then 0 again. */
+    private static int takeFrom(Draft d) {
+        int f = d.from;
+        d.from = 0;
+        return f;
+    }
+
+    /**
+     * TRAFFIC JAM: this step's link O is your animal. Scared off at once by a board animal behind it, it runs straight
+     * to a square beside the runner R's way and arrives as R heads for the same square: neither moves (rule 4). Your
+     * other animal Z (the same kind as R), also scared off at once, arrives beside O later and sends it off sideways,
+     * onto the way where the next link waits, and R carries on the way it was heading. Without the jam O would run
+     * past before Z gets there; and O can't simply wait there, since R passing would send it back the way it came.
+     */
+    private static boolean jamThenStep(Draft d, Step step, LevelGenerator.Rng rng) {
+        int runner = d.chain.get(d.chain.size() - 1);
+        Animal rt = d.fixed.get(runner).type;
+        if (rt.predator() == Animal.MOUSE || step.runner.predator() != rt) {
+            return false;
+        }
+        if (d.mine.isEmpty()) {
+            d.wasMoving = d.moving;
+        }
+        d.moving = true;   // O and Z set off at once until they go into your hand
+        SimResult r = Simulator.record(d.level(), d.placed);
+        List<int[]> options = new ArrayList<>(); // {step k, ux, uy}
+        for (int k = 2; k < r.frames.size(); k++) {
+            SimResult.Snapshot a = r.frames.get(k).get(runner);
+            SimResult.Snapshot b = r.frames.get(k - 1).get(runner);
+            if (a.gone || a.x == b.x && a.y == b.y) {
+                continue;
+            }
+            for (int[] u : DIRS) {
+                if (u[0] != a.x - b.x || u[1] != a.y - b.y) {   // not from behind the runner
+                    options.add(new int[] {k, u[0], u[1]});
+                }
+            }
+        }
+        java.util.Random shuffler = new java.util.Random((long) (rng.next() * Long.MAX_VALUE));
+        Collections.shuffle(options, shuffler);
+        int tries = 0;
+        for (int[] o : options) {
+            int k = o[0];
+            int[] u = {o[1], o[2]};
+            SimResult.Snapshot c = r.frames.get(k).get(runner);
+            int jx = c.x - u[0];
+            int jy = c.y - u[1];
+            int qx = c.x - k * u[0];
+            int qy = c.y - k * u[1];
+            java.util.Set<Integer> busy = new java.util.HashSet<>();   // O's run, its starter and the jam square
+            boolean clear = d.free(qx - u[0], qy - u[1]) && d.free(c.x, c.y);
+            busy.add((qy - u[1]) * d.n + qx - u[0]);
+            for (int m = 0; m < k && clear; m++) {
+                clear = d.free(qx + m * u[0], qy + m * u[1]);
+                busy.add((qy + m * u[1]) * d.n + qx + m * u[0]);
+            }
+            busy.add(c.y * d.n + c.x);
+            if (!clear) {
+                continue;
+            }
+            if (tries++ >= TRIES_PER_STEP) {
+                break;
+            }
+            int before = d.fixed.size();
+            d.guards.add(d.add(rt, qx - u[0], qy - u[1]));
+            int oIdx = d.add(step.runner, qx, qy);
+            d.chain.add(oIdx);
+            d.mine.add(oIdx);
+            SimResult held = Simulator.record(d.level(), d.placed);
+            if (held.frames.size() <= k || held.frames.get(k - 1).get(oIdx).x != jx || held.frames.get(k - 1).get(oIdx).y != jy
+                    || !held.bumps.get(k).contains(runner)) {
+                d.removeLast(d.fixed.size() - before);
+                continue;
+            }
+            // Z's ways in: it reaches a square beside the jam square on step t >= k, running straight from beside its starter
+            List<int[]> zs = new ArrayList<>(); // {sx, sy, wx, wy, t}
+            for (int[] e : DIRS) {
+                if (e[0] * u[0] + e[1] * u[1] != 0) {
+                    continue;
+                }
+                for (int[] w : DIRS) {
+                    for (int t = k; t <= k + 4; t++) {
+                        boolean ok = true;
+                        for (int m = -1; m <= t && ok; m++) {
+                            int x = jx + e[0] - (t - m) * w[0];
+                            int y = jy + e[1] - (t - m) * w[1];
+                            ok = d.free(x, y) && !busy.contains(y * d.n + x);
+                        }
+                        if (ok) {
+                            zs.add(new int[] {jx + e[0], jy + e[1], w[0], w[1], t});
+                        }
+                    }
+                }
+            }
+            Collections.shuffle(zs, shuffler);
+            for (int z = 0; z < zs.size() && z < 12; z++) {
+                int[] zc = zs.get(z);
+                int z0x = zc[0] - zc[4] * zc[2];
+                int z0y = zc[1] - zc[4] * zc[3];
+                d.guards.add(d.add(rt.predator(), z0x - zc[2], z0y - zc[3]));
+                d.mine.add(d.add(rt, z0x, z0y));
+                SimResult w = Simulator.record(d.level(), d.placed);
+                List<int[]> path = carriesOnAfterStandoff(w, runner) && guardsStill(d, w) ? path(d, oIdx) : null;
+                int turn = path == null ? -1 : indexOf(path, jx, jy);
+                if (turn >= 0 && turn + 2 < path.size()
+                        && (path.get(turn + 1)[0] - jx) * u[0] + (path.get(turn + 1)[1] - jy) * u[1] == 0) {
+                    d.from = turn + 1;   // the next link goes beside O's new way
+                    d.jam = new int[] {jx, jy};
+                    return true;
+                }
+                d.removeLast(2);
+            }
+            d.removeLast(d.fixed.size() - before);
+        }
+        return false;
+    }
+
+    /**
+     * The end of a traffic jam level: your two jam animals come off the board into your hand. Each is needed (the level
+     * doesn't win without it), and neither on its own wins.
+     */
+    private static boolean jamToHand(Draft d) {
+        List<Integer> mine = new ArrayList<>(d.mine);
+        Collections.sort(mine, Collections.reverseOrder());
+        List<Piece> pieces = new ArrayList<>();
+        for (int idx : mine) {
+            pieces.add(0, d.fixed.get(idx));
+            d.fixed.remove(idx);
+            d.chain.remove(Integer.valueOf(idx));
+            d.mine.remove(Integer.valueOf(idx));
+            for (List<Integer> list : java.util.Arrays.asList(d.chain, d.guards, d.mine)) {
+                for (int k = 0; k < list.size(); k++) {
+                    if (list.get(k) > idx) {
+                        list.set(k, list.get(k) - 1);
+                    }
+                }
+            }
+        }
+        d.placed.addAll(pieces);
+        d.moving = d.wasMoving;
+        Level level = d.level();
+        if (!d.moving && !still(level) || !Simulator.run(level, d.placed).win) {
+            return false;
+        }
+        for (Piece p : pieces) {
+            List<Piece> fewer = new ArrayList<>(d.placed);
+            fewer.remove(p);
+            if (Simulator.run(level, fewer).win || !noShortcut(d, p.type)) {
+                return false;
+            }
+        }
+        // the usual shortcuts: O already waiting on the jam square, or Z standing beside it from the start
+        if (winsMovedTo(d, level, pieces.get(0), d.jam[0], d.jam[1])) {
+            return false;
+        }
+        for (int[] e : DIRS) {
+            if (winsMovedTo(d, level, pieces.get(1), d.jam[0] + e[0], d.jam[1] + e[1])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** True if the level still wins with your animal p put on (x, y) instead (false if that square is taken). */
+    private static boolean winsMovedTo(Draft d, Level level, Piece p, int x, int y) {
+        if (!d.free(x, y) && !(p.x == x && p.y == y)) {
+            return false;
+        }
+        List<Piece> moved = new ArrayList<>(d.placed);
+        moved.set(moved.indexOf(p), new Piece(p.type, x, y));
+        return !(p.x == x && p.y == y) && Simulator.run(level, moved).win;
+    }
+
+    /** True if the animal is held up in a standoff while running, and its next move is the same way (a traffic jam). */
+    private static boolean carriesOnAfterStandoff(SimResult r, int idx) {
+        List<List<SimResult.Snapshot>> f = r.frames;
+        for (int k = 2; k < r.bumps.size(); k++) {
+            if (r.bumps.get(k).size() < 2 || !r.bumps.get(k).contains(idx)) {
+                continue;
+            }
+            int mx = f.get(k - 1).get(idx).x - f.get(k - 2).get(idx).x;
+            int my = f.get(k - 1).get(idx).y - f.get(k - 2).get(idx).y;
+            if (mx == 0 && my == 0) {
+                continue;
+            }
+            for (int j = k + 1; j < f.size(); j++) {
+                SimResult.Snapshot a = f.get(j).get(idx);
+                SimResult.Snapshot b = f.get(j - 1).get(idx);
+                if (!a.gone && (a.x != b.x || a.y != b.y)) {
+                    if (a.x - b.x == mx && a.y - b.y == my) {
+                        return true;
+                    }
+                    break;
+                }
+            }
         }
         return false;
     }
