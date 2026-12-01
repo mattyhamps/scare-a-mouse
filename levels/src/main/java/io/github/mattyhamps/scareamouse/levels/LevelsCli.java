@@ -28,6 +28,8 @@ import java.util.List;
  *   plan FROM TO [--each]          estimate each room's difficulty in FROM..TO from its recipes, before
  *                                  building: from the levels already built with the same kind of recipe
  *   repeats FROM TO                which levels in FROM..TO repeat another level (prints their numbers)
+ *   shards FROM TO MACHINES        split FROM..TO between machines at room boundaries, so each builds whole
+ *                                  rooms in order (prints JSON for the Build levels workflow)
  *   seeds FROM TO [--timeout SEC]  find builder-test seeds (data/builder-seeds.txt) for recipes that have none;
  *                                  make --write saves one for each level it builds
  *   --file PATH                    levels file (default data/levels.json)
@@ -94,6 +96,13 @@ public final class LevelsCli {
                     }
                 }
                 System.out.println(repeats.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(" ")));
+                break;
+            }
+            case "shards": {   // the Build levels workflow's split: whole rooms per machine
+                List<int[]> shards = shards(Techniques.rooms(Paths.get("web/src/main/webapp/index.html"), Integer.MAX_VALUE),
+                        Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]));
+                System.out.println(shards.stream().map(r -> "{\"from\":" + r[0] + ",\"to\":" + r[1] + "}")
+                        .collect(java.util.stream.Collectors.joining(",", "[", "]")));
                 break;
             }
             case "seeds":   // builder-test seeds for recipes that have none (see BuilderSeeds)
@@ -406,6 +415,53 @@ public final class LevelsCli {
      */
     private static java.util.Set<Techniques.Tag> t(Level l) {
         return Techniques.of(l).tags;
+    }
+
+    /**
+     * Splits levels from..to between at most {@code machines} machines without splitting a room, so each machine builds
+     * whole rooms in order and the room's rules (repeat limits, pattern rules) see the levels before them. Rooms stay in
+     * order and the machines get about the same number of levels. A range that starts or ends inside a room keeps that
+     * part of the room together; levels past the last room count as one more room.
+     */
+    static List<int[]> shards(List<Techniques.Room> rooms, int from, int to, int machines) {
+        List<int[]> parts = new ArrayList<>();
+        int at = from;
+        for (Techniques.Room r : rooms) {
+            if (r.end >= at && r.start <= to) {
+                parts.add(new int[] {at, Math.min(r.end, to)});
+                at = Math.min(r.end, to) + 1;
+            }
+        }
+        if (at <= to) {
+            parts.add(new int[] {at, to});
+        }
+        // the smallest "most levels on one machine" that fits in the machines, filling each machine in order
+        int lo = 0, hi = to - from + 1;
+        for (int[] p : parts) {
+            lo = Math.max(lo, p[1] - p[0] + 1);
+        }
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (fill(parts, mid).size() <= Math.max(1, machines)) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return fill(parts, lo);
+    }
+
+    private static List<int[]> fill(List<int[]> parts, int most) {
+        List<int[]> out = new ArrayList<>();
+        for (int[] p : parts) {
+            int[] last = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (last != null && p[1] - last[0] + 1 <= most) {
+                last[1] = p[1];
+            } else {
+                out.add(new int[] {p[0], p[1]});
+            }
+        }
+        return out;
     }
 
     private static java.util.function.Predicate<Level> strictFilter(List<Level> levels, int n, Recipe recipe) throws IOException {
