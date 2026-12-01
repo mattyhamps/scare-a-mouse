@@ -34,6 +34,17 @@ _Last updated: 30 November 2026._
   out boards, and about half of that was building a text key every step to spot endless loops. The key is now a
   compact exact one, and two animals heading for one square are found without a map. Same results (the same level
   turns up on the same try), about 1.7-2x faster level checks.
+- Pattern rules (1 December 2026, Matt): every castle level but the breathers shows a puzzle pattern; a rare pattern
+  is in at most about 1 in 6 of a room's levels and never within 3 levels of itself; ping-pong and perfect timing
+  count as patterns but are too common for that, so each is in at most 1 in 3 of a room's levels and may come back to
+  back. `make --strict` keeps only candidates that keep them (and keeps the allowance for patterns the room's later
+  recipes ask for); `Techniques.patternProblems` lists problems, and a test checks the rooms in
+  `Techniques.PATTERN_ROOMS` (none yet: rooms are added as the castle is rebuilt). Breathers are now marked on their
+  recipes (`Recipe.withBreather()`) instead of in a comment. No level changes.
+  - Today's rooms (101-500, built before the rules): 280 of 355 levels that aren't breathers already show a pattern,
+    but ping-pong and perfect timing are in up to 17 of a room's 30 levels (the limit is 10), and wrong end first and
+    bodyguard often go over 1 in 6, so a strict build will throw away more candidates than before. `make 103
+    --strict` still built in 60 s.
 - The level maker prefers boards unlike the ones just before (1 December 2026). When `make` (and the Build levels
   workflow) picks among a level's candidates, `Techniques.likeness` now counts against a candidate for each of the 8
   levels before it (the nearer, the more) that has the same board look (open, a few walls or many), the same animals
@@ -402,9 +413,8 @@ maker preferring boards unlike the ones just before. No new board pieces for now
 patterns mix through every room. Then the castle is rebuilt from the Cellars (the Outside gets gentle versions of a
 few). Matt liked all of the examples and added more (escort, traffic jam, sandwich, parked runner, double scare, and
 combinations). Tags and dry runs are done, recipes can ask for patterns, the builder makes traffic jams and sandwiches,
-and the level maker prefers boards unlike the 8 before (see Done). Next: the pattern limits (none in more than about 1
-in 6 of a room's levels, never within 3 of itself) and every level but the breathers showing a pattern, then a plan per
-floor for Matt.
+and the level maker prefers boards unlike the 8 before (see Done). The pattern rules are done too. Next: a plan per
+floor for Matt (recipes asking for patterns, about 8 gentle Outside levels), then rebuild from the Cellars.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First

@@ -1005,6 +1005,105 @@ public final class Techniques {
     /** How fast likeness grows towards the cap (a raw likeness of 30, about a typical castle level, gives about 6.3). */
     static final double LIKENESS_SCALE = 30;
 
+    /**
+     * Patterns too common to hold to the rare patterns' limits: they come with harder puzzles (about 4 levels in 10).
+     * They count as showing a pattern, and get a looser limit (Matt, 1 December 2026).
+     */
+    public static final Set<Tag> COMMON_PATTERNS = EnumSet.of(Tag.PING_PONG, Tag.TIMING);
+    /** A rare pattern is in at most about 1 in 6 of a room's levels (Matt). */
+    static final double PATTERN_SHARE = 1 / 6.0;
+    /** Ping-pong and perfect timing are each in at most 1 in 3 of a room's levels, and may come back to back (Matt). */
+    static final double COMMON_PATTERN_SHARE = 1 / 3.0;
+    /**
+     * Rooms built with the pattern rules ({@link #patternProblems}), checked by a test. Rooms are added as the castle is
+     * rebuilt from the Cellars; the levels built before these rules don't keep them.
+     */
+    static final List<String> PATTERN_ROOMS = List.of();
+
+    /** Whether a level shows a puzzle pattern (a rare one, or ping-pong or perfect timing). */
+    public static boolean showsPattern(Tags t) {
+        for (Tag g : t.tags) {
+            if (PATTERNS.contains(g) || COMMON_PATTERNS.contains(g)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The most levels of a room of this size that may show a pattern (no limit for other tags). */
+    static int mostShowing(Tag g, int roomSize) {
+        return PATTERNS.contains(g) ? (int) Math.ceil(roomSize * PATTERN_SHARE)
+                : COMMON_PATTERNS.contains(g) ? (int) Math.ceil(roomSize * COMMON_PATTERN_SHARE) : Integer.MAX_VALUE;
+    }
+
+    /**
+     * Where levels from..to break the pattern rules (Matt, 30 November and 1 December 2026): a rare pattern in more than
+     * about 1 in 6 of the levels or within {@link #PATTERN_GAP} levels of itself, ping-pong or perfect timing in more
+     * than 1 in 3, or a level that isn't a breather showing no pattern. Empty if they keep them.
+     */
+    public static List<String> patternProblems(List<Level> levels, int from, int to, java.util.function.IntPredicate breather) {
+        List<String> out = new ArrayList<>();
+        List<Tags> tags = new ArrayList<>();
+        for (int n = from; n <= to; n++) {
+            tags.add(of(levels.get(n - 1)));
+        }
+        Map<Tag, Integer> uses = new LinkedHashMap<>();
+        for (int i = 0; i < tags.size(); i++) {
+            Tags t = tags.get(i);
+            int n = from + i;
+            if (!breather.test(n) && !showsPattern(t)) {
+                out.add(n + " shows no pattern (and isn't a breather)");
+            }
+            for (Tag g : t.tags) {
+                uses.merge(g, 1, Integer::sum);
+                for (int back = 1; back <= PATTERN_GAP && i - back >= 0 && PATTERNS.contains(g); back++) {
+                    if (tags.get(i - back).tags.contains(g)) {
+                        out.add(n + " repeats " + g.label + " from " + (n - back));
+                    }
+                }
+            }
+        }
+        for (Map.Entry<Tag, Integer> e : uses.entrySet()) {
+            int most = mostShowing(e.getKey(), tags.size());
+            if (e.getValue() > most) {
+                out.add(e.getKey().label + " in " + e.getValue() + " levels (at most " + most + ")");
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Why a candidate would break the pattern rules, given the levels of its room built before it (in order), or null:
+     * no pattern on a level that isn't a breather, a rare pattern from the 3 levels before, or one more level with a
+     * pattern than the room may have.
+     */
+    static String breaksPatterns(Tags t, List<Tags> before, int roomSize, boolean breather) {
+        if (!breather && !showsPattern(t)) {
+            return "no pattern";
+        }
+        int n = before.size();
+        for (Tag g : t.tags) {
+            if (PATTERNS.contains(g)) {
+                for (int back = 1; back <= PATTERN_GAP && back <= n; back++) {
+                    if (before.get(n - back).tags.contains(g)) {
+                        return g.label + " was " + back + " level(s) back";
+                    }
+                }
+            }
+            int most = mostShowing(g, roomSize);
+            if (most != Integer.MAX_VALUE) {
+                int used = 0;
+                for (Tags b : before) {
+                    used += b.tags.contains(g) ? 1 : 0;
+                }
+                if (used + 1 > most) {
+                    return g.label + " would be in " + (used + 1) + " levels of the room (at most " + most + ")";
+                }
+            }
+        }
+        return null;
+    }
+
     /** The board's look: 0 open (no walls), 1 a few walls, 2 many (4 or more). */
     public static int wallStyle(Level l) {
         return l.walls.isEmpty() ? 0 : l.walls.size() < 4 ? 1 : 2;
