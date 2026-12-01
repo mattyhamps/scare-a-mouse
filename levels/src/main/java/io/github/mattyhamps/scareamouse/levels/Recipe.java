@@ -156,7 +156,8 @@ public final class Recipe {
 
     /**
      * The patterns every level made from this recipe shows: the ones it asks for, the traffic jam and sandwich moves,
-     * a bodyguard for a stop (your animal only stands in the runner's way), and for a wrap-around both the wrap-around
+     * a bodyguard for a stop (your animal only stands in the runner's way), the long way home when the mouse turns
+     * twice, and for a wrap-around both the wrap-around
      * and an escort (the mouse and the elephant it scares run side by side). Every stop and wrap-around level in the
      * Cellars shows them. A strict build keeps them free for this level (LevelsCli).
      */
@@ -170,6 +171,9 @@ public final class Recipe {
             } else if (m == Move.STOP) {
                 sure.add(Techniques.Tag.BODYGUARD);
             }
+        }
+        if (mouseTurns >= 2) {
+            sure.add(Techniques.Tag.LONG_WAY);   // every level 101-500 with the mouse turning twice has it
         }
         if (wrapAround) {
             sure.add(Techniques.Tag.WRAP);
@@ -538,10 +542,10 @@ public final class Recipe {
             case 136: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withHerrings(1, 0).withPatterns(Techniques.Tag.DOUBLE);
             case 137: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
             case 138: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP).withBreather();
-            case 139: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
+            case 139: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withPatterns(Techniques.Tag.PARKED);
             case 140: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
             case 141: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1).withPatterns(Techniques.Tag.ESCORT);
-            case 142: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withPatterns(Techniques.Tag.PARKED);
+            case 142: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
             case 143: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withPatterns(Techniques.Tag.MELTING_WALL); // 4 to place
             case 144: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);
             case 145: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
@@ -551,9 +555,9 @@ public final class Recipe {
             case 148: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.JAM); // 4 to place
             case 149: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withPatterns(Techniques.Tag.LONG_WAY);
             case 150: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withHerrings(1, 0).withPatterns(Techniques.Tag.PARKED);
-            case 151: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withPatterns(Techniques.Tag.CONGA); // 4 to place
+            case 151: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
             case 152: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1);
-            case 153: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3);
+            case 153: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withPatterns(Techniques.Tag.CONGA); // 4 to place
             case 154: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withPatterns(Techniques.Tag.WRONG_END); // 4 to place
             case 155: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.STOP).withBreather();
             case 156: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place

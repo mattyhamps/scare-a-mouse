@@ -143,6 +143,7 @@ class TechniquesTest {
         assertEquals(java.util.EnumSet.of(Tag.PARKED), Recipe.forLevel(103).surePatterns());
         assertEquals(java.util.EnumSet.of(Tag.BODYGUARD), Recipe.forLevel(101).surePatterns());
         assertTrue(Recipe.forLevel(111).surePatterns().isEmpty());
+        assertEquals(java.util.EnumSet.of(Tag.LONG_WAY), Recipe.forLevel(135).surePatterns());
     }
 
     /** Rooms built with the pattern rules keep them. */
