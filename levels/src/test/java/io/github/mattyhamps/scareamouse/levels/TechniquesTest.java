@@ -53,6 +53,21 @@ class TechniquesTest {
         }
     }
 
+    /** A recipe keeps the patterns it asks for through every other change, and they make it a different kind of recipe. */
+    @Test
+    void recipesKeepThePatternsTheyAskFor() throws Exception {
+        Recipe plain = new Recipe(io.github.mattyhamps.scareamouse.engine.Animal.ELEPHANT, 2, false, "", Recipe.Trick.FREEZE_RELEASE);
+        Recipe asks = plain.withPatterns(Tag.PING_PONG).withWalls(1, 3).withHerrings(0, 1).withTip("x").withSize(10);
+        assertEquals(java.util.EnumSet.of(Tag.PING_PONG), asks.patterns());
+        assertTrue(!asks.key().equals(plain.withWalls(1, 3).withHerrings(0, 1).withSize(10).key()), asks.key());
+        assertTrue(plain.patterns().isEmpty());
+        // a level shows them or not
+        List<Level> examples = Level.listFromJson(new String(Files.readAllBytes(
+                Paths.get("src/test/resources/pattern-examples.json")), StandardCharsets.UTF_8));
+        assertTrue(plain.withPatterns(Tag.PING_PONG).shows(examples.get(0)));
+        assertTrue(!plain.withPatterns(Tag.PING_PONG).shows(levels().get(25)));
+    }
+
     @Test
     void reportCoversEveryRoom() throws Exception {
         List<Level> levels = levels();

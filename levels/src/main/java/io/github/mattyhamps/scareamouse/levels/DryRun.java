@@ -1,13 +1,11 @@
 package io.github.mattyhamps.scareamouse.levels;
 
 import io.github.mattyhamps.scareamouse.engine.Animal;
-import io.github.mattyhamps.scareamouse.engine.Level;
 import io.github.mattyhamps.scareamouse.levels.Recipe.Move;
 import io.github.mattyhamps.scareamouse.levels.Recipe.Trick;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Predicate;
 
 /**
  * The dry run for a harder castle (docs/HARDER_CASTLE.md, step 2): tries to build one 10x10 level for each
@@ -147,9 +145,9 @@ final class DryRun {
             if (only != null && !t.name.contains(only)) {
                 continue;
             }
-            Predicate<Level> keep = t.must.isEmpty() ? l -> true : l -> Techniques.of(l).tags.containsAll(t.must);
+            Recipe asks = t.recipe.withPatterns(t.must.toArray(new Techniques.Tag[0]));   // the level maker keeps only levels that show them
             long start = System.currentTimeMillis();
-            ChainBuilder.Built b = ChainBuilder.find(t.recipe, "dry run", seed, threads, 1, timeout, Collections.emptyMap(), keep);
+            ChainBuilder.Built b = ChainBuilder.find(asks, "dry run", seed, threads, 1, timeout, Collections.emptyMap());
             double secs = (System.currentTimeMillis() - start) / 1000.0;
             seed += 1000;
             if (b == null) {
