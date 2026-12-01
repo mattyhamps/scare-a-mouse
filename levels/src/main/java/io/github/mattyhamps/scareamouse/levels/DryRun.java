@@ -1,7 +1,6 @@
 package io.github.mattyhamps.scareamouse.levels;
 
 import io.github.mattyhamps.scareamouse.engine.Animal;
-import io.github.mattyhamps.scareamouse.engine.Level;
 import io.github.mattyhamps.scareamouse.levels.Recipe.Move;
 import io.github.mattyhamps.scareamouse.levels.Recipe.Trick;
 import java.util.ArrayList;
