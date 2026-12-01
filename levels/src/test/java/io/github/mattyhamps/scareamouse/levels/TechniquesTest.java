@@ -68,6 +68,24 @@ class TechniquesTest {
         assertTrue(!plain.withPatterns(Tag.PING_PONG).shows(levels().get(25)));
     }
 
+    /** The level maker is steered away from a board like the ones just before it, and from a pattern 3 levels back. */
+    @Test
+    void likenessPrefersDifferentBoards() throws Exception {
+        List<Level> levels = levels();
+        Level level = levels.get(500);
+        assertEquals(0.0, Techniques.likeness(level, List.of()));
+        double sameJustBefore = Techniques.likeness(level, List.of(level));
+        Level other = levels.get(25);
+        double sameFurtherBack = Techniques.likeness(level, List.of(level, other));
+        double sameRightBefore = Techniques.likeness(level, List.of(other, level));
+        assertTrue(sameJustBefore > 0, "an identical board just before should count against it");
+        assertTrue(sameRightBefore > sameFurtherBack, sameRightBefore + " vs " + sameFurtherBack);
+        List<Level> examples = Level.listFromJson(new String(Files.readAllBytes(
+                Paths.get("src/test/resources/pattern-examples.json")), StandardCharsets.UTF_8));
+        Level pingPong = examples.get(0);
+        assertTrue(Techniques.likeness(pingPong, List.of(pingPong)) >= 25, "a pattern just before should count heavily");
+    }
+
     @Test
     void reportCoversEveryRoom() throws Exception {
         List<Level> levels = levels();

@@ -34,6 +34,15 @@ _Last updated: 30 November 2026._
   out boards, and about half of that was building a text key every step to spot endless loops. The key is now a
   compact exact one, and two animals heading for one square are found without a map. Same results (the same level
   turns up on the same try), about 1.7-2x faster level checks.
+- The level maker prefers boards unlike the ones just before (1 December 2026). When `make` (and the Build levels
+  workflow) picks among a level's candidates, `Techniques.likeness` now counts against a candidate for each of the 8
+  levels before it (the nearer, the more) that has the same board look (open, a few walls or many), the same animals
+  in the hand, or animals on mostly the same squares, and counts heavily against a puzzle pattern used within the 3
+  levels before. It only changes which candidate is chosen, so no level changes until levels are rebuilt.
+  - Matt's calls: no corridor boards and no scenery walls (walls only where the puzzle needs them, so they can't make
+    puzzles easier or get out of hand); open boards come from recipes with no walls. The hole's spot isn't part of it:
+    it doesn't make a puzzle feel different (Matt), and asking for the hole in the middle made 4-animal puzzles much
+    harder to build (nothing in 7 minutes).
 - Recipes can ask for puzzle patterns (30 November 2026): `Recipe.withPatterns(Tag...)` (for example
   `.withPatterns(Tag.PING_PONG)`). The level maker keeps only candidates whose solution shows them, the builder test
   and its saved seeds check them too, the patterns are part of the recipe's kind (`key()`), and LevelsTest checks that
@@ -370,8 +379,9 @@ the mouse helps, conga line, passing by, unfreeze, wrong end first, twins), vari
 maker preferring boards unlike the ones just before. No new board pieces for now, and no room "signatures": the
 patterns mix through every room. Then the castle is rebuilt from the Cellars (the Outside gets gentle versions of a
 few). Matt liked all of the examples and added more (escort, traffic jam, sandwich, parked runner, double scare, and
-combinations). Tags and dry runs are done (see Done); recipes can ask for them (see Done); next, teach the builder traffic jam and
-sandwich, then a plan per floor for Matt.
+combinations). Tags and dry runs are done, recipes can ask for patterns, and the level maker prefers boards unlike the
+8 before (see Done). Next: the pattern limits (none in more than about 1 in 6 of a room's levels, never within 3 of
+itself) and every level but the breathers showing a pattern, then a plan per floor for Matt.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
