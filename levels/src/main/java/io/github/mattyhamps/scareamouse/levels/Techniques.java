@@ -985,14 +985,25 @@ public final class Techniques {
 
     // ---- Levels that feel distinct (Matt, 30 November 2026) ----
 
-    /** The puzzle patterns a player notices (see {@link Tag#PING_PONG}), and the older ones that count as patterns too. */
-    public static final Set<Tag> PATTERNS = EnumSet.of(Tag.PING_PONG, Tag.TIMING, Tag.MELTING_WALL, Tag.BODYGUARD,
+    /**
+     * The puzzle patterns a player notices (see {@link Tag#MELTING_WALL}), and the older ones that count as patterns too.
+     * Not ping-pong and perfect timing: they turn up in about 4 levels in 10 and make a level harder, so keeping them
+     * apart pushed the level maker towards easier candidates (review of #83).
+     */
+    public static final Set<Tag> PATTERNS = EnumSet.of(Tag.MELTING_WALL, Tag.BODYGUARD,
             Tag.LONG_WAY, Tag.CONGA, Tag.PASSING, Tag.WRONG_END, Tag.TWINS, Tag.ESCORT, Tag.TRAFFIC_JAM, Tag.SANDWICH,
             Tag.WRAP, Tag.PARKED, Tag.DOUBLE);
     /** How many levels back a candidate is compared with ("prefer boards unlike the 8 before", Matt). */
     static final int LIKENESS_GAP = 8;
     /** A pattern doesn't come back within this many levels (Matt). */
     static final int PATTERN_GAP = 3;
+    /**
+     * The most {@link #likeness} can take off a candidate: enough to choose between two about as interesting, never
+     * enough to beat one clearly more interesting (Interest scores run about 36 to 127, around 61 on average).
+     */
+    static final double LIKENESS_CAP = 10;
+    /** How fast likeness grows towards the cap (a raw likeness of 30, about a typical castle level, gives about 6.3). */
+    static final double LIKENESS_SCALE = 30;
 
     /** The board's look: 0 open (no walls), 1 a few walls, 2 many (4 or more). */
     public static int wallStyle(Level l) {
@@ -1026,7 +1037,8 @@ public final class Techniques {
      * How much a candidate looks like the levels just before it, so the level maker can prefer the most different one:
      * for each of the {@link #LIKENESS_GAP} levels before (nearer ones count more), a point each for the same board
      * look (open, a few walls or many), the same animals in your hand and mostly the same squares; and a pattern repeated
-     * within {@link #PATTERN_GAP} levels costs more. Added to {@link #repeatPenalty} when choosing among candidates.
+     * within {@link #PATTERN_GAP} levels costs more; scaled to stay under {@link #LIKENESS_CAP}, so it breaks ties.
+     * Added to {@link #repeatPenalty} when choosing among candidates.
      */
     public static double likeness(Level candidate, List<Level> before) {
         Tags t = of(candidate);
@@ -1046,6 +1058,6 @@ public final class Techniques {
                 }
             }
         }
-        return penalty;
+        return LIKENESS_CAP * (1 - Math.exp(-penalty / LIKENESS_SCALE));
     }
 }

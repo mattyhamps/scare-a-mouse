@@ -250,7 +250,7 @@ public final class LevelsCli {
             }
         }
         // keep puzzle styles from repeating: candidates that repeat the 8 levels before lose points (Matt's limits), and
-        // candidates that look like them (the same hole spot, board look, hand or squares, or a pattern again) lose some too
+        // candidates that look like them (the same board look, hand or squares, or a pattern again) lose a little too
         List<Level> before = new ArrayList<>(levels.subList(Math.max(0, n - 1 - Techniques.STYLE_GAP), Math.min(n - 1, levels.size())));
         java.util.function.Predicate<Level> keep = l -> true;
         if (contains(args, "--strict")) {   // only candidates that keep the room's repeat limits (and use the recipe's new technique)

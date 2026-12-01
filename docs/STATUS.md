@@ -37,8 +37,14 @@ _Last updated: 30 November 2026._
 - The level maker prefers boards unlike the ones just before (1 December 2026). When `make` (and the Build levels
   workflow) picks among a level's candidates, `Techniques.likeness` now counts against a candidate for each of the 8
   levels before it (the nearer, the more) that has the same board look (open, a few walls or many), the same animals
-  in the hand, or animals on mostly the same squares, and counts heavily against a puzzle pattern used within the 3
-  levels before. It only changes which candidate is chosen, so no level changes until levels are rebuilt.
+  in the hand, or animals on mostly the same squares, and more against a puzzle pattern used within the 3 levels
+  before. It is scaled to stay under 10 points (`LIKENESS_CAP`; about 4 on a typical castle level, against Interest
+  scores around 61), so it breaks ties between candidates but never beats a clearly more interesting one. Ping-pong
+  and perfect timing don't count as patterns here: they're in about 4 levels in 10 and make a level harder, so
+  keeping them apart pushed the maker towards easier candidates (review of #83). It only changes which candidate is
+  chosen, so no level changes until levels are rebuilt.
+  - Known gap: in the Build levels workflow, the first levels of each machine's share are compared with the old
+    levels before them, not the newly built ones (like splitting shares at room boundaries, already on the list).
   - Matt's calls: no corridor boards and no scenery walls (walls only where the puzzle needs them, so they can't make
     puzzles easier or get out of hand); open boards come from recipes with no walls. The hole's spot isn't part of it:
     it doesn't make a puzzle feel different (Matt), and asking for the hole in the middle made 4-animal puzzles much
