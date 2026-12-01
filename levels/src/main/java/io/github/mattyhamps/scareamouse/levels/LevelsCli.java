@@ -480,10 +480,20 @@ public final class LevelsCli {
         }
         java.util.Map<Techniques.Tag, Integer> later = new java.util.EnumMap<>(Techniques.Tag.class);
         java.util.Set<Techniques.Tag> next3 = java.util.EnumSet.noneOf(Techniques.Tag.class);
+        // the patterns the room's later recipes ask for keep their allowance, and a rare one isn't used by chance just
+        // before a level that asks for it
+        java.util.Map<Techniques.Tag, Integer> laterPatterns = new java.util.EnumMap<>(Techniques.Tag.class);
+        java.util.Set<Techniques.Tag> nextPatterns = java.util.EnumSet.noneOf(Techniques.Tag.class);
         for (int k = n + 1; k <= room.end; k++) {
             Recipe r = Recipe.forLevel(k);
             if (r == null) {
                 continue;
+            }
+            for (Techniques.Tag g : r.patterns()) {
+                laterPatterns.merge(g, 1, Integer::sum);
+                if (k - n <= Techniques.PATTERN_GAP) {
+                    nextPatterns.add(g);
+                }
             }
             java.util.Set<Techniques.Tag> theirs = asked(r);
             theirs.retainAll(Techniques.MIX_TRICKS);
@@ -504,6 +514,25 @@ public final class LevelsCli {
             Techniques.Tags t = Techniques.of(l);
             if (!t.tags.containsAll(must) || !t.tags.containsAll(wanted) || Techniques.breaks(t, before, roomSize, roomStart) != null) {
                 return false;
+            }
+            if (Techniques.breaksPatterns(t, before, roomSize, recipe.breather()) != null) {
+                return false;   // the pattern rules: a pattern on every level but breathers, none too often
+            }
+            for (Techniques.Tag g : t.tags) {
+                int most = Techniques.mostShowing(g, roomSize);
+                if (most == Integer.MAX_VALUE) {
+                    continue;
+                }
+                int used = 0;
+                for (Techniques.Tags b : before) {
+                    used += b.tags.contains(g) ? 1 : 0;
+                }
+                if (used + 1 + laterPatterns.getOrDefault(g, 0) > most && !recipe.patterns().contains(g)) {
+                    return false;   // the room's later levels ask for this pattern and need its allowance
+                }
+                if (Techniques.PATTERNS.contains(g) && nextPatterns.contains(g) && !recipe.patterns().contains(g)) {
+                    return false;   // a rare pattern by chance that one of the next 3 levels asks for
+                }
             }
             boolean single = Techniques.single(t);
             for (Techniques.Tag g : t.tags) {

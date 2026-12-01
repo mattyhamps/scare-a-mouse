@@ -102,6 +102,55 @@ class TechniquesTest {
         assertTrue(counted > (levels.size() - 100) / 2, counted + " levels");
     }
 
+    /** The pattern rules (Matt, 30 November and 1 December 2026) on small made-up rooms of example boards. */
+    @Test
+    void patternRulesSpotProblems() throws Exception {
+        List<Level> examples = Level.listFromJson(new String(Files.readAllBytes(
+                Paths.get("src/test/resources/pattern-examples.json")), StandardCharsets.UTF_8));
+        Level pingPong = examples.get(0), melting = examples.get(2), plain = levels().get(25);
+        // a rare pattern 2 levels after itself, and a plain level that isn't a breather
+        List<Level> room = List.of(melting, pingPong, melting, plain, pingPong, pingPong);
+        List<String> p = Techniques.patternProblems(room, 1, 6, n -> false);
+        assertTrue(p.contains("3 repeats melting wall from 1"), p.toString());
+        assertTrue(p.contains("4 shows no pattern (and isn't a breather)"), p.toString());
+        // a room of 6: a rare pattern at most once, ping-pong at most twice
+        assertTrue(p.contains("melting wall in 2 levels (at most 1)"), p.toString());
+        assertTrue(p.stream().anyMatch(s -> s.startsWith("ping-pong in ")), p.toString());
+        // a breather may be plain, and ping-pong may come back to back
+        p = Techniques.patternProblems(List.of(pingPong, pingPong, plain), 1, 3, n -> n == 3);
+        assertEquals(List.of(), p.stream().filter(s -> !s.contains(" levels (at most")).toList());
+        // the same rules, one candidate at a time, as make --strict uses them
+        Techniques.Tags m = Techniques.of(melting);
+        assertEquals(null, Techniques.breaksPatterns(m, List.of(), 6, false));
+        assertTrue(Techniques.breaksPatterns(m, List.of(m, Techniques.of(plain)), 30, false).contains("level(s) back"));
+        assertEquals("no pattern", Techniques.breaksPatterns(Techniques.of(plain), List.of(), 6, false));
+        assertEquals(null, Techniques.breaksPatterns(Techniques.of(plain), List.of(), 6, true));
+    }
+
+    /** Recipes say which levels are breathers, and keep it through other changes. */
+    @Test
+    void recipesMarkBreathers() {
+        assertTrue(Recipe.forLevel(101).breather());
+        assertTrue(!Recipe.forLevel(102).breather());
+        assertTrue(Recipe.forLevel(101).withSize(10).withWalls(0, 2).breather());
+    }
+
+    /** Rooms built with the pattern rules keep them. */
+    @Test
+    void patternRoomsKeepThePatternRules() throws Exception {
+        List<Level> levels = levels();
+        StringBuilder problems = new StringBuilder();
+        for (Techniques.Room room : Techniques.rooms(Paths.get("../web/src/main/webapp/index.html"), levels.size())) {
+            if (Techniques.PATTERN_ROOMS.contains(room.name)) {
+                List<String> p = Techniques.patternProblems(levels, room.start, room.end, n -> Recipe.forLevel(n).breather());
+                if (!p.isEmpty()) {
+                    problems.append(room.name).append(": ").append(p).append("; ");
+                }
+            }
+        }
+        assertEquals("", problems.toString(), "rooms that break the pattern rules");
+    }
+
     @Test
     void reportCoversEveryRoom() throws Exception {
         List<Level> levels = levels();
