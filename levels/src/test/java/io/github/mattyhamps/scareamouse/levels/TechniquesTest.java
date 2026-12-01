@@ -137,11 +137,12 @@ class TechniquesTest {
 
     /** A strict build keeps free the patterns a later level is sure to show, not only the ones it asks for. */
     @Test
-    void surePatternsIncludeMovesAndWrapArounds() {
+    void surePatternsIncludeMovesStopsAndWrapArounds() {
         assertEquals(java.util.EnumSet.of(Tag.WRAP, Tag.ESCORT), Recipe.forLevel(104).surePatterns());
         assertEquals(java.util.EnumSet.of(Tag.TRAFFIC_JAM), Recipe.forLevel(106).surePatterns());
         assertEquals(java.util.EnumSet.of(Tag.PARKED), Recipe.forLevel(103).surePatterns());
-        assertTrue(Recipe.forLevel(101).surePatterns().isEmpty());
+        assertEquals(java.util.EnumSet.of(Tag.BODYGUARD), Recipe.forLevel(101).surePatterns());
+        assertTrue(Recipe.forLevel(111).surePatterns().isEmpty());
     }
 
     /** Rooms built with the pattern rules keep them. */

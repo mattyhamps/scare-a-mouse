@@ -156,8 +156,9 @@ public final class Recipe {
 
     /**
      * The patterns every level made from this recipe shows: the ones it asks for, the traffic jam and sandwich moves,
-     * and for a wrap-around both the wrap-around and an escort (the mouse and the elephant it scares run side by side;
-     * every wrap-around level in the Cellars has one). A strict build keeps them free for this level (LevelsCli).
+     * a bodyguard for a stop (your animal only stands in the runner's way), and for a wrap-around both the wrap-around
+     * and an escort (the mouse and the elephant it scares run side by side). Every stop and wrap-around level in the
+     * Cellars shows them. A strict build keeps them free for this level (LevelsCli).
      */
     public java.util.Set<Techniques.Tag> surePatterns() {
         java.util.Set<Techniques.Tag> sure = patterns();
@@ -166,6 +167,8 @@ public final class Recipe {
                 sure.add(Techniques.Tag.TRAFFIC_JAM);
             } else if (m == Move.SANDWICH) {
                 sure.add(Techniques.Tag.SANDWICH);
+            } else if (m == Move.STOP) {
+                sure.add(Techniques.Tag.BODYGUARD);
             }
         }
         if (wrapAround) {
