@@ -249,14 +249,15 @@ public final class LevelsCli {
                 recent.merge(a, 1, Integer::sum);
             }
         }
-        // keep puzzle styles from repeating: candidates that repeat the 8 levels before lose points (Matt's limits)
+        // keep puzzle styles from repeating: candidates that repeat the 8 levels before lose points (Matt's limits), and
+        // candidates that look like them (the same board look, hand or squares, or a pattern again) lose a little too
         List<Level> before = new ArrayList<>(levels.subList(Math.max(0, n - 1 - Techniques.STYLE_GAP), Math.min(n - 1, levels.size())));
         java.util.function.Predicate<Level> keep = l -> true;
         if (contains(args, "--strict")) {   // only candidates that keep the room's repeat limits (and use the recipe's new technique)
             keep = strictFilter(levels, n, recipe);
         }
         ChainBuilder.Built built = ChainBuilder.find(recipe, name, seed, threads, want, timeout, recent, keep,
-                l -> Techniques.repeatPenalty(l, before));
+                l -> Techniques.repeatPenalty(l, before) + Techniques.likeness(l, before));   // and prefer the least alike
         // a trap level where a trap doesn't matter to the puzzle: try a few more seeds before giving up
         for (int k = 1; k <= 6 && built != null && !built.level.traps.isEmpty()
                 && !TrapLab.trapsDoTheirJob(built.level, recipe.springTraps); k++) {

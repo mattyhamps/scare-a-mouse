@@ -68,6 +68,40 @@ class TechniquesTest {
         assertTrue(!plain.withPatterns(Tag.PING_PONG).shows(levels().get(25)));
     }
 
+    /**
+     * The level maker is steered away from a board like the ones just before it, and from a pattern within 3 levels, but
+     * only enough to break ties: never more than the cap, on any castle level.
+     */
+    @Test
+    void likenessPrefersDifferentBoardsButOnlyBreaksTies() throws Exception {
+        List<Level> levels = levels();
+        Level level = levels.get(500);
+        assertEquals(0.0, Techniques.likeness(level, List.of()));
+        Level other = levels.get(25);
+        double sameFurtherBack = Techniques.likeness(level, List.of(level, other));
+        double sameRightBefore = Techniques.likeness(level, List.of(other, level));
+        assertTrue(sameRightBefore > 0, "an identical board just before should count against it");
+        assertTrue(sameRightBefore > sameFurtherBack, sameRightBefore + " vs " + sameFurtherBack);
+        // the same board just before costs more when it shows a pattern (melting wall, from the examples) than when it
+        // shows none (level 26)
+        List<Level> examples = Level.listFromJson(new String(Files.readAllBytes(
+                Paths.get("src/test/resources/pattern-examples.json")), StandardCharsets.UTF_8));
+        Level melting = examples.get(2);
+        assertTrue(Techniques.of(melting).tags.contains(Tag.MELTING_WALL));
+        assertTrue(Techniques.of(other).tags.stream().noneMatch(Techniques.PATTERNS::contains));
+        assertTrue(Techniques.likeness(melting, List.of(melting)) > Techniques.likeness(other, List.of(other)));
+        // ping-pong and perfect timing are too common to count as patterns here
+        assertTrue(!Techniques.PATTERNS.contains(Tag.PING_PONG) && !Techniques.PATTERNS.contains(Tag.TIMING));
+        // every castle level, against the 8 before it, stays under the cap, and most count for something
+        int counted = 0;
+        for (int n = 101; n <= levels.size(); n++) {
+            double like = Techniques.likeness(levels.get(n - 1), levels.subList(n - 1 - Techniques.LIKENESS_GAP, n - 1));
+            assertTrue(like < Techniques.LIKENESS_CAP, "level " + n + ": " + like);
+            counted += like > 0 ? 1 : 0;
+        }
+        assertTrue(counted > (levels.size() - 100) / 2, counted + " levels");
+    }
+
     @Test
     void reportCoversEveryRoom() throws Exception {
         List<Level> levels = levels();
