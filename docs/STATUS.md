@@ -34,6 +34,12 @@ _Last updated: 30 November 2026._
   out boards, and about half of that was building a text key every step to spot endless loops. The key is now a
   compact exact one, and two animals heading for one square are found without a map. Same results (the same level
   turns up on the same try), about 1.7-2x faster level checks.
+- The Build levels workflow gives each machine whole rooms (1 December 2026, `LevelsCli shards`): a machine
+  starting in the middle of a room couldn't see the room's new levels before it, so the room rules (the repeat limits
+  and the new pattern rules) could break where one machine's share met the next. Now at most one machine per room (a
+  floor of 5 rooms uses 5 machines, each building 20-40 levels in order), so a floor takes longer, roughly an hour,
+  but every room keeps its rules. Still left: the first levels of a room are compared with the old levels of the room
+  before ("prefer different" and the style rule look 8 levels back), which only nudges the choice.
 - Pattern rules (1 December 2026, Matt): every castle level but the breathers shows a puzzle pattern; a rare pattern
   is in at most about 1 in 6 of a room's levels and never within 3 levels of itself; ping-pong and perfect timing
   count as patterns but are too common for that, so each is in at most 1 in 3 of a room's levels and may come back to
@@ -99,7 +105,7 @@ _Last updated: 30 November 2026._
   - `LevelsCli plan FROM TO` estimates each room's difficulty from its recipes before anything is built, from
     levels already built with the same kind of recipe (within about 0.3 on four rooms checked).
   - The "Build levels" workflow (`.github/workflows/build-levels.yml`, run by hand) builds a range on up to 20
-    of GitHub's machines at once, merges them, builds again any level that repeats another, and hands back
+    of GitHub's machines at once (whole rooms each, see above), merges them, builds again any level that repeats another, and hands back
     levels.json, the flames and the builder-test seeds as an artifact to commit. It changes nothing by itself.
   - `make --write` saves a seed for the builder test (`data/builder-seeds.txt`); ChainBuilderTest replays it,
     which is quick and always the same, and only searches when the mechanics changed. `LevelsCli seeds FROM TO`

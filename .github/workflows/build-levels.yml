@@ -6,10 +6,12 @@ name: Build levels
 # is an artifact ("levels") with data/levels.json, data/builder-seeds.txt and data/hard-levels.json, to download
 # (gh run download RUN -n levels -D data) and commit on that branch.
 #
-# Each machine builds its share of the levels in order (tools/levels/build.sh). Machines don't see each other's
-# new levels, so afterwards any level that repeats another is built again, one at a time, against the merged
-# levels. The repeat limits within a room are checked by TechniquesTest on the pull request as usual. If a
-# machine stops on a level (two tries failed), the others' levels are still merged and the log says which.
+# Each machine builds whole rooms in order (LevelsCli shards, then tools/levels/build.sh), so a room's rules
+# (the repeat limits and the pattern rules) always see the room's new levels before. That means at most one
+# machine per room: a floor of 5 rooms uses 5 machines. Machines don't see each other's new levels, so
+# afterwards any level that repeats another is built again, one at a time, against the merged levels. The
+# room rules are checked by TechniquesTest on the pull request as usual. If a machine stops on a level (two
+# tries failed), the others' levels are still merged and the log says which.
 # From the command line: gh workflow run build-levels.yml --ref BRANCH -f from=501 -f to=650
 
 on:
@@ -22,7 +24,7 @@ on:
         description: 'Last level to build'
         required: true
       machines:
-        description: 'How many machines (at most 20)'
+        description: 'How many machines (at most 20, and at most one per room)'
         default: '15'
       timeout:
         description: 'Seconds per try at a level'
@@ -37,23 +39,25 @@ jobs:
     outputs:
       shards: ${{ steps.split.outputs.shards }}
     steps:
-      - name: Split the levels between the machines
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -q -pl levels -am package -DskipTests
+      - name: Split the levels between the machines, whole rooms each
         id: split
         run: |
-          from=${{ inputs.from }}; to=${{ inputs.to }}; m=${{ inputs.machines }}
-          [ "$m" -gt 20 ] && m=20
-          count=$(( to - from + 1 )); [ "$m" -gt "$count" ] && m=$count
-          shards="["
-          for k in $(seq 0 $(( m - 1 ))); do
-            a=$(( from + k * count / m )); b=$(( from + (k + 1) * count / m - 1 ))
-            shards="$shards{\"from\":$a,\"to\":$b},"
-          done
-          echo "shards=${shards%,}]" >> "$GITHUB_OUTPUT"
+          m=${{ inputs.machines }}; [ "$m" -gt 20 ] && m=20
+          shards=$(java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli             shards ${{ inputs.from }} ${{ inputs.to }} "$m")
+          echo "$shards"
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350   # a whole room of up to 40 levels (GitHub stops any job at 360)
     strategy:
       fail-fast: false
       matrix:
