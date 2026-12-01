@@ -30,6 +30,19 @@ _Last updated: 30 November 2026._
   `node tools/screens/spots.js` measures every room.
 - Building levels: `LevelsCli probe` is a quick dry run of a batch's recipes, and `tools/levels/build.sh`
   runs it first, then builds in order and stops after two failed tries on a level.
+- Puzzle patterns tagged (30 November 2026), the first step towards levels that feel distinct (see Next). `Techniques`
+  now finds 12 more patterns in a level's solution: ping-pong, perfect timing, melting wall, bodyguard, long way home,
+  conga line, passing by (a drive-by: one runner sends two or more off), wrong end first, twins, escort, traffic jam and
+  sandwich (unfreeze, the mouse helps, parked by a wall and double scare were already tagged). They don't count toward
+  the repeat limits or the difficulty score yet, so no level changes. `TechniquesTest` checks each on an example board
+  (`levels/src/test/resources/pattern-examples.json`). `LevelsCli trial --only pattern:` (and `combo:`, `fit:`) is the
+  dry run for each.
+  - Today, across the 1,100 levels: passing by 8, traffic jam 6, melting wall 10, conga line 31, long way home 39,
+    twins 46, escort 132, bodyguard 216, perfect timing 232, wrong end first 232, ping-pong 319, sandwich 0.
+  - Dry run (up to 2.5 minutes each): the builder made ping-pong, perfect timing, melting wall, conga line, wrong end
+    first, escort, double scare and passing by within seconds to 2 minutes with 3 animals (most with 4 too); bodyguard,
+    twins, long way home and parked by a wall with recipes that suit them (a stop, mouse turns or a turn tile, walls).
+    Traffic jam and sandwich found nothing: the builder has to be taught them (its standoffs and pins are for good).
 - Faster level building (30 November 2026, after a night spent building one floor on the PC and the builder test
   timing out on CI):
   - `LevelsCli plan FROM TO` estimates each room's difficulty from its recipes before anything is built, from

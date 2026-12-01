@@ -30,6 +30,29 @@ class TechniquesTest {
         assertEquals("[]", Techniques.of(levels.get(25)).tags.toString());
     }
 
+    /**
+     * The puzzle patterns of 30 November 2026, each on a board that shows it (copied from the levels as they were then into
+     * pattern-examples.json, so rebuilding levels doesn't change these). In the order of {@code PATTERNS}.
+     */
+    private static final List<Tag> PATTERNS = List.of(Tag.PING_PONG, Tag.TIMING, Tag.MELTING_WALL, Tag.BODYGUARD,
+            Tag.LONG_WAY, Tag.CONGA, Tag.PASSING, Tag.WRONG_END, Tag.TWINS, Tag.ESCORT, Tag.TRAFFIC_JAM);
+
+    @Test
+    void patternsAreFound() throws Exception {
+        List<Level> examples = Level.listFromJson(new String(Files.readAllBytes(
+                Paths.get("src/test/resources/pattern-examples.json")), StandardCharsets.UTF_8));
+        assertEquals(PATTERNS.size(), examples.size());
+        for (int i = 0; i < PATTERNS.size(); i++) {
+            Techniques.Tags t = Techniques.of(examples.get(i));
+            assertTrue(t.tags.contains(PATTERNS.get(i)), PATTERNS.get(i) + " not found: " + t);
+        }
+        // a plain chain shows none of them (26: one elephant next to the lion)
+        Techniques.Tags plain = Techniques.of(levels().get(25));
+        for (Tag p : PATTERNS) {
+            assertTrue(!plain.tags.contains(p), p + " found in level 26: " + plain);
+        }
+    }
+
     @Test
     void reportCoversEveryRoom() throws Exception {
         List<Level> levels = levels();
