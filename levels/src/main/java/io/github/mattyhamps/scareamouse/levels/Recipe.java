@@ -37,6 +37,23 @@ public final class Recipe {
          * on the same step as the runner, so neither moves, and the runner never reaches the spoiler.
          */
         STANDOFF,
+        /**
+         * Traffic jam (two of your animals): a link of the chain is yours. Scared off at once by a board animal, it meets
+         * the runner before it at a square on its way on the same step, so both wait (a standoff). Your other animal,
+         * also scared off at once, arrives beside it later and sends it off sideways to carry the chain on, and the
+         * held-up runner carries on the way it was heading.
+         */
+        JAM,
+        /**
+         * Sandwich (two of your animals): a chain animal on the board starts frozen between two of yours (both the
+         * kind it fears). The runner before it scares one of yours away, so only one fear is left and it bolts.
+         */
+        SANDWICH;
+
+        /** How many of your animals this move puts in your hand. */
+        int animals() {
+            return this == JAM || this == SANDWICH ? 2 : 1;
+        }
     }
 
     /** The first animal in the chain's start; you place it, unless the level is already moving. */
@@ -85,7 +102,11 @@ public final class Recipe {
     public final int springTraps;
     /** Trapdoor pairs the chain must use (0 or 1): a runner drops through one and comes out of the other. */
     public final int trapdoors;
-    /** The mouse turns this many times on its way to the hole, swerving away from cats beside its run. */
+    /**
+     * The mouse turns this many times on its way to the hole, swerving away from cats beside its run. On a wrap-around
+     * recipe (any number above 0): one cat turns the mouse back on its second run, past where it started, so its
+     * first step took it further from the hole (the long way home).
+     */
     public final int mouseTurns;
     /** Red herrings: board animals that look as if they matter but play no part in the solution. */
     public final int herrings;
@@ -153,7 +174,11 @@ public final class Recipe {
     }
 
     public int handSize() {
-        return (starterOnBoard ? 0 : 1) + moves.length + laneBlockers + springTraps;
+        int placed = 0;
+        for (Move m : moves) {
+            placed += m.animals();
+        }
+        return (starterOnBoard ? 0 : 1) + placed + laneBlockers + springTraps;
     }
 
     /**

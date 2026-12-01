@@ -433,6 +433,10 @@ public final class LevelsCli {
                     need.add(Techniques.Tag.PIN);
                 } else if (m == Recipe.Move.STANDOFF) {
                     need.add(Techniques.Tag.STANDOFF);
+                } else if (m == Recipe.Move.JAM) {
+                    need.add(Techniques.Tag.TRAFFIC_JAM);
+                } else if (m == Recipe.Move.SANDWICH) {
+                    need.add(Techniques.Tag.SANDWICH);
                 }
             }
             if (recipe.mouseTurns >= 2) {
@@ -465,6 +469,10 @@ public final class LevelsCli {
                 must.add(Techniques.Tag.PIN);
             } else if (m == Recipe.Move.STANDOFF) {
                 must.add(Techniques.Tag.STANDOFF);
+            } else if (m == Recipe.Move.JAM) {
+                must.add(Techniques.Tag.TRAFFIC_JAM);
+            } else if (m == Recipe.Move.SANDWICH) {
+                must.add(Techniques.Tag.SANDWICH);
             }
         }
         if (recipe.mouseTurns >= 2) {
