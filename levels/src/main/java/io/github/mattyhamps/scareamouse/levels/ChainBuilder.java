@@ -1961,6 +1961,9 @@ public final class ChainBuilder {
                         continue;
                     }
                     LevelChecker.Verdict v = LevelChecker.check(candidate, rules);
+                    if (v != null && !recipe.shows(candidate)) {
+                        v = null;   // it doesn't show the patterns the recipe asks for
+                    }
                     if (v != null && !passed) {   // what the builder test would find replaying this seed
                         passed = true;
                         synchronized (replay) {
