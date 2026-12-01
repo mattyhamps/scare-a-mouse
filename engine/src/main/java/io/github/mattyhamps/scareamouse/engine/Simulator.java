@@ -1,10 +1,8 @@
 package io.github.mattyhamps.scareamouse.engine;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -157,20 +155,15 @@ public final class Simulator {
                 }
             }
 
-            // Loop detection: the same positions and directions as before means it would repeat forever.
-            StringBuilder key = new StringBuilder();
-            if (trap != null) {
-                key.append(sprungCount).append('|');   // traps only ever go from set to sprung
-            }
+            // Loop detection: the same positions and directions as before means it would repeat forever. The state is
+            // one character per animal (its square and heading, or 0 once it's gone) and the number of traps sprung
+            // (traps only ever go from set to sprung): exact, and much quicker than writing the numbers out as text.
+            char[] key = new char[n + 1];
+            key[0] = (char) sprungCount;
             for (int i = 0; i < n; i++) {
-                if (i > 0) {
-                    key.append(';');
-                }
-                if (!gone[i]) {
-                    key.append(x[i]).append(',').append(y[i]).append(',').append(dx[i]).append(',').append(dy[i]);
-                }
+                key[i + 1] = gone[i] ? 0 : (char) (1 + ((y[i] * w + x[i]) * 9 + (dy[i] + 1) * 3 + (dx[i] + 1)));
             }
-            if (!seen.add(key.toString())) {
+            if (!seen.add(new String(key))) {
                 return new SimResult(false, true, false, count(everMoved), 0, frames, bumps, snaps, drops);
             }
 
@@ -184,15 +177,22 @@ public final class Simulator {
                 break;
             }
 
-            // Rule 4: two animals stepping into the same square => neither moves.
-            Map<Integer, Integer> claims = new HashMap<>();
-            for (int i : runners) {
-                claims.merge(landing(door, w, h, x[i] + dx[i], y[i] + dy[i]), 1, Integer::sum);
+            // Rule 4: two animals stepping into the same square => neither moves. (Only a few animals run at once, so
+            // comparing each pair is quicker than counting claims in a map.)
+            int[] land = new int[runners.size()];
+            for (int r = 0; r < land.length; r++) {
+                int i = runners.get(r);
+                land[r] = landing(door, w, h, x[i] + dx[i], y[i] + dy[i]);
             }
             List<Integer> pending = new ArrayList<>();
             List<Integer> standoff = new ArrayList<>(); // blocked this step by another animal heading for the same square
-            for (int i : runners) {
-                if (claims.get(landing(door, w, h, x[i] + dx[i], y[i] + dy[i])) == 1) {
+            for (int r = 0; r < land.length; r++) {
+                int i = runners.get(r);
+                boolean alone = true;
+                for (int s = 0; s < land.length && alone; s++) {
+                    alone = s == r || land[s] != land[r];
+                }
+                if (alone) {
                     pending.add(i);
                 } else {
                     standoff.add(i);
