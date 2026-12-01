@@ -154,6 +154,27 @@ public final class Recipe {
         return patterns.isEmpty() ? java.util.EnumSet.noneOf(Techniques.Tag.class) : java.util.EnumSet.copyOf(patterns);
     }
 
+    /**
+     * The patterns every level made from this recipe shows: the ones it asks for, the traffic jam and sandwich moves,
+     * and for a wrap-around both the wrap-around and an escort (the mouse and the elephant it scares run side by side;
+     * every wrap-around level in the Cellars has one). A strict build keeps them free for this level (LevelsCli).
+     */
+    public java.util.Set<Techniques.Tag> surePatterns() {
+        java.util.Set<Techniques.Tag> sure = patterns();
+        for (Move m : moves) {
+            if (m == Move.JAM) {
+                sure.add(Techniques.Tag.TRAFFIC_JAM);
+            } else if (m == Move.SANDWICH) {
+                sure.add(Techniques.Tag.SANDWICH);
+            }
+        }
+        if (wrapAround) {
+            sure.add(Techniques.Tag.WRAP);
+            sure.add(Techniques.Tag.ESCORT);
+        }
+        return sure;
+    }
+
     /** The same recipe, asking for these patterns as well. */
     public Recipe withPatterns(Techniques.Tag... more) {
         Recipe r = keep(new Recipe(size, moves, starterOnBoard, wallsMin, wallsMax, trigger, laneBlockers, wrapAround, tip,
