@@ -135,6 +135,26 @@ final class DryRun {
         t.add(new Trial("fit: conga line, 4, freeze", new Recipe(Animal.ELEPHANT, 3, false, "", free), Techniques.Tag.CONGA));
         t.add(new Trial("fit: double scare, 4, freeze", new Recipe(Animal.ELEPHANT, 3, false, "", free), Techniques.Tag.DOUBLE));
         t.add(new Trial("fit: long way home + mouse helps, mouse turns", new Recipe(Animal.CAT, 1, true, "", free).withMouseTurns(2), Techniques.Tag.LONG_WAY, Techniques.Tag.WRAP));
+        // taught to the builder (Move.JAM and Move.SANDWICH): the two patterns that found nothing above. A sandwich needs
+        // traffic on the board when the frozen animal would bolt too early, so it is made on moving boards (on a still
+        // board the chain could be skipped: one animal beside the frozen one sets it off at once).
+        Techniques.Tag jam = Techniques.Tag.TRAFFIC_JAM;
+        Techniques.Tag sandwich = Techniques.Tag.SANDWICH;
+        t.add(new Trial("teach: traffic jam, 3", new Recipe(Animal.ELEPHANT, 0, false, "", plain).withPlaced(Move.JAM), jam));
+        t.add(new Trial("teach: traffic jam, freeze-release, 3", new Recipe(Animal.ELEPHANT, 0, false, "", free).withPlaced(Move.JAM), jam));
+        t.add(new Trial("teach: traffic jam, 4", new Recipe(Animal.ELEPHANT, 1, false, "", plain).withPlaced(Move.JAM), jam));
+        t.add(new Trial("teach: traffic jam, freeze-release, 4", new Recipe(Animal.ELEPHANT, 1, false, "", free).withPlaced(Move.JAM), jam));
+        t.add(new Trial("teach: traffic jam, moving, 2", new Recipe(Animal.ELEPHANT, 0, false, "", plain).withMoves(Move.JAM), jam));
+        t.add(new Trial("teach: traffic jam, moving, 1 blocker, 3", new Recipe(Animal.ELEPHANT, 1, false, "", plain).withMoves(Move.JAM), jam));
+        t.add(new Trial("teach: sandwich, moving, 2", new Recipe(Animal.ELEPHANT, 0, false, "", plain).withMoves(Move.SANDWICH), sandwich));
+        t.add(new Trial("teach: sandwich, moving, 1 blocker, 3", new Recipe(Animal.ELEPHANT, 1, false, "", plain).withMoves(Move.SANDWICH), sandwich));
+        t.add(new Trial("teach: sandwich, moving, 2 blockers, 4", new Recipe(Animal.ELEPHANT, 2, false, "", plain).withMoves(Move.SANDWICH), sandwich));
+        // long way home with the mouse helping: on its second run the mouse turns back past where it started (Recipe.mouseTurns
+        // on a wrap-around recipe), so its first step took it further from the hole
+        Techniques.Tag[] longWrap = {Techniques.Tag.LONG_WAY, Techniques.Tag.WRAP};
+        t.add(new Trial("teach: long way home + mouse helps, 2", new Recipe(Animal.CAT, 0, true, "", free).withMouseTurns(1).withCatches(1), longWrap));
+        t.add(new Trial("teach: long way home + mouse helps, swerve, 3", new Recipe(Animal.CAT, 0, true, "", free).withMouseTurns(1).withCatches(1).withPlaced(Move.SWERVE), longWrap));
+        t.add(new Trial("teach: sandwich, 1 blocker, 4", new Recipe(Animal.ELEPHANT, 1, false, "", plain).withPlaced(Move.SANDWICH), sandwich));
         return t;
     }
 

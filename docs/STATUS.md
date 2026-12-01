@@ -47,6 +47,22 @@ _Last updated: 30 November 2026._
     first, escort, double scare and passing by within seconds to 2 minutes with 3 animals (most with 4 too); bodyguard,
     twins, long way home and parked by a wall with recipes that suit them (a stop, mouse turns or a turn tile, walls).
     Traffic jam and sandwich found nothing: the builder has to be taught them (its standoffs and pins are for good).
+- The level maker builds traffic jams, sandwiches and the long way home with the mouse helping on purpose (30 November
+  2026; no levels change). Two new recipe moves, each putting two animals in your hand:
+  - `Move.JAM`: one link of the chain is yours. Scared off at once, it meets the runner before it at a square on its way
+    on the same step, so both wait. Your other animal (scared off at once too) arrives beside it later and sends it off
+    sideways to carry the chain on, and the held-up runner carries on its way. Putting your link straight on the meeting
+    square doesn't work (the runner passing would send it back), and the builder rules out the other quick ways round.
+  - `Move.SANDWICH`: a chain animal starts frozen between two of yours; the runner before it scares one of them away,
+    so it bolts. Only on moving boards (the chain starts by itself): on a still board one animal beside the frozen one
+    sets it off at once and the rest of the chain can be skipped, so those levels always had extra solutions.
+  - Long way home + the mouse helps: a wrap-around recipe can now have `withMouseTurns`. A board animal stops the
+    mouse's first run short of the edge, and on its second run a cat turns it back past where it started, with the hole
+    on that stretch.
+  - Dry run (`LevelsCli trial --only "teach:"`, 2 minutes each, 12 threads): traffic jam with 3 to place in 1-3 s, with
+    4 in 15-60 s, moving with 2 or 3 in under 3 s; sandwich (moving) with 2 in 0.2 s, 3 in 1.2 s, 4 in 19 s, and with a
+    lane blocker on a still board with 4 in 5 s; long way home + mouse helps with 2 in 0.1 s, with 3 (and a swerve) in
+    2.4 s. A sandwich on a still board with 3 to place, and with a waiting runner, found nothing.
 - Faster level building (30 November 2026, after a night spent building one floor on the PC and the builder test
   timing out on CI):
   - `LevelsCli plan FROM TO` estimates each room's difficulty from its recipes before anything is built, from
@@ -365,8 +381,8 @@ the mouse helps, conga line, passing by, unfreeze, wrong end first, twins), vari
 maker preferring boards unlike the ones just before. No new board pieces for now, and no room "signatures": the
 patterns mix through every room. Then the castle is rebuilt from the Cellars (the Outside gets gentle versions of a
 few). Matt liked all of the examples and added more (escort, traffic jam, sandwich, parked runner, double scare, and
-combinations). Tags and dry runs are done (see Done); next, teach the builder traffic jam and sandwich, let recipes ask
-for patterns, then a plan per floor for Matt.
+combinations). Tags and dry runs are done, and the builder makes traffic jams and sandwiches (see Done); next, let recipes
+ask for patterns, then a plan per floor for Matt.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
