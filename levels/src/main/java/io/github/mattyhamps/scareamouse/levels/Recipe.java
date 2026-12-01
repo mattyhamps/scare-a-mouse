@@ -577,7 +577,7 @@ public final class Recipe {
             case 166: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withPatterns(Techniques.Tag.WRONG_END); // 4 to place
             case 167: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1).withPatterns(Techniques.Tag.MELTING_WALL);
             case 168: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
-            case 169: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3).withPatterns(Techniques.Tag.BODYGUARD);
+            case 169: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // no standoff: the room's perfect timing is used up
             case 170: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
             // 171-200: the Kitchens (walls are kitchen counters)
             case 171: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP).withWalls(2, 4).withBreather();
