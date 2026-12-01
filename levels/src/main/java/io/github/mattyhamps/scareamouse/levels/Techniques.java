@@ -51,7 +51,22 @@ public final class Techniques {
         MOUSE_WAITS("mouse waits"), // the mouse is held up behind an animal, then carries on
         MEET("runners meet"),       // a runner turns away from another animal that is itself running (timing)
         PARKED("parked by a wall"), // a runner stops for good at a wall, and from there scares the next one
-        FULL_CIRCLE("full circle"); // all six kinds of animal run in one solution
+        FULL_CIRCLE("full circle"), // all six kinds of animal run in one solution
+        // More puzzle patterns with today's rules, to make levels feel distinct (Matt, 30 November 2026). The level maker
+        // doesn't aim for them yet: these tags only find them. Freeze-release (unfreeze), wrap-around (the mouse helps),
+        // runners meet (perfect timing), parked by a wall and double scare are above.
+        PING_PONG("ping-pong"),       // an animal runs one way, then later straight back the other way
+        TIMING("perfect timing"),     // two runners arrive on the same step: frozen mid-run, runners meet, or a standoff
+        MELTING_WALL("melting wall"), // a frozen animal holds a runner up, then bolts, and the runner carries on
+        BODYGUARD("bodyguard"),       // one of your animals never scares anything: it only stands in the way
+        LONG_WAY("long way home"),    // the mouse's first step takes it further from the hole
+        CONGA("conga line"),          // two animals held up in a line set off one after the other the same way
+        PASSING("passing by"),        // a drive-by: one runner sends two or more animals off just by running past
+        WRONG_END("wrong end first"), // the chain starts with the moving animal furthest from the hole
+        TWINS("twins"),               // two of the same animal in your hand: one scares something, the other never does
+        ESCORT("escort"),             // the mouse runs side by side with another animal for three steps or more
+        TRAFFIC_JAM("traffic jam"),   // two runners block each other (a standoff), then one carries on its way
+        SANDWICH("sandwich");         // a board animal frozen between two of yours, which later runs
 
         public final String label;
 
@@ -275,6 +290,7 @@ public final class Techniques {
             }
         }
         newTypes(t, level, f, dx, dy, steps, mouse);
+        patterns(t, level, r, dx, dy, steps, mouse, fixed);
         return t;
     }
 
@@ -384,6 +400,225 @@ public final class Techniques {
                             t.tags.add(Tag.PARKED);
                         }
                     }
+                }
+            }
+        }
+    }
+
+    private static boolean moving(int[][] dx, int[][] dy, int i, int k) {
+        return k >= 1 && k < dx[i].length && (dx[i][k] != 0 || dy[i][k] != 0);
+    }
+
+    private static int distance(int x, int y, Level level) {
+        return Math.abs(x - level.holeX) + Math.abs(y - level.holeY);
+    }
+
+    /** How many animals that animal i fears are beside it in this frame. */
+    private static int fears(List<SimResult.Snapshot> frame, int i) {
+        int c = 0;
+        for (SimResult.Snapshot q : frame) {
+            c += q.type == frame.get(i).type.predator() && touching(q, frame.get(i)) ? 1 : 0;
+        }
+        return c;
+    }
+
+    /** The patterns of 30 November 2026 (see {@link Tag#PING_PONG} and below). */
+    private static void patterns(Tags t, Level level, SimResult r, int[][] dx, int[][] dy, int steps, int mouse, int fixed) {
+        List<List<SimResult.Snapshot>> f = r.frames;
+        int n = f.get(0).size();
+        // PING_PONG: straight back the way it came, at once or after a rest
+        for (int i = 0; i < n; i++) {
+            int lx = 0;
+            int ly = 0;
+            for (int k = 1; k <= steps; k++) {
+                if (!moving(dx, dy, i, k)) {
+                    continue;
+                }
+                if ((lx != 0 || ly != 0) && dx[i][k] == -lx && dy[i][k] == -ly && i != mouse) {
+                    t.tags.add(Tag.PING_PONG);
+                }
+                lx = dx[i][k];
+                ly = dy[i][k];
+            }
+        }
+        // TIMING: frozen mid-run, runners meeting, or a standoff between two runners
+        if (t.tags.contains(Tag.FREEZE_RUN) || t.tags.contains(Tag.MEET)) {
+            t.tags.add(Tag.TIMING);
+        }
+        for (int k = 1; k < r.bumps.size(); k++) {
+            int running = 0;
+            for (int i : r.bumps.get(k)) {
+                running += moving(dx, dy, i, k - 1) ? 1 : 0;
+            }
+            if (running >= 2) {
+                t.tags.add(Tag.TIMING);
+            }
+            // TRAFFIC_JAM: a standoff, after which one of the two carries on the way it was heading
+            if (r.bumps.get(k).size() >= 2) {
+                for (int i : r.bumps.get(k)) {
+                    for (int j = k + 1; j <= steps; j++) {
+                        if (moving(dx, dy, i, j)) {
+                            if (moving(dx, dy, i, k - 1) && dx[i][j] == dx[i][k - 1] && dy[i][j] == dy[i][k - 1]) {
+                                t.tags.add(Tag.TRAFFIC_JAM);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        // MELTING_WALL: runner i stops with animal w just ahead; w is frozen there; w bolts, then i carries on
+        for (int i = 0; i < n; i++) {
+            for (int k = 2; k <= steps; k++) {
+                if (!moving(dx, dy, i, k - 1) || moving(dx, dy, i, k)) {
+                    continue;
+                }
+                int ax = f.get(k - 1).get(i).x + dx[i][k - 1];
+                int ay = f.get(k - 1).get(i).y + dy[i][k - 1];
+                for (int w = 0; w < n; w++) {
+                    SimResult.Snapshot ws = f.get(k - 1).get(w);
+                    if (w == i || ws.gone || ws.x != ax || ws.y != ay || fears(f.get(k - 1), w) < 2) {
+                        continue;
+                    }
+                    int bolt = -1;
+                    for (int j = k + 1; j <= steps && bolt < 0; j++) {
+                        bolt = moving(dx, dy, w, j) ? j : -1;
+                    }
+                    for (int j = Math.max(bolt, k + 1); bolt > 0 && j <= steps; j++) {
+                        if (moving(dx, dy, i, j)) {
+                            if (dx[i][j] == dx[i][k - 1] && dy[i][j] == dy[i][k - 1]) {
+                                t.tags.add(Tag.MELTING_WALL);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        // BODYGUARD and TWINS: whether each of your animals ever has an animal it scares beside it
+        boolean[] scares = new boolean[n];
+        for (int p = fixed; p < n; p++) {
+            for (int k = 0; k <= steps && !scares[p]; k++) {
+                for (int j = 0; j < n; j++) {
+                    SimResult.Snapshot q = f.get(k).get(j);
+                    scares[p] |= j != p && q.type.predator() == f.get(k).get(p).type && touching(q, f.get(k).get(p));
+                }
+            }
+            if (!scares[p]) {
+                t.tags.add(Tag.BODYGUARD);
+            }
+        }
+        for (int p = fixed; p < n; p++) {
+            for (int q = p + 1; q < n; q++) {
+                if (f.get(0).get(p).type == f.get(0).get(q).type && scares[p] != scares[q]) {
+                    t.tags.add(Tag.TWINS);
+                }
+            }
+        }
+        if (mouse >= 0) {
+            // LONG_WAY: the mouse's first step takes it further from the hole
+            for (int k = 1; k <= steps; k++) {
+                if (moving(dx, dy, mouse, k)) {
+                    SimResult.Snapshot m = f.get(k - 1).get(mouse);
+                    if (distance(m.x + dx[mouse][k], m.y + dy[mouse][k], level) > distance(m.x, m.y, level)) {
+                        t.tags.add(Tag.LONG_WAY);
+                    }
+                    break;
+                }
+            }
+            // ESCORT: the mouse and another animal side by side, running the same way, three steps in a row
+            for (int o = 0; o < n; o++) {
+                int run = 0;
+                for (int k = 1; k <= steps && o != mouse; k++) {
+                    boolean together = moving(dx, dy, mouse, k) && dx[o][k] == dx[mouse][k] && dy[o][k] == dy[mouse][k]
+                            && touching(f.get(k).get(o), f.get(k).get(mouse));
+                    run = together ? run + 1 : 0;
+                    if (run >= 3) {
+                        t.tags.add(Tag.ESCORT);
+                    }
+                }
+            }
+        }
+        // CONGA: a still animal and the one behind it in line set off the same way, the back one on the same or next step
+        for (int k = 2; k <= steps; k++) {
+            for (int a = 0; a < n; a++) {
+                if (!moving(dx, dy, a, k) || moving(dx, dy, a, k - 1)) {
+                    continue;
+                }
+                SimResult.Snapshot as = f.get(k - 1).get(a);
+                for (int b = 0; b < n; b++) {
+                    SimResult.Snapshot bs = f.get(k - 1).get(b);
+                    if (b == a || bs.gone || bs.x + dx[a][k] != as.x || bs.y + dy[a][k] != as.y || moving(dx, dy, b, k - 1)) {
+                        continue;
+                    }
+                    for (int j = k; j <= Math.min(k + 1, steps); j++) {
+                        if (moving(dx, dy, b, j) && dx[b][j] == dx[a][k] && dy[b][j] == dy[a][k]) {
+                            t.tags.add(Tag.CONGA);
+                        }
+                    }
+                }
+            }
+        }
+        // PASSING (a drive-by): one runner, in one straight run, sends two or more board animals off just by running past
+        // them (beside them, not at them, and keeping going). Sending one off that way is how most levels work.
+        for (int i = 0; i < n; i++) {
+            int sent = 0;
+            for (int k = 1; k < steps; k++) {
+                boolean sameRun = k >= 2 && moving(dx, dy, i, k - 1) && dx[i][k - 1] == dx[i][k] && dy[i][k - 1] == dy[i][k];
+                if (!moving(dx, dy, i, k) || !sameRun) {
+                    sent = 0;
+                }
+                if (!moving(dx, dy, i, k) || !moving(dx, dy, i, k + 1) || dx[i][k + 1] != dx[i][k] || dy[i][k + 1] != dy[i][k]) {
+                    continue;
+                }
+                SimResult.Snapshot a = f.get(k).get(i);
+                for (int j = 0; j < fixed; j++) {
+                    SimResult.Snapshot b = f.get(k).get(j);
+                    if (j != i && a.type == b.type.predator() && touching(a, b) && !moving(dx, dy, j, k) && moving(dx, dy, j, k + 1)
+                            && dx[i][k] * (b.x - a.x) + dy[i][k] * (b.y - a.y) == 0) {
+                        sent++;
+                    }
+                }
+                if (sent >= 2) {
+                    t.tags.add(Tag.PASSING);
+                }
+            }
+        }
+        // WRONG_END: the first animal to move is the furthest from the hole of all that move, and at least twice as far
+        // as the mouse starts
+        int first = -1;
+        for (int k = 1; k <= steps && first < 0; k++) {
+            for (int i = 0; i < n && first < 0; i++) {
+                first = moving(dx, dy, i, k) ? i : -1;
+            }
+        }
+        if (first >= 0 && first != mouse && mouse >= 0) {
+            int far = distance(f.get(0).get(first).x, f.get(0).get(first).y, level);
+            boolean furthest = true;
+            for (int i = 0; i < n; i++) {
+                boolean moves = false;
+                for (int k = 1; k <= steps; k++) {
+                    moves |= moving(dx, dy, i, k);
+                }
+                furthest &= !moves || distance(f.get(0).get(i).x, f.get(0).get(i).y, level) <= far;
+            }
+            if (furthest && far >= 2 * distance(f.get(0).get(mouse).x, f.get(0).get(mouse).y, level)) {
+                t.tags.add(Tag.WRONG_END);
+            }
+        }
+        // SANDWICH: a board animal frozen between two or more of yours, which later runs
+        for (int j = 0; j < fixed; j++) {
+            for (int k = 0; k < steps; k++) {
+                int mine = 0;
+                for (int p = fixed; p < n; p++) {
+                    mine += f.get(k).get(p).type == f.get(k).get(j).type.predator() && touching(f.get(k).get(p), f.get(k).get(j)) ? 1 : 0;
+                }
+                boolean later = false;
+                for (int m = k + 1; m <= steps; m++) {
+                    later |= moving(dx, dy, j, m);
+                }
+                if (mine >= 2 && !moving(dx, dy, j, k + 1) && later) {
+                    t.tags.add(Tag.SANDWICH);
                 }
             }
         }

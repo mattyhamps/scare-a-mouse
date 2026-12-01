@@ -22,12 +22,17 @@ final class DryRun {
     static final class Trial {
         final String name;
         final Recipe recipe;
-        final Techniques.Tag must;
+        final java.util.Set<Techniques.Tag> must;
 
-        Trial(String name, Recipe recipe, Techniques.Tag must) {
+        Trial(String name, Recipe recipe, Techniques.Tag... must) {
             this.name = name;
             this.recipe = recipe.withSize(10);
-            this.must = must;
+            this.must = java.util.EnumSet.noneOf(Techniques.Tag.class);
+            for (Techniques.Tag g : must == null ? new Techniques.Tag[0] : must) {   // null: any level will do
+                if (g != null) {
+                    this.must.add(g);
+                }
+            }
         }
     }
 
@@ -95,6 +100,41 @@ final class DryRun {
         // timing and the loop (built before, from familiar recipes)
         t.add(new Trial("new: your animal clears a path (timing)", new Recipe(Animal.ELEPHANT, 1, false, "", wait).withCatches(1), Techniques.Tag.CLEAR_PATH));
         t.add(new Trial("new: elephant-mouse loop, 3 to place", new Recipe(Animal.CAT, 1, true, "", free).withCatches(1), Techniques.Tag.WRAP));
+        // the puzzle patterns of 30 November 2026 (Matt: levels that feel distinct): can the builder make each on purpose,
+        // with 3 and with 4 animals to place, and some of them together?
+        Techniques.Tag[] patterns = {Techniques.Tag.PING_PONG, Techniques.Tag.TIMING, Techniques.Tag.MELTING_WALL,
+            Techniques.Tag.BODYGUARD, Techniques.Tag.LONG_WAY, Techniques.Tag.CONGA, Techniques.Tag.PASSING,
+            Techniques.Tag.WRONG_END, Techniques.Tag.TWINS, Techniques.Tag.ESCORT, Techniques.Tag.TRAFFIC_JAM,
+            Techniques.Tag.SANDWICH, Techniques.Tag.PARKED, Techniques.Tag.DOUBLE};
+        for (Techniques.Tag p : patterns) {
+            t.add(new Trial("pattern: " + p.label + ", 3", new Recipe(Animal.ELEPHANT, 2, false, "", free), p));
+            t.add(new Trial("pattern: " + p.label + ", 4", new Recipe(Animal.ELEPHANT, 3, false, "", wait), p));
+        }
+        t.add(new Trial("combo: ping-pong + perfect timing", new Recipe(Animal.ELEPHANT, 2, false, "", free), Techniques.Tag.PING_PONG, Techniques.Tag.TIMING));
+        t.add(new Trial("combo: conga line + unfreeze", new Recipe(Animal.ELEPHANT, 2, false, "", free), Techniques.Tag.CONGA, Techniques.Tag.FREEZE));
+        t.add(new Trial("combo: long way home + mouse helps", new Recipe(Animal.CAT, 1, true, "", free), Techniques.Tag.LONG_WAY, Techniques.Tag.WRAP));
+        t.add(new Trial("combo: bodyguard + twins", new Recipe(Animal.ELEPHANT, 2, false, "", free), Techniques.Tag.BODYGUARD, Techniques.Tag.TWINS));
+        t.add(new Trial("combo: wrong end first + melting wall", new Recipe(Animal.ELEPHANT, 2, false, "", free), Techniques.Tag.WRONG_END, Techniques.Tag.MELTING_WALL));
+        t.add(new Trial("combo: double scare + perfect timing", new Recipe(Animal.ELEPHANT, 2, false, "", free), Techniques.Tag.DOUBLE, Techniques.Tag.TIMING));
+        // the patterns that found nothing above, with recipes that suit them
+        Techniques.Tag body = Techniques.Tag.BODYGUARD;
+        t.add(new Trial("fit: bodyguard, a stop", new Recipe(Animal.ELEPHANT, 1, false, "", free).withMoves(Move.STOP), body));
+        t.add(new Trial("fit: bodyguard, a stop and a catch", new Recipe(Animal.ELEPHANT, 0, false, "", plain).withMoves(Move.STOP, Move.CATCH), body));
+        t.add(new Trial("fit: bodyguard, placed stop", new Recipe(Animal.ELEPHANT, 1, false, "", wait).withPlaced(Move.STOP), body));
+        t.add(new Trial("fit: twins, a stop", new Recipe(Animal.ELEPHANT, 1, false, "", free).withMoves(Move.STOP), Techniques.Tag.TWINS));
+        t.add(new Trial("fit: twins, 2 catches", new Recipe(Animal.LION, 0, false, "", plain).withCatches(2), Techniques.Tag.TWINS));
+        t.add(new Trial("fit: long way home, mouse turns", new Recipe(Animal.ELEPHANT, 1, false, "", plain).withMouseTurns(2), Techniques.Tag.LONG_WAY));
+        t.add(new Trial("fit: long way home, turn tile", new Recipe(Animal.ELEPHANT, 1, false, "", free).withTurnTiles(1), Techniques.Tag.LONG_WAY));
+        t.add(new Trial("fit: long way home, walls", new Recipe(Animal.ELEPHANT, 2, false, "", free).withWalls(2, 4), Techniques.Tag.LONG_WAY));
+        t.add(new Trial("fit: traffic jam, standoff", new Recipe(Animal.ELEPHANT, 1, false, "", plain).withPlaced(Move.STANDOFF), Techniques.Tag.TRAFFIC_JAM));
+        t.add(new Trial("fit: traffic jam, standoff, waiting runner", new Recipe(Animal.ELEPHANT, 1, false, "", wait).withPlaced(Move.STANDOFF), Techniques.Tag.TRAFFIC_JAM));
+        t.add(new Trial("fit: sandwich, freeze on purpose", new Recipe(Animal.ELEPHANT, 1, false, "", free).withPlaced(Move.PIN), Techniques.Tag.SANDWICH));
+        t.add(new Trial("fit: sandwich, freeze on purpose, catch", new Recipe(Animal.ELEPHANT, 0, false, "", plain).withPlaced(Move.PIN).withCatches(1), Techniques.Tag.SANDWICH));
+        t.add(new Trial("fit: parked by a wall, walls", new Recipe(Animal.ELEPHANT, 1, false, "", free).withWalls(2, 4), Techniques.Tag.PARKED));
+        t.add(new Trial("fit: parked by a wall, walls, catch", new Recipe(Animal.ELEPHANT, 1, false, "", plain).withCatches(1).withWalls(2, 4), Techniques.Tag.PARKED));
+        t.add(new Trial("fit: conga line, 4, freeze", new Recipe(Animal.ELEPHANT, 3, false, "", free), Techniques.Tag.CONGA));
+        t.add(new Trial("fit: double scare, 4, freeze", new Recipe(Animal.ELEPHANT, 3, false, "", free), Techniques.Tag.DOUBLE));
+        t.add(new Trial("fit: long way home + mouse helps, mouse turns", new Recipe(Animal.CAT, 1, true, "", free).withMouseTurns(2), Techniques.Tag.LONG_WAY, Techniques.Tag.WRAP));
         return t;
     }
 
@@ -107,7 +147,7 @@ final class DryRun {
             if (only != null && !t.name.contains(only)) {
                 continue;
             }
-            Predicate<Level> keep = t.must == null ? l -> true : l -> Techniques.of(l).tags.contains(t.must);
+            Predicate<Level> keep = t.must.isEmpty() ? l -> true : l -> Techniques.of(l).tags.containsAll(t.must);
             long start = System.currentTimeMillis();
             ChainBuilder.Built b = ChainBuilder.find(t.recipe, "dry run", seed, threads, 1, timeout, Collections.emptyMap(), keep);
             double secs = (System.currentTimeMillis() - start) / 1000.0;
