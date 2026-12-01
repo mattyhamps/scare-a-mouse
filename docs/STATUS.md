@@ -30,6 +30,10 @@ _Last updated: 30 November 2026._
   `node tools/screens/spots.js` measures every room.
 - Building levels: `LevelsCli probe` is a quick dry run of a batch's recipes, and `tools/levels/build.sh`
   runs it first, then builds in order and stops after two failed tries on a level.
+- A quicker simulator (30 November 2026): profiling the level maker showed almost all its time is the checker playing
+  out boards, and about half of that was building a text key every step to spot endless loops. The key is now a
+  compact exact one, and two animals heading for one square are found without a map. Same results (the same level
+  turns up on the same try), about 1.7-2x faster level checks.
 - Faster level building (30 November 2026, after a night spent building one floor on the PC and the builder test
   timing out on CI):
   - `LevelsCli plan FROM TO` estimates each room's difficulty from its recipes before anything is built, from
@@ -342,9 +346,16 @@ _Last updated: 30 November 2026._
   (the 8-level style rule still applies). All nine rooms are held to the repeat limits (`Techniques.REBUILT_ROOMS`).
 ## Next
 
+**Paused (Matt, 30 November 2026):** the Third floor build is on hold while we plan levels that feel more distinct:
+new kinds of puzzle with today's rules (ping-pong, perfect timing, melting wall, the bodyguard, the long way home,
+the mouse helps, conga line, passing by, unfreeze, wrong end first, twins), varied boards and hands, and the level
+maker preferring boards unlike the ones just before. No new board pieces for now, and no room "signatures": the
+patterns mix through every room. Then the castle is rebuilt from the Cellars (the Outside gets gentle versions of a
+few). First: examples of each pattern for Matt to try, then tags for them, dry runs, and a plan per floor.
+
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
-floor (#75) are merged; the Second floor is this pull request. Next: the Third floor (501-650) with turn tiles in
+floor (#75) and the Second floor (#77) are merged. Next, after the plan above: the Third floor (501-650) with turn tiles in
 a quarter to a third of its levels, a very short dip then a quick climb back to the ramp (Matt), planned with
 `LevelsCli plan` and built with the Build levels workflow. Matt asked to pause after the Second floor.
 Then the rest of the harder castle (`docs/HARDER_CASTLE.md`), and the App Store steps (`docs/APP_STORE.md`, next is
