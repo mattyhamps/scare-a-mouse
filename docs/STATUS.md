@@ -58,8 +58,15 @@ _Last updated: 2 December 2026._
   pattern rules, no repeats), preferring the most interesting and least alike. The recipes keep their planned order,
   so the ramp and breathers stay put. If no arrangement works it says which slot was hardest to fill. The Build levels
   workflow does this by default (`method: pool`, slots split evenly over up to 20 machines, `tools/levels/split.py`);
-  the old way is `method: rooms`. First used for 195-200. A machine now stops building in time to save its levels,
-  and only the levels it built are merged.
+  the old way is `method: rooms`. A machine now stops building in time to save its levels, and only the levels it
+  built are merged.
+  - First used on the whole Kitchens (171-200). Re-pooling only its tail (189-200) failed: the room's 10 ping-pongs
+    (1 in 3) were all in 171-186, and 4-animal levels nearly always show one. So re-pool a whole room (or floor), not
+    its end. The boss (200) also lost its catch (Matt): 4 to place plus a freeze, a catch and walls found nothing in
+    four tries; 4 to place with a freeze and walls found 6 in an hour. Pool logs say why a slot came back thin
+    ("already use up [pattern]" means a rule blocks it, so re-pooling that slot alone won't help).
+  - Learned for the First floor: 4-animal slots fill slowly (2-3 levels in 30 minutes, easy slots 6 in minutes), so
+    give them more time and spread them over the machines.
 - Pattern limits count per floor (2 December 2026, Matt), not per room, from the First floor on: a rare pattern in at
   most about 1 in 6 of a floor's levels, ping-pong and perfect timing 1 in 3, the 3-level gap as before. A room may
   lean on a pattern for a while ("a middle ground" of randomness). `Techniques.patternScope` says where they count.
@@ -440,7 +447,8 @@ and the level maker preferring boards unlike the 8 before are done, and the Cell
 Next: the First floor (201-350) the new way, all at once (`Build levels`, method pool): recipes asking for patterns
 where the maker can build them on purpose, then pool and arrange. Then the floors above, and about 8 gentle Outside
 levels. **Check in with Matt after the First floor's build** about the pool size (6 per slot): how often the arranger
-needed the spares, and whether 4 would do.
+needed the spares, and whether 4 would do. Before it: longer timeouts for 4-animal slots (see Done, build then
+arrange), and keep boss recipes to 4 to place with one trick.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First

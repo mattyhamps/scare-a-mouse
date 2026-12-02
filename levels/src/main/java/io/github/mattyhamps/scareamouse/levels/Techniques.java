@@ -1069,7 +1069,7 @@ public final class Techniques {
      * Floors (index.html areas) built with the pattern rules ({@link #patternProblems}), checked by a test. Floors are
      * added as the castle is rebuilt from the Cellars; the levels built before these rules don't keep them.
      */
-    static final List<Integer> PATTERN_FLOORS = List.of();
+    static final List<Integer> PATTERN_FLOORS = List.of(1);   // the Cellars (rebuilt 2 December 2026; checked room by room)
 
     /** Whether a level shows a puzzle pattern (a rare one, or ping-pong or perfect timing). */
     public static boolean showsPattern(Tags t) {
