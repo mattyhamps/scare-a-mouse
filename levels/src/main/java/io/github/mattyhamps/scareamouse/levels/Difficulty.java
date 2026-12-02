@@ -2,14 +2,18 @@ package io.github.mattyhamps.scareamouse.levels;
 
 import io.github.mattyhamps.scareamouse.engine.Level;
 import io.github.mattyhamps.scareamouse.engine.Piece;
+import io.github.mattyhamps.scareamouse.engine.SimResult;
+import io.github.mattyhamps.scareamouse.engine.Simulator;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * How hard a level is to solve (not how much happens in it: that's {@link Interest}). What makes a
  * puzzle hard for a player: more animals to place, placements that don't touch anything already on the
- * board (stopping or steering a runner, putting a missing link back), tricks to see through, a long
- * chain, and walls in the way.
+ * board (stopping or steering a runner, putting a missing link back), placed animals set off by other
+ * placed animals, tricks to see through, a long chain, and walls in the way.
  */
 public final class Difficulty {
     private static final int[][] DIRS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
@@ -33,7 +37,64 @@ public final class Difficulty {
                 + (tags.tags.contains(Techniques.Tag.PIN) ? 3.0 : 0)
                 + (tags.tags.contains(Techniques.Tag.STANDOFF) ? 3.0 : 0)
                 + (tags.tags.contains(Techniques.Tag.CLEAR_PATH) ? 2.5 : 0)
-                + 1.5 * Math.max(0, tags.mouseTurns - 1);
+                + 1.5 * Math.max(0, tags.mouseTurns - 1)
+                + 1.5 * chainedPlacements(level);   // on top of the 3 such an animal usually gets as a blind placement
+    }
+
+    /**
+     * Placed animals that start running only because of a run another placed animal set off or steered (Matt,
+     * 2 December 2026, level 199: the placed elephant turns a lion down into the placed bear). The player has to
+     * picture one of their own animals' effect before they know where the next one goes, with nothing on the board
+     * pointing at it. Follows the solution's replay: each time an animal starts running or turns, the animal it fears
+     * beside it passes on the placed animals that shaped its own run.
+     */
+    static int chainedPlacements(Level level) {
+        List<List<SimResult.Snapshot>> frames = Simulator.record(level, level.solution).frames;
+        int n = frames.get(0).size();
+        int fixed = level.fixed.size();   // ids from here on are the placed animals
+        List<Set<Integer>> shapedBy = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            shapedBy.add(new HashSet<>());
+        }
+        int[] dx = new int[n];
+        int[] dy = new int[n];
+        boolean[] counted = new boolean[n];
+        int count = 0;
+        for (int f = 1; f < frames.size(); f++) {
+            List<SimResult.Snapshot> before = frames.get(f - 1);
+            for (int id = 0; id < n; id++) {
+                SimResult.Snapshot now = frames.get(f).get(id);
+                SimResult.Snapshot was = before.get(id);
+                if (now.gone || was.gone) {
+                    continue;
+                }
+                int mx = now.x - was.x;
+                int my = now.y - was.y;
+                boolean moving = mx != 0 || my != 0;
+                if (moving && (mx != dx[id] || my != dy[id])) {   // starts running or turns
+                    for (SimResult.Snapshot s : before) {
+                        if (!s.gone && s.type == was.type.predator() && Math.abs(s.x - was.x) + Math.abs(s.y - was.y) == 1) {
+                            if (s.id >= fixed) {
+                                shapedBy.get(id).add(s.id);
+                            }
+                            shapedBy.get(id).addAll(shapedBy.get(s.id));
+                        }
+                    }
+                    boolean starts = dx[id] == 0 && dy[id] == 0;
+                    if (starts && id >= fixed && !counted[id]) {
+                        Set<Integer> others = new HashSet<>(shapedBy.get(id));
+                        others.remove(id);
+                        if (!others.isEmpty()) {
+                            counted[id] = true;
+                            count++;
+                        }
+                    }
+                }
+                dx[id] = mx;
+                dy[id] = my;
+            }
+        }
+        return count;
     }
 
     private static double base(Level level) {
