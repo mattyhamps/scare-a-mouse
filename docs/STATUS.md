@@ -444,7 +444,9 @@ _Last updated: 2 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars are rebuilt with them (see Done).
-Next: the First floor (201-350) the new way, all at once (`Build levels`, method pool): recipes asking for patterns
+Next, first: the difficulty score counts placed animals that scare each other (Matt needed a hint on 199, which scores
+like a mid-room level; its placed elephant scares the lion, which scares the placed bear), a small pull request of its
+own. Then the First floor (201-350) the new way, all at once (`Build levels`, method pool): recipes asking for patterns
 where the maker can build them on purpose, then pool and arrange. Then the floors above, and about 8 gentle Outside
 levels. **Check in with Matt after the First floor's build** about the pool size (6 per slot): how often the arranger
 needed the spares, and whether 4 would do. Before it: longer timeouts for 4-animal slots (see Done, build then
