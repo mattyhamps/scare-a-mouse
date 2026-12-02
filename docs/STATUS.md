@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 30 November 2026._
+_Last updated: 2 December 2026._
 
 ## Done
 
@@ -40,6 +40,29 @@ _Last updated: 30 November 2026._
   floor of 5 rooms uses 5 machines, each building 20-40 levels in order), so a floor takes longer, roughly an hour,
   but every room keeps its rules. Still left: the first levels of a room are compared with the old levels of the room
   before ("prefer different" and the style rule look 8 levels back), which only nudges the choice.
+- The Cellars (101-200) rebuilt with the pattern rules (1-2 December 2026). 23 recipes ask for a pattern the level
+  maker can build on purpose (long way home, parked by a wall, wrong end first, melting wall, conga line, escort,
+  bodyguard, double scare) and 3 are traffic jams; the rest show whatever pattern fits (a strict build refuses a level
+  with none). A dry run showed asking for one particular pattern was often too slow (60 of 83 recipes found nothing in
+  45 s; passing by, twins and sandwich never), so those ask for "any pattern" instead. Sandwich isn't in the Cellars.
+  - Building in order kept getting stuck (6 stops), always on a level that needed something the levels before it had
+    used up. Four were patterns that always come with a recipe: an escort with every wrap-around, a bodyguard with
+    every stop, the long way home whenever the mouse turns twice, and perfect timing with every standoff or traffic
+    jam. `Recipe.surePatterns()` lists them and a strict build now keeps them free for the levels that need them. Two
+    stand-off levels moved a few places (139 and 142, 151 and 153), 169 lost its standoff (the Dungeon's perfect timing
+    was used up), and 195 and 199 changed so they don't repeat the board style just before.
+  - The Cellars keep per-room pattern limits (they were built that way); floor-wide limits start with the First floor.
+- Build then arrange (2 December 2026, Matt's idea): instead of building a room one level at a time against the
+  levels before it, `LevelsCli pool FROM TO --per 6` builds several finished levels for each slot, each on its own,
+  and `LevelsCli arrange FROM TO` picks one per slot so every rule holds (room repeat limits, the style rule, the
+  pattern rules, no repeats), preferring the most interesting and least alike. The recipes keep their planned order,
+  so the ramp and breathers stay put. If no arrangement works it says which slot was hardest to fill. The Build levels
+  workflow does this by default (`method: pool`, slots split evenly over up to 20 machines, `tools/levels/split.py`);
+  the old way is `method: rooms`. First used for 195-200. A machine now stops building in time to save its levels,
+  and only the levels it built are merged.
+- Pattern limits count per floor (2 December 2026, Matt), not per room, from the First floor on: a rare pattern in at
+  most about 1 in 6 of a floor's levels, ping-pong and perfect timing 1 in 3, the 3-level gap as before. A room may
+  lean on a pattern for a while ("a middle ground" of randomness). `Techniques.patternScope` says where they count.
 - Pattern rules (1 December 2026, Matt): every castle level but the breathers shows a puzzle pattern; a rare pattern
   is in at most about 1 in 6 of a room's levels and never within 3 levels of itself; ping-pong and perfect timing
   count as patterns but are too common for that, so each is in at most 1 in 3 of a room's levels and may come back to
@@ -412,15 +435,12 @@ _Last updated: 30 November 2026._
   (the 8-level style rule still applies). All nine rooms are held to the repeat limits (`Techniques.REBUILT_ROOMS`).
 ## Next
 
-**Paused (Matt, 30 November 2026):** the Third floor build is on hold while we plan levels that feel more distinct:
-new kinds of puzzle with today's rules (ping-pong, perfect timing, melting wall, the bodyguard, the long way home,
-the mouse helps, conga line, passing by, unfreeze, wrong end first, twins), varied boards and hands, and the level
-maker preferring boards unlike the ones just before. No new board pieces for now, and no room "signatures": the
-patterns mix through every room. Then the castle is rebuilt from the Cellars (the Outside gets gentle versions of a
-few). Matt liked all of the examples and added more (escort, traffic jam, sandwich, parked runner, double scare, and
-combinations). Tags and dry runs are done, recipes can ask for patterns, the builder makes traffic jams and sandwiches,
-and the level maker prefers boards unlike the 8 before (see Done). The pattern rules are done too. Next: a plan per
-floor for Matt (recipes asking for patterns, about 8 gentle Outside levels), then rebuild from the Cellars.
+**Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
+and the level maker preferring boards unlike the 8 before are done, and the Cellars are rebuilt with them (see Done).
+Next: the First floor (201-350) the new way, all at once (`Build levels`, method pool): recipes asking for patterns
+where the maker can build them on purpose, then pool and arrange. Then the floors above, and about 8 gentle Outside
+levels. **Check in with Matt after the First floor's build** about the pool size (6 per slot): how often the arranger
+needed the spares, and whether 4 would do.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First

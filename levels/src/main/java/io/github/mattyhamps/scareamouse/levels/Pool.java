@@ -56,8 +56,13 @@ final class Pool {
         return t.tags.containsAll(must) && (recipe.breather() || Techniques.showsPattern(t));
     }
 
-    /** pool FROM TO: builds up to {@code per} levels for each slot (whatever it finds in {@code timeout} seconds). */
-    static void build(List<Level> levels, int from, int to, int per, long timeout, Path dir) throws IOException, InterruptedException {
+    /**
+     * pool FROM TO: builds up to {@code per} levels for each slot (whatever it finds in {@code timeout} seconds).
+     * {@code newFrom..newTo} are all the levels being made (a machine pools only its share of them): the levels outside
+     * that stay, so their patterns count against the limits.
+     */
+    static void build(List<Level> levels, int from, int to, int newFrom, int newTo, int per, long timeout, Path dir)
+            throws IOException, InterruptedException {
         Files.createDirectories(dir);
         int threads = Runtime.getRuntime().availableProcessors();
         for (int n = from; n <= to; n++) {
@@ -68,9 +73,14 @@ final class Pool {
             }
             final int slot = n;
             String name = n <= levels.size() ? levels.get(n - 1).name : "Level " + n;
+            Set<Techniques.Tag> usedUp = usedUp(levels, n, newFrom, newTo);
+            if (!usedUp.isEmpty()) {
+                System.out.println(n + ": the levels around this range already use up " + usedUp);
+            }
             long start = System.currentTimeMillis();
             List<ChainBuilder.Built> found = ChainBuilder.findAll(recipe, name, slot * 1000L + 7919, threads, per, timeout,
-                    l -> fits(l, recipe, slot) && Duplicates.twin(levels, l, slot) <= 0);
+                    l -> fits(l, recipe, slot) && java.util.Collections.disjoint(Techniques.of(l).tags, usedUp)
+                            && Duplicates.twin(levels, l, slot) <= 0);
             List<Level> out = new ArrayList<>();
             StringBuilder seeds = new StringBuilder();
             for (ChainBuilder.Built b : found) {
@@ -81,6 +91,29 @@ final class Pool {
             Files.write(dir.resolve(n + ".seeds"), seeds.toString().getBytes(StandardCharsets.UTF_8));
             System.out.printf("[%d] %d level(s) in %.0fs%n", n, out.size(), (System.currentTimeMillis() - start) / 1000.0);
         }
+    }
+
+    /**
+     * The patterns that level n can't show because the levels of its pattern scope outside FROM..TO (when only part of
+     * a floor or room is being made) already use up their allowance, so the arranger could never pick such a level.
+     */
+    static Set<Techniques.Tag> usedUp(List<Level> levels, int n, int from, int to) throws IOException {
+        Techniques.Room scope = scopeOf(n);
+        java.util.Map<Techniques.Tag, Integer> uses = new java.util.EnumMap<>(Techniques.Tag.class);
+        for (int k = scope.start; k <= Math.min(scope.end, levels.size()); k++) {
+            if (k < from || k > to) {
+                for (Techniques.Tag g : Techniques.of(levels.get(k - 1)).tags) {
+                    uses.merge(g, 1, Integer::sum);
+                }
+            }
+        }
+        Set<Techniques.Tag> out = EnumSet.noneOf(Techniques.Tag.class);
+        uses.forEach((g, c) -> {
+            if (c >= Techniques.mostShowing(g, scope.end - scope.start + 1)) {
+                out.add(g);
+            }
+        });
+        return out;
     }
 
     /** One slot's choices, best first for the board before it. */
@@ -135,6 +168,8 @@ final class Pool {
             }
             slots.add(choices);
         }
+        LAST_LEAF.clear();
+        WHY.clear();
         List<Level> cur = new ArrayList<>(levels);
         List<Techniques.Tags> tags = new ArrayList<>();
         for (Level l : cur) {
@@ -145,6 +180,10 @@ final class Pool {
         long[] steps = {0};
         int[] deepest = {0};
         boolean done = search(cur, tags, from, 0, slots, picked, failsAt, steps, maxSteps, deepest);
+        if (!done && deepest[0] == slots.size() - 1 && !LAST_LEAF.isEmpty()) {
+            return new Arranged(null, "every slot could be filled, but the room or floor as a whole still breaks a rule"
+                    + " (perhaps with levels outside " + from + "-" + to + "), for example: " + LAST_LEAF);
+        }
         if (!done) {
             int worst = 0;
             for (int i = 1; i < failsAt.length; i++) {
@@ -152,7 +191,8 @@ final class Pool {
             }
             return new Arranged(null, (steps[0] >= maxSteps ? "gave up after " + maxSteps + " tries" : "no arrangement keeps every rule")
                     + "; got as far as level " + (from + deepest[0]) + "; level " + (from + worst)
-                    + " was the hardest to fill: build more levels for it (or for the levels just before it)");
+                    + " was the hardest to fill: build more levels for it (or for the levels just before it). Its levels"
+                    + " were turned down for: " + WHY.getOrDefault(worst, java.util.Map.of()));
         }
         List<Level> chosen = new ArrayList<>(cur.subList(from - 1, to));
         if (write) {
@@ -169,7 +209,12 @@ final class Pool {
     private static boolean search(List<Level> cur, List<Techniques.Tags> tags, int from, int i, List<List<Choice>> slots,
                                   int[] picked, int[] failsAt, long[] steps, long maxSteps, int[] deepest) throws IOException {
         if (i == slots.size()) {
-            return wholeRangeKeepsTheRules(cur, from, from + slots.size() - 1);
+            List<String> problems = wholeRangeProblems(cur, from, from + slots.size() - 1);
+            if (!problems.isEmpty()) {
+                LAST_LEAF.clear();
+                LAST_LEAF.addAll(problems);
+            }
+            return problems.isEmpty();
         }
         deepest[0] = Math.max(deepest[0], i);
         int n = from + i;
@@ -188,15 +233,23 @@ final class Pool {
             if (++steps[0] > maxSteps) {
                 return false;
             }
-            if (Techniques.breaks(c.tags, roomBefore, room.end - room.start + 1, room.start) != null
-                    || Techniques.breaksPatterns(c.tags, scopeBefore, scope.end - scope.start + 1, recipe.breather()) != null) {
+            String no = Techniques.breaks(c.tags, roomBefore, room.end - room.start + 1, room.start);
+            if (no == null) {
+                no = Techniques.breaksPatterns(c.tags, scopeBefore, scope.end - scope.start + 1, recipe.breather());
+            }
+            if (no != null) {
+                why(i, no);
                 continue;
             }
             Level named = old == null ? c.level : c.level.withNameAndTip(old.name, old.tip);
             cur.set(n - 1, named);
             tags.set(n - 1, c.tags);
             picked[i] = slots.get(i).indexOf(c);
-            if (Duplicates.twin(cur, named, n) <= 0
+            int twin = Duplicates.twin(cur, named, n);
+            if (twin > 0) {
+                why(i, "the same puzzle as level " + twin);
+            }
+            if (twin <= 0
                     && search(cur, tags, from, i + 1, slots, picked, failsAt, steps, maxSteps, deepest)) {
                 return true;
             }
@@ -207,21 +260,31 @@ final class Pool {
         return false;
     }
 
-    /** Once every slot is filled: each room keeps its repeat limits and each pattern scope its pattern rules. */
-    static boolean wholeRangeKeepsTheRules(List<Level> cur, int from, int to) throws IOException {
+    /** For each slot (index from FROM), why its levels were turned down, and how often. */
+    private static final java.util.Map<Integer, java.util.Map<String, Integer>> WHY = new java.util.HashMap<>();
+
+    private static void why(int i, String reason) {
+        WHY.computeIfAbsent(i, k -> new java.util.HashMap<>()).merge(reason.replaceAll("[0-9]+ level", "N level"), 1, Integer::sum);
+    }
+
+    /** Why the last full arrangement tried was turned down (the whole-room and whole-floor checks). */
+    private static final List<String> LAST_LEAF = new ArrayList<>();
+
+    /** Once every slot is filled: where a room breaks its repeat limits or a pattern scope its pattern rules. */
+    static List<String> wholeRangeProblems(List<Level> cur, int from, int to) throws IOException {
+        List<String> out = new ArrayList<>();
         for (Techniques.Room r : Techniques.rooms(HTML, cur.size())) {
-            if (r.end >= from && r.start <= to && !Techniques.limitProblems(cur, r.start, r.end).isEmpty()) {
-                return false;
+            if (r.end >= from && r.start <= to) {
+                out.addAll(Techniques.limitProblems(cur, r.start, r.end));
             }
         }
         for (int n = from; n <= to; n++) {
             Techniques.Room s = scopeOf(n);
-            if ((n == from || s.start == n) && s.end <= cur.size()
-                    && !Techniques.patternProblems(cur, s.start, s.end, k -> Recipe.forLevel(k).breather()).isEmpty()) {
-                return false;
+            if ((n == from || s.start == n) && s.end <= cur.size()) {
+                out.addAll(Techniques.patternProblems(cur, s.start, s.end, k -> Recipe.forLevel(k).breather()));
             }
         }
-        return true;
+        return out;
     }
 
     private static Techniques.Room roomOf(int n) throws IOException {

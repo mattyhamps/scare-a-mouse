@@ -93,7 +93,8 @@ jobs:
         timeout-minutes: 335   # stops in time to save the slots already pooled
         run: |
           java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli \
-            pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
+            pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --making ${{ inputs.from }}-${{ inputs.to }} \
+            --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
       - name: Build levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
         if: inputs.method == 'rooms'
         timeout-minutes: 335   # stops in time for the steps below to save what was built
@@ -138,6 +139,7 @@ jobs:
       - name: Arrange the pooled levels
         if: inputs.method == 'pool'
         run: |
+          set -o pipefail   # fail when arrange does, not just when tee does
           java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli \
             arrange ${{ inputs.from }} ${{ inputs.to }} --dir shards --write | tee data/build.log
       - name: Merge the machines' levels

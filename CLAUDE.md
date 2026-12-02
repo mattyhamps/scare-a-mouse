@@ -68,9 +68,12 @@ tests on or off. Leave the full runs to CI.
    Before building, `LevelsCli plan FROM TO` estimates each room's difficulty from its recipes (from levels
    already built with the same kind of recipe, usually within about 0.3), so the ramp can be set on paper and
    the levels built once.
-2. A whole floor: push the branch with the new recipes, then build on GitHub's machines in parallel (one machine
-   per room, so each room's rules see its own new levels) with the "Build levels" workflow (`gh workflow run build-levels.yml --ref BRANCH -f from=501 -f to=650`), download its
-   `levels` artifact (`gh run download RUN -n levels -D data`) and commit it. A few levels at a time, build the levels with `tools/levels/build.sh FROM TO` (from the repo root, in Git Bash on Windows)
+2. A whole floor: push the branch with the new recipes, then build on GitHub's machines in parallel with the
+   "Build levels" workflow (`gh workflow run build-levels.yml --ref BRANCH -f from=501 -f to=650`), download its
+   `levels` artifact (`gh run download RUN -n levels -D data`) and commit it. By default it builds then arranges
+   (`LevelsCli pool`: several levels per slot, each on its own; `LevelsCli arrange`: one per slot so every rule
+   holds); if arrange says a slot was hardest to fill, pool that slot again (locally: `pool N N --dir DIR`, then
+   `arrange FROM TO --dir DIR --write`). `-f method=rooms` is the older room-by-room way. A few levels at a time, build the levels with `tools/levels/build.sh FROM TO` (from the repo root, in Git Bash on Windows)
    after `mvn -q -pl levels -am package -DskipTests`. It first does a quick dry run (`LevelsCli probe`)
    and stops if any recipe is slow, so change that recipe first (a turn tile on a recipe that is already
    hard, like a moving board with a waiting runner, can take forever). Then it builds each level in

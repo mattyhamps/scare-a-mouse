@@ -98,12 +98,16 @@ public final class LevelsCli {
                 System.out.println(repeats.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(" ")));
                 break;
             }
-            case "pool":   // build then arrange, step 1: several levels for each slot FROM..TO, each built on its own
+            case "pool": {   // build then arrange, step 1: several levels for each slot FROM..TO, each built on its own
+                // --making A-B: all the levels being made, when this is a share of them (default FROM-TO)
+                String[] making = option(args, "--making", args[1] + "-" + args[2]).split("-");
                 Pool.build(levels, Integer.parseInt(args[1]), Integer.parseInt(args[2]),
+                        Integer.parseInt(making[0]), Integer.parseInt(making[1]),
                         Integer.parseInt(option(args, "--per", "6")), Long.parseLong(option(args, "--timeout", "900")),
                         Paths.get(option(args, "--dir", "pool")));
                 System.exit(0);
                 break;
+            }
             case "arrange": {   // build then arrange, step 2: one level per slot so every rule holds
                 int from = Integer.parseInt(args[1]);
                 int to = Integer.parseInt(args[2]);
