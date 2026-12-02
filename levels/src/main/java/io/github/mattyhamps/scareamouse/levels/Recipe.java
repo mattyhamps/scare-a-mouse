@@ -604,11 +604,11 @@ public final class Recipe {
             case 192: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withWalls(2, 4).withHerrings(0, 1);
             case 193: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withWalls(2, 4).withPatterns(Techniques.Tag.LONG_WAY);
             case 194: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withWalls(2, 4).withPatterns(Techniques.Tag.WRONG_END);
-            case 195: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(2, 4);
+            case 195: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4); // a freeze and a catch alone would repeat 194's style
             case 196: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(2, 4);
             case 197: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(2, 4);
             case 198: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withWalls(2, 4); // 4 to place
-            case 199: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4);
+            case 199: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4); // not 195's style
             case 200: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(2, 4); // 4 to place, boss
             // 201-350: the First floor, rebuilt at 10x10 (Matt, 29 November 2026). It carries on from the Cellars ramp, from
             // about 17.5 (Library) to about 18.5 (Gallery). Breathers (marked) are a step easier than the levels around them.
