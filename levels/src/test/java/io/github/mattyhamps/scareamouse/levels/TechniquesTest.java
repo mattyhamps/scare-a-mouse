@@ -31,6 +31,18 @@ class TechniquesTest {
     }
 
     /**
+     * 199 "Kitchen Clock" (Matt needed a hint, 2 December 2026): the placed elephant turns a lion down into the placed
+     * bear, so the bear only runs because of another placed animal. 190 has the same recipe without that.
+     */
+    @Test
+    void chainedPlacementsCountPlacedAnimalsSetOffByOthers() throws Exception {
+        List<Level> levels = levels();
+        assertEquals(1, Difficulty.chainedPlacements(levels.get(198)));
+        assertEquals(0, Difficulty.chainedPlacements(levels.get(189)));
+        assertEquals(0, Difficulty.chainedPlacements(levels.get(25)));   // one elephant, nothing else
+    }
+
+    /**
      * The puzzle patterns of 30 November 2026, each on a board that shows it (copied from the levels as they were then into
      * pattern-examples.json, so rebuilding levels doesn't change these). In the order of {@code PATTERNS}.
      */

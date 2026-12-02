@@ -67,6 +67,11 @@ _Last updated: 2 December 2026._
     ("already use up [pattern]" means a rule blocks it, so re-pooling that slot alone won't help).
   - Learned for the First floor: 4-animal slots fill slowly (2-3 levels in 30 minutes, easy slots 6 in minutes), so
     give them more time and spread them over the machines.
+- The difficulty score counts chained placements (2 December 2026): a placed animal that only runs because another
+  placed animal set off or steered the run that reaches it (Matt needed a hint on 199 "Kitchen Clock", which scored
+  like a mid-room level: the placed elephant turns a lion down into the placed bear). 1.5 each, on top of the 3 such an
+  animal usually already gets as a blind placement, so about one more animal to place. About a quarter of the castle's
+  levels have one. The flames moved on 1-4 levels per floor (`Difficulty.chainedPlacements`).
 - Pattern limits count per floor (2 December 2026, Matt), not per room, from the First floor on: a rare pattern in at
   most about 1 in 6 of a floor's levels, ping-pong and perfect timing 1 in 3, the 3-level gap as before. A room may
   lean on a pattern for a while ("a middle ground" of randomness). `Techniques.patternScope` says where they count.
@@ -444,9 +449,7 @@ _Last updated: 2 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars are rebuilt with them (see Done).
-Next, first: the difficulty score counts placed animals that scare each other (Matt needed a hint on 199, which scores
-like a mid-room level; its placed elephant scares the lion, which scares the placed bear), a small pull request of its
-own. Then the First floor (201-350) the new way, all at once (`Build levels`, method pool): recipes asking for patterns
+Next: the First floor (201-350) the new way, all at once (`Build levels`, method pool): recipes asking for patterns
 where the maker can build them on purpose, then pool and arrange. Then the floors above, and about 8 gentle Outside
 levels. **Check in with Matt after the First floor's build** about the pool size (6 per slot): how often the arranger
 needed the spares, and whether 4 would do. Before it: longer timeouts for 4-animal slots (see Done, build then
