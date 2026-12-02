@@ -71,12 +71,15 @@ jobs:
           cache: maven
       - run: mvn -B -q -pl levels -am package -DskipTests
       - name: Build levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
+        timeout-minutes: 335   # stops in time for the steps below to save what was built
         run: SKIP_PROBE=1 TIMEOUT=${{ inputs.timeout }} bash tools/levels/build.sh ${{ matrix.shard.from }} ${{ matrix.shard.to }}
       - name: Collect
         if: always()
         run: |
           mkdir -p out
-          echo "${{ matrix.shard.from }} ${{ matrix.shard.to }}" > out/range.txt
+          # only the levels this machine built (it may have stopped on one, or run out of time)
+          last=$(grep -o 'Built level [0-9]*' tools/levels/build.log 2>/dev/null | tail -1 | grep -o '[0-9]*$' || true)
+          [ -n "$last" ] && echo "${{ matrix.shard.from }} $last" > out/range.txt
           cp data/levels.json out/
           cp data/builder-seeds.txt out/ 2>/dev/null || true
           cp tools/levels/build.log out/ 2>/dev/null || true
