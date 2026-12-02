@@ -1,18 +1,21 @@
 name: Build levels
 
-# Builds a range of levels on many machines at once, instead of one at a time on a PC (a floor of 150 levels
-# takes a night there, about an hour or two here). Run it by hand from the Actions tab: pick the branch with the
-# new recipes, the levels to build and how many machines to use. It changes nothing in the repository: the result
-# is an artifact ("levels") with data/levels.json, data/builder-seeds.txt and data/hard-levels.json, to download
-# (gh run download RUN -n levels -D data) and commit on that branch.
+# Builds a range of levels on many machines at once, instead of one at a time on a PC. Run it by hand from the
+# Actions tab: pick the branch with the new recipes, the levels to build and how many machines to use. It changes
+# nothing in the repository: the result is an artifact ("levels") with data/levels.json, data/builder-seeds.txt and
+# data/hard-levels.json, to download (gh run download RUN -n levels -D data) and commit on that branch.
 #
-# Each machine builds whole rooms in order (LevelsCli shards, then tools/levels/build.sh), so a room's rules
-# (the repeat limits and the pattern rules) always see the room's new levels before. That means at most one
-# machine per room: a floor of 5 rooms uses 5 machines. Machines don't see each other's new levels, so
-# afterwards any level that repeats another is built again, one at a time, against the merged levels. The
-# room rules are checked by TechniquesTest on the pull request as usual. If a machine stops on a level (two
-# tries failed), the others' levels are still merged and the log says which.
-# From the command line: gh workflow run build-levels.yml --ref BRANCH -f from=501 -f to=650
+# Two methods:
+# - pool (build then arrange, Matt, 2 December 2026; the default): every machine builds several finished levels for
+#   its share of the slots, each on its own (LevelsCli pool), so any number of machines can work at once and nothing
+#   waits on the level before. Then one machine picks a level for each slot so every rule holds (LevelsCli arrange):
+#   the room repeat limits, the style rule, the pattern rules (per floor from the First floor) and no repeated
+#   puzzles. The recipes keep their planned order. If no arrangement keeps every rule, the log says which level was
+#   hardest to fill: build more levels for it (a higher "per", or that range again).
+# - rooms (the older way): each machine builds whole rooms in order (LevelsCli shards, then tools/levels/build.sh),
+#   each level against the ones before it, so at most one machine per room. A machine stops on a level after two
+#   failed tries; the others' levels are still merged, and any level that repeats another is built again.
+# From the command line: gh workflow run build-levels.yml --ref BRANCH -f from=201 -f to=350
 
 on:
   workflow_dispatch:
@@ -23,11 +26,19 @@ on:
       to:
         description: 'Last level to build'
         required: true
+      method:
+        description: 'pool (build several per slot, then arrange) or rooms (each room in order)'
+        type: choice
+        options: [pool, rooms]
+        default: pool
       machines:
-        description: 'How many machines (at most 20, and at most one per room)'
-        default: '15'
+        description: 'How many machines (at most 20; with rooms, at most one per room)'
+        default: '20'
+      per:
+        description: 'pool: levels to build for each slot'
+        default: '6'
       timeout:
-        description: 'Seconds per try at a level'
+        description: 'Seconds per slot (pool: it keeps what it found by then) or per try at a level (rooms)'
         default: '900'
 
 permissions:
@@ -41,23 +52,30 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
+        if: inputs.method == 'rooms'
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
       - run: mvn -B -q -pl levels -am package -DskipTests
-      - name: Split the levels between the machines, whole rooms each
+        if: inputs.method == 'rooms'
+      - name: Split the levels between the machines
         id: split
         run: |
           m=${{ inputs.machines }}; [ "$m" -gt 20 ] && m=20
-          shards=$(java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli             shards ${{ inputs.from }} ${{ inputs.to }} "$m")
+          if [ "${{ inputs.method }}" = rooms ]; then   # whole rooms each
+            shards=$(java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli \
+              shards ${{ inputs.from }} ${{ inputs.to }} "$m")
+          else   # slots don't depend on each other: an even split
+            shards=$(python3 tools/levels/split.py ${{ inputs.from }} ${{ inputs.to }} "$m")
+          fi
           echo "$shards"
           echo "shards=$shards" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 350   # a whole room of up to 40 levels (GitHub stops any job at 360)
+    timeout-minutes: 350   # GitHub stops any job at 360
     strategy:
       fail-fast: false
       matrix:
@@ -70,11 +88,18 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn -B -q -pl levels -am package -DskipTests
+      - name: Pool for levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
+        if: inputs.method == 'pool'
+        timeout-minutes: 335   # stops in time to save the slots already pooled
+        run: |
+          java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli \
+            pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
       - name: Build levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
+        if: inputs.method == 'rooms'
         timeout-minutes: 335   # stops in time for the steps below to save what was built
         run: SKIP_PROBE=1 TIMEOUT=${{ inputs.timeout }} bash tools/levels/build.sh ${{ matrix.shard.from }} ${{ matrix.shard.to }}
       - name: Collect
-        if: always()
+        if: always() && inputs.method == 'rooms'
         run: |
           mkdir -p out
           # only the levels this machine built (it may have stopped on one, or run out of time)
@@ -91,7 +116,7 @@ jobs:
 
   merge:
     needs: build
-    if: always() && needs.build.result != 'cancelled'   # merge what was built even if a machine stopped on a level
+    if: always() && needs.build.result != 'cancelled'   # merge what was built even if a machine stopped
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -109,9 +134,17 @@ jobs:
         with:
           path: shards
           pattern: shard-*
+          merge-multiple: ${{ inputs.method == 'pool' }}   # pool: every slot's files in one folder
+      - name: Arrange the pooled levels
+        if: inputs.method == 'pool'
+        run: |
+          java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli \
+            arrange ${{ inputs.from }} ${{ inputs.to }} --dir shards --write | tee data/build.log
       - name: Merge the machines' levels
+        if: inputs.method == 'rooms'
         run: node tools/levels/merge-shards.js data/levels.json shards
       - name: Build again any level that repeats another
+        if: inputs.method == 'rooms'
         run: |
           cli() { java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli "$@"; }
           for round in 1 2 3; do
@@ -128,7 +161,7 @@ jobs:
       - name: Flames
         run: java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli hard --write
       - name: Logs
-        if: always()
+        if: always() && inputs.method == 'rooms'
         run: |
           cat shards/*/build.log > data/build.log 2>/dev/null || true
           if grep STOPPED data/build.log; then echo "::warning::Some levels weren't built (see above): change their recipes and build them again"; fi
