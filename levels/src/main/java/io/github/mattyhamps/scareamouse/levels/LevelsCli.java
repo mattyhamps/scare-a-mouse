@@ -98,6 +98,40 @@ public final class LevelsCli {
                 System.out.println(repeats.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(" ")));
                 break;
             }
+            case "pool": {   // build then arrange, step 1: several levels for each slot FROM..TO, each built on its own
+                // --making A-B: all the levels being made, when this is a share of them (default FROM-TO)
+                String[] making = option(args, "--making", args[1] + "-" + args[2]).split("-");
+                Pool.build(levels, Integer.parseInt(args[1]), Integer.parseInt(args[2]),
+                        Integer.parseInt(making[0]), Integer.parseInt(making[1]),
+                        Integer.parseInt(option(args, "--per", "6")), Long.parseLong(option(args, "--timeout", "900")),
+                        Paths.get(option(args, "--dir", "pool")));
+                System.exit(0);
+                break;
+            }
+            case "arrange": {   // build then arrange, step 2: one level per slot so every rule holds
+                int from = Integer.parseInt(args[1]);
+                int to = Integer.parseInt(args[2]);
+                Pool.Arranged a = Pool.arrange(levels, from, to, Paths.get(option(args, "--dir", "pool")),
+                        Long.parseLong(option(args, "--steps", "2000000")), seedsFile(file), contains(args, "--write"));
+                if (a.problem != null) {
+                    System.out.println("Not arranged: " + a.problem);
+                    System.exit(2);
+                }
+                for (int n = from; n <= to; n++) {
+                    Level l = a.levels.get(n - from);
+                    System.out.println(n + " " + l.name + ": " + Techniques.of(l));
+                    if (n <= levels.size()) {
+                        levels.set(n - 1, l);
+                    } else {
+                        levels.add(l);
+                    }
+                }
+                if (contains(args, "--write")) {
+                    Files.write(file, Level.listToJson(levels).getBytes(StandardCharsets.UTF_8));
+                    System.out.println("Saved to " + file);
+                }
+                break;
+            }
             case "shards": {   // the Build levels workflow's split: whole rooms per machine
                 List<int[]> shards = shards(Techniques.rooms(Paths.get("web/src/main/webapp/index.html"), Integer.MAX_VALUE),
                         Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]));
@@ -519,6 +553,14 @@ public final class LevelsCli {
             before.add(Techniques.of(levels.get(k - 1)));
         }
         int size = room.end - room.start + 1;
+        // the pattern limits count over the whole floor (Matt, 2 December 2026; the Cellars keep their rooms), the other
+        // limits over the room
+        Techniques.Room floor = Techniques.patternScope(Paths.get("web/src/main/webapp/index.html"), n);
+        List<Techniques.Tags> floorBefore = new ArrayList<>();
+        for (int k = floor.start; k < n && k <= levels.size(); k++) {
+            floorBefore.add(Techniques.of(levels.get(k - 1)));
+        }
+        final int floorSize = floor.end - floor.start + 1;
         java.util.Set<Techniques.Tag> must = java.util.EnumSet.noneOf(Techniques.Tag.class);
         for (Recipe.Move m : recipe.moves) {
             if (m == Recipe.Move.PIN) {
@@ -536,20 +578,26 @@ public final class LevelsCli {
         }
         java.util.Map<Techniques.Tag, Integer> later = new java.util.EnumMap<>(Techniques.Tag.class);
         java.util.Set<Techniques.Tag> next3 = java.util.EnumSet.noneOf(Techniques.Tag.class);
-        // the patterns the room's later recipes ask for keep their allowance, and a rare one isn't used by chance just
-        // before a level that asks for it
+        // the patterns the floor's later recipes ask for keep their allowance, and a rare one isn't used by chance just
+        // before a level that asks for it (or always shows it, like the escort in a wrap-around)
         java.util.Map<Techniques.Tag, Integer> laterPatterns = new java.util.EnumMap<>(Techniques.Tag.class);
         java.util.Set<Techniques.Tag> nextPatterns = java.util.EnumSet.noneOf(Techniques.Tag.class);
-        for (int k = n + 1; k <= room.end; k++) {
+        for (int k = n + 1; k <= floor.end; k++) {
             Recipe r = Recipe.forLevel(k);
             if (r == null) {
                 continue;
             }
-            for (Techniques.Tag g : r.patterns()) {
+            for (Techniques.Tag g : r.surePatterns()) {
                 laterPatterns.merge(g, 1, Integer::sum);
                 if (k - n <= Techniques.PATTERN_GAP) {
                     nextPatterns.add(g);
                 }
+            }
+        }
+        for (int k = n + 1; k <= room.end; k++) {
+            Recipe r = Recipe.forLevel(k);
+            if (r == null) {
+                continue;
             }
             java.util.Set<Techniques.Tag> theirs = asked(r);
             theirs.retainAll(Techniques.MIX_TRICKS);
@@ -571,22 +619,22 @@ public final class LevelsCli {
             if (!t.tags.containsAll(must) || !t.tags.containsAll(wanted) || Techniques.breaks(t, before, roomSize, roomStart) != null) {
                 return false;
             }
-            if (Techniques.breaksPatterns(t, before, roomSize, recipe.breather()) != null) {
+            if (Techniques.breaksPatterns(t, floorBefore, floorSize, recipe.breather()) != null) {
                 return false;   // the pattern rules: a pattern on every level but breathers, none too often
             }
             for (Techniques.Tag g : t.tags) {
-                int most = Techniques.mostShowing(g, roomSize);
+                int most = Techniques.mostShowing(g, floorSize);
                 if (most == Integer.MAX_VALUE) {
                     continue;
                 }
                 int used = 0;
-                for (Techniques.Tags b : before) {
+                for (Techniques.Tags b : floorBefore) {
                     used += b.tags.contains(g) ? 1 : 0;
                 }
-                if (used + 1 + laterPatterns.getOrDefault(g, 0) > most && !recipe.patterns().contains(g)) {
-                    return false;   // the room's later levels ask for this pattern and need its allowance
+                if (used + 1 + laterPatterns.getOrDefault(g, 0) > most && !recipe.surePatterns().contains(g)) {
+                    return false;   // the floor's later levels ask for this pattern and need its allowance
                 }
-                if (Techniques.PATTERNS.contains(g) && nextPatterns.contains(g) && !recipe.patterns().contains(g)) {
+                if (Techniques.PATTERNS.contains(g) && nextPatterns.contains(g) && !recipe.surePatterns().contains(g)) {
                     return false;   // a rare pattern by chance that one of the next 3 levels asks for
                 }
             }

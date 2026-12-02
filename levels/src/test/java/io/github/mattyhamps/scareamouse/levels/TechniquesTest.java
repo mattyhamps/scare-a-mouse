@@ -135,20 +135,50 @@ class TechniquesTest {
         assertTrue(Recipe.forLevel(101).withSize(10).withWalls(0, 2).breather());
     }
 
-    /** Rooms built with the pattern rules keep them. */
+    /** A strict build keeps free the patterns a later level is sure to show, not only the ones it asks for. */
     @Test
-    void patternRoomsKeepThePatternRules() throws Exception {
+    void surePatternsIncludeMovesStopsAndWrapArounds() {
+        assertEquals(java.util.EnumSet.of(Tag.WRAP, Tag.ESCORT), Recipe.forLevel(104).surePatterns());
+        assertEquals(java.util.EnumSet.of(Tag.TRAFFIC_JAM, Tag.TIMING), Recipe.forLevel(106).surePatterns());
+        assertEquals(java.util.EnumSet.of(Tag.PARKED), Recipe.forLevel(103).surePatterns());
+        assertEquals(java.util.EnumSet.of(Tag.BODYGUARD), Recipe.forLevel(101).surePatterns());
+        assertTrue(Recipe.forLevel(111).surePatterns().isEmpty());
+        assertEquals(java.util.EnumSet.of(Tag.LONG_WAY), Recipe.forLevel(135).surePatterns());
+        assertEquals(java.util.EnumSet.of(Tag.TIMING), Recipe.forLevel(142).surePatterns());
+    }
+
+    /** Floors built with the pattern rules keep them (the limits count over a whole floor, Matt). */
+    @Test
+    void patternFloorsKeepThePatternRules() throws Exception {
         List<Level> levels = levels();
         StringBuilder problems = new StringBuilder();
-        for (Techniques.Room room : Techniques.rooms(Paths.get("../web/src/main/webapp/index.html"), levels.size())) {
-            if (Techniques.PATTERN_ROOMS.contains(room.name)) {
-                List<String> p = Techniques.patternProblems(levels, room.start, room.end, n -> Recipe.forLevel(n).breather());
+        java.nio.file.Path html = Paths.get("../web/src/main/webapp/index.html");
+        for (Techniques.Room room : Techniques.rooms(html, levels.size())) {
+            Techniques.Room scope = Techniques.patternScope(html, room.start);   // the floor, or the room in the Cellars
+            if (Techniques.PATTERN_FLOORS.contains(room.area) && scope.start == room.start) {
+                List<String> p = Techniques.patternProblems(levels, scope.start, scope.end, n -> Recipe.forLevel(n).breather());
                 if (!p.isEmpty()) {
-                    problems.append(room.name).append(": ").append(p).append("; ");
+                    problems.append(scope.name).append(": ").append(p).append("; ");
                 }
             }
         }
-        assertEquals("", problems.toString(), "rooms that break the pattern rules");
+        assertEquals("", problems.toString(), "floors that break the pattern rules");
+    }
+
+    /** Floors are runs of rooms on the same area of the map. */
+    @Test
+    void floorsGroupRooms() throws Exception {
+        List<Techniques.Room> floors = Techniques.floors(Paths.get("../web/src/main/webapp/index.html"), Integer.MAX_VALUE);
+        assertEquals(1, floors.get(0).start);
+        assertEquals(100, floors.get(0).end);
+        assertEquals(101, floors.get(1).start);
+        assertEquals(200, floors.get(1).end);
+        assertEquals("Storeroom", floors.get(1).name);
+        assertEquals(201, Techniques.floorOf(Paths.get("../web/src/main/webapp/index.html"), 230).start);
+        // the pattern limits count per floor from the First floor; the Cellars keep their rooms (built just before)
+        assertEquals(201, Techniques.patternScope(Paths.get("../web/src/main/webapp/index.html"), 230).start);
+        assertEquals(350, Techniques.patternScope(Paths.get("../web/src/main/webapp/index.html"), 230).end);
+        assertEquals(171, Techniques.patternScope(Paths.get("../web/src/main/webapp/index.html"), 180).start);
     }
 
     /** The Build levels workflow gives each machine whole rooms, in order, covering the range once. */

@@ -629,18 +629,25 @@ public final class Techniques {
         public final String name;
         public final int start;
         public final int end;
+        /** The floor (index.html's area: 0 the Outside, 1 the Cellars, ...). */
+        public final int area;
 
         Room(String name, int start, int end) {
+            this(name, start, end, -1);
+        }
+
+        Room(String name, int start, int end, int area) {
             this.name = name;
             this.start = start;
             this.end = end;
+            this.area = area;
         }
     }
 
     /** The rooms, read from index.html's ROOMS list, so the report always matches the game. */
     public static List<Room> rooms(Path indexHtml, int levels) throws IOException {
         String html = new String(Files.readAllBytes(indexHtml), StandardCharsets.UTF_8);
-        Matcher m = Pattern.compile("\\{end:(\\d+),\\s*area:\\d+,\\s*name:'([^']+)'").matcher(html);
+        Matcher m = Pattern.compile("\\{end:(\\d+),\\s*area:(\\d+),\\s*name:'([^']+)'").matcher(html);
         List<Room> out = new ArrayList<>();
         int start = 1;
         while (m.find()) {
@@ -648,10 +655,51 @@ public final class Techniques {
             if (start > levels) {
                 break;
             }
-            out.add(new Room(m.group(2), start, Math.min(end, levels)));
+            out.add(new Room(m.group(3), start, Math.min(end, levels), Integer.parseInt(m.group(2))));
             start = end + 1;
         }
         return out;
+    }
+
+    /** The floors (each a run of rooms with the same area), named after their first room. */
+    public static List<Room> floors(Path indexHtml, int levels) throws IOException {
+        List<Room> out = new ArrayList<>();
+        for (Room r : rooms(indexHtml, levels)) {
+            Room last = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (last != null && last.area == r.area) {
+                out.set(out.size() - 1, new Room(last.name, last.start, r.end, r.area));
+            } else {
+                out.add(new Room(r.name, r.start, r.end, r.area));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Where the pattern limits of level n count: its floor (Matt, 2 December 2026), but its room in the Cellars, which
+     * were built under per-room limits just before (rebuilding them to the new rule would change no player's game).
+     */
+    public static Room patternScope(Path indexHtml, int n) throws IOException {
+        Room floor = floorOf(indexHtml, n);
+        if (floor != null && floor.area > 1) {
+            return floor;
+        }
+        for (Room r : rooms(indexHtml, Integer.MAX_VALUE)) {
+            if (r.start <= n && n <= r.end) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    /** The floor that holds level n, or null. */
+    public static Room floorOf(Path indexHtml, int n) throws IOException {
+        for (Room f : floors(indexHtml, Integer.MAX_VALUE)) {
+            if (f.start <= n && n <= f.end) {
+                return f;
+            }
+        }
+        return null;
     }
 
     /**
@@ -1010,15 +1058,18 @@ public final class Techniques {
      * They count as showing a pattern, and get a looser limit (Matt, 1 December 2026).
      */
     public static final Set<Tag> COMMON_PATTERNS = EnumSet.of(Tag.PING_PONG, Tag.TIMING);
-    /** A rare pattern is in at most about 1 in 6 of a room's levels (Matt). */
+    /**
+     * A rare pattern is in at most about 1 in 6 of a floor's levels (Matt). The limits count over a whole floor, not a
+     * room (Matt, 2 December 2026): a room may lean on a pattern for a while, which adds some randomness.
+     */
     static final double PATTERN_SHARE = 1 / 6.0;
-    /** Ping-pong and perfect timing are each in at most 1 in 3 of a room's levels, and may come back to back (Matt). */
+    /** Ping-pong and perfect timing are each in at most 1 in 3 of a floor's levels, and may come back to back (Matt). */
     static final double COMMON_PATTERN_SHARE = 1 / 3.0;
     /**
-     * Rooms built with the pattern rules ({@link #patternProblems}), checked by a test. Rooms are added as the castle is
-     * rebuilt from the Cellars; the levels built before these rules don't keep them.
+     * Floors (index.html areas) built with the pattern rules ({@link #patternProblems}), checked by a test. Floors are
+     * added as the castle is rebuilt from the Cellars; the levels built before these rules don't keep them.
      */
-    static final List<String> PATTERN_ROOMS = List.of();
+    static final List<Integer> PATTERN_FLOORS = List.of(1);   // the Cellars (rebuilt 2 December 2026; checked room by room)
 
     /** Whether a level shows a puzzle pattern (a rare one, or ping-pong or perfect timing). */
     public static boolean showsPattern(Tags t) {
@@ -1030,7 +1081,7 @@ public final class Techniques {
         return false;
     }
 
-    /** The most levels of a room of this size that may show a pattern (no limit for other tags). */
+    /** The most levels of a floor of this size that may show a pattern (no limit for other tags). */
     static int mostShowing(Tag g, int roomSize) {
         return PATTERNS.contains(g) ? (int) Math.ceil(roomSize * PATTERN_SHARE)
                 : COMMON_PATTERNS.contains(g) ? (int) Math.ceil(roomSize * COMMON_PATTERN_SHARE) : Integer.MAX_VALUE;
