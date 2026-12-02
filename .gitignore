@@ -10,3 +10,4 @@ tools/art/__pycache__/
 node_modules/
 tools/levels/build.log
 .cache/
+/pool/

@@ -1944,6 +1944,26 @@ public final class ChainBuilder {
     public static Built find(Recipe recipe, String name, long baseSeed, int threads, int want, long timeoutSeconds,
                              java.util.Map<Animal, Integer> recent, java.util.function.Predicate<Level> keep,
                              java.util.function.ToDoubleFunction<Level> penalty) throws InterruptedException {
+        List<Built> found = findAll(recipe, name, baseSeed, threads, want, timeoutSeconds, keep);
+        Built best = null;
+        double bestValue = 0;
+        for (Built b : found) {
+            double value = b.score - handPenalty(b.level.inventory, recent) - penalty.applyAsDouble(b.level);
+            if (best == null || value > bestValue) {
+                best = b;
+                bestValue = value;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Every level found (up to {@code want}, or all found by the timeout) that passes the checker, shows the recipe's
+     * patterns and {@code keep} accepts. Each carries the seed the builder test would replay (the same for all). Used by
+     * the pool step (LevelsCli pool), which builds several levels per slot and picks among them afterwards.
+     */
+    public static List<Built> findAll(Recipe recipe, String name, long baseSeed, int threads, int want, long timeoutSeconds,
+                                      java.util.function.Predicate<Level> keep) throws InterruptedException {
         LevelRules rules = recipe.rules();
         List<Built> found = Collections.synchronizedList(new ArrayList<>());
         long[] replay = {0, 0};   // seed, tries: the thread that first passed the checker in the fewest candidates
@@ -1987,24 +2007,17 @@ public final class ChainBuilder {
         }
         pool.shutdownNow();
         pool.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS);
-        Built best = null;
-        double bestValue = 0;
+        List<Built> out;
         synchronized (found) {
-            for (Built b : found) {
-                double value = b.score - handPenalty(b.level.inventory, recent) - penalty.applyAsDouble(b.level);
-                if (best == null || value > bestValue) {
-                    best = b;
-                    bestValue = value;
-                }
+            out = new ArrayList<>(found);
+        }
+        synchronized (replay) {
+            for (Built b : out) {
+                b.replaySeed = replay[0];
+                b.replayTries = (int) replay[1];
             }
         }
-        if (best != null) {
-            synchronized (replay) {
-                best.replaySeed = replay[0];
-                best.replayTries = (int) replay[1];
-            }
-        }
-        return best;
+        return out;
     }
 
     /**
