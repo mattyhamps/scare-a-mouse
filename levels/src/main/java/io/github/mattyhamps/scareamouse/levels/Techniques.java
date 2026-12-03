@@ -1063,13 +1063,16 @@ public final class Techniques {
      * room (Matt, 2 December 2026): a room may lean on a pattern for a while, which adds some randomness.
      */
     static final double PATTERN_SHARE = 1 / 6.0;
-    /** Ping-pong and perfect timing are each in at most 1 in 3 of a floor's levels, and may come back to back (Matt). */
-    static final double COMMON_PATTERN_SHARE = 1 / 3.0;
+    /**
+     * Ping-pong and perfect timing are each in at most 2 in 5 of a floor's levels (60 of 150), and may come back to back.
+     * It was 1 in 3; Matt raised it on 2 December 2026 when 50 of 150 ran out arranging the First floor.
+     */
+    static final double COMMON_PATTERN_SHARE = 2 / 5.0;
     /**
      * Floors (index.html areas) built with the pattern rules ({@link #patternProblems}), checked by a test. Floors are
      * added as the castle is rebuilt from the Cellars; the levels built before these rules don't keep them.
      */
-    static final List<Integer> PATTERN_FLOORS = List.of(1);   // the Cellars (rebuilt 2 December 2026; checked room by room)
+    static final List<Integer> PATTERN_FLOORS = List.of(1, 2);   // the Cellars (2 December 2026, room by room), the First floor (3 December)
 
     /** Whether a level shows a puzzle pattern (a rare one, or ping-pong or perfect timing). */
     public static boolean showsPattern(Tags t) {
