@@ -649,7 +649,7 @@ public final class Recipe {
             case 232: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3);
             case 233: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
             case 234: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withHerrings(0, 1);
-            case 235: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withWalls(1, 3);
+            case 235: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3); // no mouse turns: 234 has the long way home
             case 236: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
             case 237: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1).withBreather();
             case 238: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
@@ -666,15 +666,15 @@ public final class Recipe {
             case 249: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
             case 250: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3);
             case 251: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
-            case 252: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1).withPatterns(Techniques.Tag.ESCORT); // was 4 to place: moved up the castle (Matt, 2 December 2026)
+            case 252: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withPatterns(Techniques.Tag.PARKED); // was 4 to place: moved up the castle (Matt, 2 December 2026); not an escort, 254 has one
             case 253: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withWalls(1, 3);
             case 254: return new Recipe(Animal.CAT, 1, true, "", Trick.FREEZE_RELEASE).withCatches(1).withWalls(1, 3);
             case 255: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
             case 256: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.STOP).withBreather();
             case 257: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withWalls(1, 3);
-            case 258: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.STOP).withBreather();
-            case 259: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
-            case 260: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1);
+            case 258: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1).withBreather(); // no stand-off or stop within 3 levels of another: each always shows a bodyguard (pool of 2 December 2026)
+            case 259: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG).withHerrings(1, 0).withPatterns(Techniques.Tag.DOUBLE); // was a stand-off (always a bodyguard), then an escort (263 always has one, so 260 was squeezed out): pool of 2 December 2026
+            case 260: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withHerrings(1, 0).withPatterns(Techniques.Tag.LONG_WAY); // was a catch with a waiting runner, which nearly always made an escort, and 263 always has one (pool of 2 December 2026)
             // 261-290: the Great hall (walls are tables)
             case 261: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH);
             case 262: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withHerrings(1, 0);
@@ -682,13 +682,13 @@ public final class Recipe {
             case 264: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
             case 265: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withPatterns(Techniques.Tag.PARKED); // was 4 to place: moved up the castle (Matt, 2 December 2026)
             case 266: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE);
-            case 267: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 267: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place; no stand-off or stop within 3 levels of another: each always shows a bodyguard (pool of 2 December 2026)
             case 268: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withWalls(1, 3);
             case 269: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1).withBreather();
             case 270: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
             case 271: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH);
             case 272: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
-            case 273: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 273: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place; no stand-off or stop within 3 levels of another: each always shows a bodyguard (pool of 2 December 2026)
             case 274: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withHerrings(1, 0).withPatterns(Techniques.Tag.LONG_WAY); // was 4 to place: moved up the castle (Matt, 2 December 2026)
             case 275: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // 4 to place
             case 276: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withHerrings(1, 0);
@@ -722,7 +722,7 @@ public final class Recipe {
             case 303: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1);
             case 304: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place
             case 305: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place, made harder for the ramp
-            case 306: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
+            case 306: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place; no stand-off or stop within 3 levels of another: each always shows a bodyguard (pool of 2 December 2026)
             case 307: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withHerrings(1, 0);
             case 308: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
             case 309: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withPatterns(Techniques.Tag.PARKED); // was 4 to place: moved up the castle (Matt, 2 December 2026)
@@ -754,7 +754,7 @@ public final class Recipe {
             case 334: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1).withPatterns(Techniques.Tag.MELTING_WALL); // was 4 to place: moved up the castle (Matt, 2 December 2026)
             case 335: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place
             case 336: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.STOP).withBreather();
-            case 337: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place, made harder for the ramp
+            case 337: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 4 to place, made harder for the ramp; no stand-off or stop within 3 levels of another: each always shows a bodyguard (pool of 2 December 2026)
             case 338: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1);
             case 339: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place, made harder for the ramp
             case 340: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.SWERVE, Move.CATCH).withWalls(1, 3);

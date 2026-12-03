@@ -125,9 +125,11 @@ class TechniquesTest {
         List<String> p = Techniques.patternProblems(room, 1, 6, n -> false);
         assertTrue(p.contains("3 repeats melting wall from 1"), p.toString());
         assertTrue(p.contains("4 shows no pattern (and isn't a breather)"), p.toString());
-        // a room of 6: a rare pattern at most once, ping-pong at most twice
+        // a room of 6: a rare pattern at most once; ping-pong in at most 2 in 5 (3 of these 6, so 2 of 5 below)
         assertTrue(p.contains("melting wall in 2 levels (at most 1)"), p.toString());
-        assertTrue(p.stream().anyMatch(s -> s.startsWith("ping-pong in ")), p.toString());
+        assertTrue(p.stream().noneMatch(s -> s.startsWith("ping-pong in ")), p.toString());
+        p = Techniques.patternProblems(List.of(pingPong, pingPong, pingPong, pingPong, pingPong), 1, 5, n -> false);
+        assertTrue(p.contains("ping-pong in 5 levels (at most 2)"), p.toString());
         // a breather may be plain, and ping-pong may come back to back
         p = Techniques.patternProblems(List.of(pingPong, pingPong, plain), 1, 3, n -> n == 3);
         assertEquals(List.of(), p.stream().filter(s -> !s.contains(" levels (at most")).toList());

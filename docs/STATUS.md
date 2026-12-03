@@ -40,6 +40,16 @@ _Last updated: 3 December 2026._
   floor of 5 rooms uses 5 machines, each building 20-40 levels in order), so a floor takes longer, roughly an hour,
   but every room keeps its rules. Still left: the first levels of a room are compared with the old levels of the room
   before ("prefer different" and the style rule look 8 levels back), which only nudges the choice.
+- The First floor (201-350) rebuilt with the pattern rules (2-3 December 2026), built then arranged: mostly 6
+  levels pooled per slot, then the solver picked one per slot in seconds (the old search gave up after 3 hours).
+  14 four-animal slots became pattern recipes (their 4-animal recipes move up the castle, to the Third floor on), and
+  259 and 260 changed (259 a double scare, 260 the long way home: 263 always shows an escort, which squeezed both out).
+  Every level but the breathers shows a pattern; ping-pong and perfect timing each sit at the 60 allowed, wrong end
+  first at 25, the other rare patterns 4-20. Rooms average 17.4, 17.2, 17.9, 18.0, 18.6 (Kitchens 18.1, Chapel 19.2):
+  the Study dips 0.2 below the Library, since the arranger keeps each slot's recipe but not its exact score (fine, Matt). 10 flames
+  (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
+  took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
+  nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
 - The Cellars (101-200) rebuilt with the pattern rules (1-2 December 2026). 23 recipes ask for a pattern the level
   maker can build on purpose (long way home, parked by a wall, wrong end first, melting wall, conga line, escort,
   bodyguard, double scare) and 3 are traffic jams; the rest show whatever pattern fits (a strict build refuses a level
@@ -84,6 +94,8 @@ _Last updated: 3 December 2026._
 - Pattern limits count per floor (2 December 2026, Matt), not per room, from the First floor on: a rare pattern in at
   most about 1 in 6 of a floor's levels, ping-pong and perfect timing 1 in 3, the 3-level gap as before. A room may
   lean on a pattern for a while ("a middle ground" of randomness). `Techniques.patternScope` says where they count.
+  Later that day Matt raised ping-pong and perfect timing to 2 in 5 (60 of 150): 122 of the First floor's 150 slots can
+  show ping-pong and 131 perfect timing, and 50 ran out arranging it (`Techniques.COMMON_PATTERN_SHARE`).
 - Pattern rules (1 December 2026, Matt): every castle level but the breathers shows a puzzle pattern; a rare pattern
   is in at most about 1 in 6 of a room's levels and never within 3 levels of itself; ping-pong and perfect timing
   count as patterns but are too common for that, so each is in at most 1 in 3 of a room's levels and may come back to
@@ -457,13 +469,10 @@ _Last updated: 3 December 2026._
 ## Next
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
-and the level maker preferring boards unlike the 8 before are done, and the Cellars are rebuilt with them (see Done).
-Next: the First floor (201-350) the new way: its recipes and pools are done (pools kept outside the repo), and with the
-solver it arranges (ping-pong and perfect timing raised to 2 in 5 of a floor's levels, Matt, 2 December 2026); arrange,
-name, flame and open its PR once this solver is merged. Then the floors above, and about 8 gentle Outside
-levels. **Check in with Matt after the First floor's build** about the pool size (6 per slot): how often the arranger
-needed the spares, and whether 4 would do. Before it: longer timeouts for 4-animal slots (see Done, build then
-arrange), and keep boss recipes to 4 to place with one trick.
+and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
+them (see Done). Next: the Second floor (351-500) the same way (its recipes need trimming first), then the floors above
+(the Third floor takes the First floor's moved 4-animal recipes), and about 8 gentle Outside levels. Keep 6 per slot,
+longer timeouts for 4-animal slots, and boss recipes to 4 to place with one trick.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
