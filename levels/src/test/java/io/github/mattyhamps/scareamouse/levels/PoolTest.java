@@ -34,7 +34,7 @@ class PoolTest {
                 pool(dir, n, levels.get(n - 1));
             }
         }
-        Pool.Arranged a = Pool.arrange(levels, 165, 170, dir, 100000, dir.resolve("seeds.txt"), false);
+        Pool.Arranged a = Pool.arrange(levels, 165, 170, dir, 60, dir.resolve("seeds.txt"), false);
         assertNull(a.problem);
         for (int n = 165; n <= 170; n++) {
             assertEquals(Duplicates.key(levels.get(n - 1)), Duplicates.key(a.levels.get(n - 165)));
@@ -48,8 +48,23 @@ class PoolTest {
         List<Level> levels = levels();
         pool(dir, 169, levels.get(167));   // only a repeat of level 168
         pool(dir, 170, levels.get(169));
-        Pool.Arranged a = Pool.arrange(levels, 169, 170, dir, 100000, dir.resolve("seeds.txt"), false);
+        Pool.Arranged a = Pool.arrange(levels, 169, 170, dir, 60, dir.resolve("seeds.txt"), false);
         assertNotNull(a.problem);
         assertTrue(a.problem.contains("level 169"), a.problem);
+    }
+
+    /**
+     * Three slots that can each be only one of the same two puzzles: any two of them can be filled, so only the solver
+     * sees there's no order, and it names the stretch.
+     */
+    @Test
+    void arrangeNamesAStretchThatCantBeArranged(@TempDir Path dir) throws Exception {
+        List<Level> levels = levels();
+        for (int n = 165; n <= 167; n++) {
+            pool(dir, n, levels.get(164), levels.get(165));   // levels 165 and 166
+        }
+        Pool.Arranged a = Pool.arrange(levels, 165, 167, dir, 60, dir.resolve("seeds.txt"), false);
+        assertNotNull(a.problem);
+        assertTrue(a.problem.contains("levels 165-167 can't be arranged together"), a.problem);
     }
 }

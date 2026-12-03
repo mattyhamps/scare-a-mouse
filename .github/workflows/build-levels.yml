@@ -64,7 +64,7 @@ jobs:
         run: |
           m=${{ inputs.machines }}; [ "$m" -gt 20 ] && m=20
           if [ "${{ inputs.method }}" = rooms ]; then   # whole rooms each
-            shards=$(java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli \
+            shards=$(java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
               shards ${{ inputs.from }} ${{ inputs.to }} "$m")
           else   # slots don't depend on each other: an even split
             shards=$(python3 tools/levels/split.py ${{ inputs.from }} ${{ inputs.to }} "$m")
@@ -92,7 +92,7 @@ jobs:
         if: inputs.method == 'pool'
         timeout-minutes: 335   # stops in time to save the slots already pooled
         run: |
-          java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli \
+          java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
             pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --making ${{ inputs.from }}-${{ inputs.to }} \
             --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
       - name: Build levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
@@ -140,7 +140,7 @@ jobs:
         if: inputs.method == 'pool'
         run: |
           set -o pipefail   # fail when arrange does, not just when tee does
-          java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli \
+          java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
             arrange ${{ inputs.from }} ${{ inputs.to }} --dir shards --write | tee data/build.log
       - name: Merge the machines' levels
         if: inputs.method == 'rooms'
@@ -148,7 +148,7 @@ jobs:
       - name: Build again any level that repeats another
         if: inputs.method == 'rooms'
         run: |
-          cli() { java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli "$@"; }
+          cli() { java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli "$@"; }
           for round in 1 2 3; do
             repeats=$(cli repeats ${{ inputs.from }} ${{ inputs.to }})
             [ -z "$repeats" ] && break
@@ -161,7 +161,7 @@ jobs:
           repeats=$(cli repeats ${{ inputs.from }} ${{ inputs.to }})
           [ -n "$repeats" ] && { echo "Still repeating: $repeats"; exit 1; } || true
       - name: Flames
-        run: java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli hard --write
+        run: java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli hard --write
       - name: Logs
         if: always() && inputs.method == 'rooms'
         run: |

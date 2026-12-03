@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 2 December 2026._
+_Last updated: 3 December 2026._
 
 ## Done
 
@@ -56,7 +56,7 @@ _Last updated: 2 December 2026._
   levels before it, `LevelsCli pool FROM TO --per 6` builds several finished levels for each slot, each on its own,
   and `LevelsCli arrange FROM TO` picks one per slot so every rule holds (room repeat limits, the style rule, the
   pattern rules, no repeats), preferring the most interesting and least alike. The recipes keep their planned order,
-  so the ramp and breathers stay put. If no arrangement works it says which slot was hardest to fill. The Build levels
+  so the ramp and breathers stay put. If no arrangement works it says why (see the solver, below). The Build levels
   workflow does this by default (`method: pool`, slots split evenly over up to 20 machines, `tools/levels/split.py`);
   the old way is `method: rooms`. A machine now stops building in time to save its levels, and only the levels it
   built are merged.
@@ -67,6 +67,15 @@ _Last updated: 2 December 2026._
     ("already use up [pattern]" means a rule blocks it, so re-pooling that slot alone won't help).
   - Learned for the First floor: 4-animal slots fill slowly (2-3 levels in 30 minutes, easy slots 6 in minutes), so
     give them more time and spread them over the machines.
+- Arrange uses a solver (3 December 2026, Matt): picking one level per slot is a puzzle like a timetable, and the
+  search that tried slots in order spent hours on the First floor and gave up (a floor-wide limit only bites long after
+  the picks that use it up). `Arranger` hands the whole range to Choco, a pure-Java constraint solver (Google's
+  OR-Tools was the first pick, but it has no build for Windows on ARM). The rules come from `Techniques` itself. It
+  arranges the First floor's 150 pools in about 2 seconds, then spends the rest of `--seconds` (default 600) on the
+  most interesting levels and least alike boards. When there's no order it says why: a level that can't be filled, a
+  stretch of levels that can't be arranged together, or the limits that can't all hold. Choco's own search found no
+  First floor order in 2 minutes; picking a slot at a time, the slots that failed most first, with restarts, did.
+  The command line needs `levels/target/lib/*` on the classpath (Maven copies the solver there).
 - The difficulty score counts chained placements (2 December 2026): a placed animal that only runs because another
   placed animal set off or steered the run that reaches it (Matt needed a hint on 199 "Kitchen Clock", which scored
   like a mid-room level: the placed elephant turns a lion down into the placed bear). 1.5 each, on top of the 3 such an
@@ -449,8 +458,9 @@ _Last updated: 2 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars are rebuilt with them (see Done).
-Next: the First floor (201-350) the new way, all at once (`Build levels`, method pool): recipes asking for patterns
-where the maker can build them on purpose, then pool and arrange. Then the floors above, and about 8 gentle Outside
+Next: the First floor (201-350) the new way: its recipes and pools are done (pools kept outside the repo), and with the
+solver it arranges (ping-pong and perfect timing raised to 2 in 5 of a floor's levels, Matt, 2 December 2026); arrange,
+name, flame and open its PR once this solver is merged. Then the floors above, and about 8 gentle Outside
 levels. **Check in with Matt after the First floor's build** about the pool size (6 per slot): how often the arranger
 needed the spares, and whether 4 would do. Before it: longer timeouts for 4-animal slots (see Done, build then
 arrange), and keep boss recipes to 4 to place with one trick.

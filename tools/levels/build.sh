@@ -11,7 +11,7 @@ from=$1; to=$2
 [ -z "$to" ] && { echo "Usage: tools/levels/build.sh FROM TO"; exit 2; }
 log=tools/levels/build.log
 sep=':'; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) sep=';' ;; esac
-cli() { java -cp "engine/target/classes${sep}levels/target/classes" io.github.mattyhamps.scareamouse.levels.LevelsCli "$@"; }
+cli() { java -cp "engine/target/classes${sep}levels/target/classes${sep}levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli "$@"; }
 if [ -z "$SKIP_PROBE" ]; then
   echo "Dry run of $from-$to..." | tee -a "$log"
   cli probe "$from" "$to" --timeout 30 | tee -a "$log" || { echo "Change the slow recipes above, then run again." | tee -a "$log"; exit 1; }

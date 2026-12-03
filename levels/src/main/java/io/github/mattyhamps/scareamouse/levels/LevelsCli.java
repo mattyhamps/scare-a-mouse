@@ -112,7 +112,7 @@ public final class LevelsCli {
                 int from = Integer.parseInt(args[1]);
                 int to = Integer.parseInt(args[2]);
                 Pool.Arranged a = Pool.arrange(levels, from, to, Paths.get(option(args, "--dir", "pool")),
-                        Long.parseLong(option(args, "--steps", "2000000")), seedsFile(file), contains(args, "--write"));
+                        Double.parseDouble(option(args, "--seconds", "600")), seedsFile(file), contains(args, "--write"));
                 if (a.problem != null) {
                     System.out.println("Not arranged: " + a.problem);
                     System.exit(2);
