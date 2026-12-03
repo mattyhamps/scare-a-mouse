@@ -72,14 +72,14 @@ tests on or off. Leave the full runs to CI.
    "Build levels" workflow (`gh workflow run build-levels.yml --ref BRANCH -f from=501 -f to=650`), download its
    `levels` artifact (`gh run download RUN -n levels -D data`) and commit it. By default it builds then arranges
    (`LevelsCli pool`: several levels per slot, each on its own; `LevelsCli arrange`: one per slot so every rule
-   holds); if arrange says a slot was hardest to fill, pool that slot again (locally: `pool N N --dir DIR`, then
-   `arrange FROM TO --dir DIR --write`). `-f method=rooms` is the older room-by-room way. A few levels at a time, build the levels with `tools/levels/build.sh FROM TO` (from the repo root, in Git Bash on Windows)
+   holds, picked by a solver); if arrange says a level can't be filled or a stretch can't be arranged, change a
+   recipe there or pool those slots again (locally: `pool N N --dir DIR`, then `arrange FROM TO --dir DIR --write`). `-f method=rooms` is the older room-by-room way. A few levels at a time, build the levels with `tools/levels/build.sh FROM TO` (from the repo root, in Git Bash on Windows)
    after `mvn -q -pl levels -am package -DskipTests`. It first does a quick dry run (`LevelsCli probe`)
    and stops if any recipe is slow, so change that recipe first (a turn tile on a recipe that is already
    hard, like a moving board with a waiting runner, can take forever). Then it builds each level in
    order and stops after two failed tries on one level instead of grinding on. By hand, one level is:
-   `java -cp engine/target/classes:levels/target/classes io.github.mattyhamps.scareamouse.levels.LevelsCli make 651 --candidates 3 --balance 10 --write`
-   (on Windows use `;` between the two classpath folders). If it finds nothing, try `--seed` with another
+   `java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli make 651 --candidates 3 --balance 10 --write`
+   (on Windows use `;` between the classpath parts; `levels/target/lib` holds the solver library, Choco, that `arrange` uses). If it finds nothing, try `--seed` with another
    number. `make` refuses a level that repeats another one. `make --write` also saves a seed for the builder
    test (`data/builder-seeds.txt`, see `BuilderSeeds`), so ChainBuilderTest replays it instead of searching;
    commit that file with the levels. For levels built before that, `LevelsCli seeds FROM TO` finds them.
