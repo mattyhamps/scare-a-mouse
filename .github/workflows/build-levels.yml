@@ -40,6 +40,13 @@ on:
       timeout:
         description: 'Seconds per slot (pool: it keeps what it found by then) or per try at a level (rooms)'
         default: '900'
+      making:
+        description: 'pool: all the levels being rebuilt, as FROM-TO, when this run re-pools only some of them (default: from-to)'
+        default: ''
+      arrange:
+        description: 'pool: arrange the levels at the end (off when re-pooling a few slots, to add to an earlier run)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -57,7 +64,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B -q -pl levels -am package -DskipTests
+      - run: mvn -B -q -pl levels -am package -DskipTests || (sleep 60 && mvn -B -q -pl levels -am package -DskipTests)   # Maven Central sometimes says Too Many Requests
         if: inputs.method == 'rooms'
       - name: Split the levels between the machines
         id: split
@@ -87,13 +94,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B -q -pl levels -am package -DskipTests
+      - run: mvn -B -q -pl levels -am package -DskipTests || (sleep 60 && mvn -B -q -pl levels -am package -DskipTests)   # Maven Central sometimes says Too Many Requests
       - name: Pool for levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
         if: inputs.method == 'pool'
         timeout-minutes: 335   # stops in time to save the slots already pooled
         run: |
           java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
-            pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --making ${{ inputs.from }}-${{ inputs.to }} \
+            pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --making ${{ inputs.making || format('{0}-{1}', inputs.from, inputs.to) }} \
             --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
       - name: Build levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
         if: inputs.method == 'rooms'
@@ -117,7 +124,7 @@ jobs:
 
   merge:
     needs: build
-    if: always() && needs.build.result != 'cancelled'   # merge what was built even if a machine stopped
+    if: always() && needs.build.result != 'cancelled' && (inputs.method == 'rooms' || inputs.arrange)   # merge what was built even if a machine stopped
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -130,7 +137,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: mvn -B -q -pl levels -am package -DskipTests
+      - run: mvn -B -q -pl levels -am package -DskipTests || (sleep 60 && mvn -B -q -pl levels -am package -DskipTests)   # Maven Central sometimes says Too Many Requests
       - uses: actions/download-artifact@v8
         with:
           path: shards
