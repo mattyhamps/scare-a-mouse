@@ -1191,23 +1191,31 @@ public final class Techniques {
      * Added to {@link #repeatPenalty} when choosing among candidates.
      */
     public static double likeness(Level candidate, List<Level> before) {
-        Tags t = of(candidate);
         double penalty = 0;
         int n = before.size();
         for (int back = 1; back <= Math.min(LIKENESS_GAP, n); back++) {
-            Level b = before.get(n - back);
-            double near = (LIKENESS_GAP + 1 - back) / (double) LIKENESS_GAP;
-            int same = (wallStyle(b) == wallStyle(candidate) ? 1 : 0)
-                    + (sortedHand(b).equals(sortedHand(candidate)) ? 1 : 0) + (sameSquares(candidate, b) >= 0.5 ? 1 : 0);
-            penalty += 4 * near * same;
-            if (back <= PATTERN_GAP) {
-                for (Tag g : of(b).tags) {
-                    if (PATTERNS.contains(g) && t.tags.contains(g)) {
-                        penalty += 25;
-                    }
+            penalty += likenessTo(candidate, before.get(n - back), back);
+        }
+        return LIKENESS_CAP * (1 - Math.exp(-penalty / LIKENESS_SCALE));
+    }
+
+    /** {@link #likeness} before the scaling, for one level {@code back} levels before the candidate (0 past 8 back). */
+    static double likenessTo(Level candidate, Level b, int back) {
+        if (back > LIKENESS_GAP) {
+            return 0;
+        }
+        double near = (LIKENESS_GAP + 1 - back) / (double) LIKENESS_GAP;
+        int same = (wallStyle(b) == wallStyle(candidate) ? 1 : 0)
+                + (sortedHand(b).equals(sortedHand(candidate)) ? 1 : 0) + (sameSquares(candidate, b) >= 0.5 ? 1 : 0);
+        double penalty = 4 * near * same;
+        if (back <= PATTERN_GAP) {
+            Tags t = of(candidate);
+            for (Tag g : of(b).tags) {
+                if (PATTERNS.contains(g) && t.tags.contains(g)) {
+                    penalty += 25;
                 }
             }
         }
-        return LIKENESS_CAP * (1 - Math.exp(-penalty / LIKENESS_SCALE));
+        return penalty;
     }
 }

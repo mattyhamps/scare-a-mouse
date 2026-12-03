@@ -23,9 +23,17 @@
       <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Choco: its solver arranges the levels (Arranger). Pure Java, so it runs on any machine Java does (Matt's PC is
+         ARM, where Google's OR-Tools has no build). -->
+    <dependency>
+      <groupId>org.choco-solver</groupId>
+      <artifactId>choco-solver</artifactId>
+      <version>${choco.version}</version>
+    </dependency>
   </dependencies>
 
   <properties>
+    <choco.version>6.0.3</choco.version>
     <!-- set to "none" to run the builder test (see the surefire settings below) -->
     <builder.tests.excluded>builder</builder.tests.excluded>
     <!-- set to "none" to run FrontierSearchTest, which proves the quicker 4/5-animal search is right (slow;
@@ -53,6 +61,23 @@
                change, so it's skipped unless you ask for it: mvn verify -Dbuilder.tests.excluded=none -->
           <excludedGroups>${builder.tests.excluded},${frontier.tests.excluded}</excludedGroups>
         </configuration>
+      </plugin>
+      <!-- Copies Choco (and what it needs) to levels/target/lib, so the command line can use it:
+           java -cp "engine/target/classes;levels/target/classes;levels/target/lib/*" ... (":" instead of ";" off Windows) -->
+      <plugin>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>copy-libs</id>
+            <phase>package</phase>
+            <goals><goal>copy-dependencies</goal></goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <excludeGroupIds>io.github.mattyhamps</excludeGroupIds>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
