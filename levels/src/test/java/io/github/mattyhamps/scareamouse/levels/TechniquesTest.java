@@ -1,6 +1,7 @@
 package io.github.mattyhamps.scareamouse.levels;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mattyhamps.scareamouse.engine.Level;
@@ -40,6 +41,18 @@ class TechniquesTest {
         assertEquals(1, Difficulty.chainedPlacements(levels.get(198)));
         assertEquals(0, Difficulty.chainedPlacements(levels.get(189)));
         assertEquals(0, Difficulty.chainedPlacements(levels.get(25)));   // one elephant, nothing else
+    }
+
+    /**
+     * 352 "Holy Water" (Matt found it tough, 4 December 2026): the placed bear holds a dog still beside a board bear
+     * until a lion chases it off. 351's freeze is already on the board when the level opens.
+     */
+    @Test
+    void placedHoldCountsAPlacedAnimalKeepingABoardAnimalStill() throws Exception {
+        List<Level> levels = levels();
+        assertTrue(Difficulty.placedHold(levels.get(351)));
+        assertFalse(Difficulty.placedHold(levels.get(350)));
+        assertFalse(Difficulty.placedHold(levels.get(25)));
     }
 
     /**

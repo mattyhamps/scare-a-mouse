@@ -13,7 +13,8 @@ import java.util.Set;
  * How hard a level is to solve (not how much happens in it: that's {@link Interest}). What makes a
  * puzzle hard for a player: more animals to place, placements that don't touch anything already on the
  * board (stopping or steering a runner, putting a missing link back), placed animals set off by other
- * placed animals, tricks to see through, a long chain, and walls in the way.
+ * placed animals, placed animals that hold a board animal still, tricks to see through, a long chain, and walls in
+ * the way.
  */
 public final class Difficulty {
     private static final int[][] DIRS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
@@ -38,7 +39,43 @@ public final class Difficulty {
                 + (tags.tags.contains(Techniques.Tag.STANDOFF) ? 3.0 : 0)
                 + (tags.tags.contains(Techniques.Tag.CLEAR_PATH) ? 2.5 : 0)
                 + 1.5 * Math.max(0, tags.mouseTurns - 1)
-                + 1.5 * chainedPlacements(level);   // on top of the 3 such an animal usually gets as a blind placement
+                + 1.5 * chainedPlacements(level)   // on top of the 3 such an animal usually gets as a blind placement
+                + (placedHold(level) ? 3.0 : 0);
+    }
+
+    /**
+     * Whether one of the player's animals holds a board animal still: it goes beside an animal whose only other fear
+     * on the board is already next to it, so that animal is frozen instead of running, and it runs later (Matt,
+     * 4 December 2026, level 352 "Holy Water": the placed bear keeps a dog from running until a lion chases the bear
+     * off). The board shows that animal as one that runs at once, so the player has to see it mustn't yet; a freeze
+     * already on the board when the level opens shows itself. Worth a standoff. About 1 level in 25.
+     */
+    static boolean placedHold(Level level) {
+        List<List<SimResult.Snapshot>> frames = Simulator.record(level, level.solution).frames;
+        List<SimResult.Snapshot> start = frames.get(0);
+        int fixed = level.fixed.size();   // ids from here on are the placed animals
+        for (SimResult.Snapshot a : start) {
+            int fears = 0;
+            boolean placed = false;
+            for (int[] d : DIRS) {
+                for (SimResult.Snapshot o : start) {
+                    if (o.x == a.x + d[0] && o.y == a.y + d[1] && o.type == a.type.predator()) {
+                        fears++;
+                        placed |= o.id >= fixed;
+                    }
+                }
+            }
+            if (fears >= 2 && placed) {
+                for (int f = 1; f < frames.size(); f++) {
+                    SimResult.Snapshot now = frames.get(f).get(a.id);
+                    SimResult.Snapshot was = frames.get(f - 1).get(a.id);
+                    if (!now.gone && !was.gone && (now.x != was.x || now.y != was.y)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /**
