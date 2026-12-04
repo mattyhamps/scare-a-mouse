@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 3 December 2026._
+_Last updated: 4 December 2026._
 
 ## Done
 
@@ -57,7 +57,7 @@ _Last updated: 3 December 2026._
   and perfect timing each at the 60 allowed, wrong end first at 25, bodyguard 21, escort 19, the others 1-12. Rooms
   average 19.2 (Chapel), 19.3 (Secret passage), 19.2 (Map room), 20.0 (Armory), against 19.2, 19.7, 19.8, 20.3 before:
   fewer 4-animal levels made the middle rooms about 0.4 easier, and the Map room dips 0.1 below the Secret passage (fine, Matt).
-  10 flames (351, 357, 362, 379, 409, 410, 465, 479, 490, 492). Levels keep their slot's name and tip.
+  10 flames (351, 352, 357, 362, 379, 409, 465, 479, 490, 492, after the placed hold below). Levels keep their slot's name and tip.
   - The first pool came back with 14 thin or empty slots (4-animal recipes with walls, 30 minutes) and one machine
     that never started (Maven Central said Too Many Requests). Those were pooled again alone with up to an hour; 351,
     383 and 463 were still thin, so their walls were eased.
@@ -107,6 +107,14 @@ _Last updated: 3 December 2026._
   stretch of levels that can't be arranged together, or the limits that can't all hold. Choco's own search found no
   First floor order in 2 minutes; picking a slot at a time, the slots that failed most first, with restarts, did.
   The command line needs `levels/target/lib/*` on the classpath (Maven copies the solver there).
+- The difficulty score counts a placed hold (4 December 2026, Matt found 352 "Holy Water" tough but it had no flame):
+  one of your animals goes beside a board animal whose only other fear is already next to it, so it stays frozen
+  instead of running, and runs later. The board shows that animal as one that runs at once, so the player has to see
+  it mustn't yet; a freeze already on the board shows itself. +3, like a standoff (`Difficulty.placedHold`); about 1
+  level in 25 has one. 352 went from 21.5 (36th of 150) to 24.5 and takes 410's flame; 195, 580 and 673 take 131's,
+  615's and 774's. "Wrong end first" (25 per floor) stays unscored: it would have moved about 190 levels.
+  - Seen while looking: every Second floor flame is a 4-animal level (4 to place is worth 12, 3 is 8), so 3-animal
+    levels made harder with tricks rarely reach the flames. Worth watching on the floors above.
 - The difficulty score counts chained placements (2 December 2026): a placed animal that only runs because another
   placed animal set off or steered the run that reaches it (Matt needed a hint on 199 "Kitchen Clock", which scored
   like a mid-room level: the placed elephant turns a lion down into the placed bear). 1.5 each, on top of the 3 such an
