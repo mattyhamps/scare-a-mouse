@@ -1076,15 +1076,17 @@ public final class Techniques {
      */
     static final double PATTERN_SHARE = 1 / 6.0;
     /**
-     * Ping-pong and perfect timing are each in at most 2 in 5 of a floor's levels (60 of 150), and may come back to back.
-     * It was 1 in 3; Matt raised it on 2 December 2026 when 50 of 150 ran out arranging the First floor.
+     * Ping-pong and perfect timing are each in at most 13 in 30 of a floor's levels (65 of 150), and may come back to
+     * back. It was 1 in 3, then 2 in 5 when 50 of 150 ran out arranging the First floor (Matt, 2 December 2026); raised
+     * again on 4 December 2026 when the Third floor's pools, about half of them showing perfect timing, couldn't be
+     * arranged within 60 (65 was the smallest tried that could).
      */
-    static final double COMMON_PATTERN_SHARE = 2 / 5.0;
+    static final double COMMON_PATTERN_SHARE = 13 / 30.0;
     /**
      * Floors (index.html areas) built with the pattern rules ({@link #patternProblems}), checked by a test. Floors are
      * added as the castle is rebuilt from the Cellars; the levels built before these rules don't keep them.
      */
-    static final List<Integer> PATTERN_FLOORS = List.of(1, 2, 3);   // the Cellars (2 December 2026, room by room), the First and Second floors (3 December)
+    static final List<Integer> PATTERN_FLOORS = List.of(1, 2, 3, 4);   // the Cellars (2 December 2026, room by room), the First and Second floors (3 December), the Third floor (4 December)
 
     /** Whether a level shows a puzzle pattern (a rare one, or ping-pong or perfect timing). */
     public static boolean showsPattern(Tags t) {
