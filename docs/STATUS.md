@@ -50,6 +50,27 @@ _Last updated: 3 December 2026._
   (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
   took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
   nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
+- The Second floor (351-500) rebuilt with the pattern rules (3 December 2026), built then arranged like the First floor.
+  41 of its 102 four-animal slots became 3-animal ones made harder other ways (Matt: walls, standoffs, catches,
+  freeze-release, mouse turns, or a pattern asked for); their 4-animal recipes move up the castle like the First
+  floor's. 63 four-animal levels remain (85 with 3, 2 with 2). Every level but the breathers shows a pattern: ping-pong
+  and perfect timing each at the 60 allowed, wrong end first at 25, bodyguard 21, escort 19, the others 1-12. Rooms
+  average 19.2 (Chapel), 19.3 (Secret passage), 19.2 (Map room), 20.0 (Armory), against 19.2, 19.7, 19.8, 20.3 before:
+  fewer 4-animal levels made the middle rooms about 0.4 easier, and the Map room dips 0.1 below the Secret passage.
+  10 flames (351, 357, 362, 379, 409, 410, 465, 479, 490, 492). Levels keep their slot's name and tip.
+  - The first pool came back with 14 thin or empty slots (4-animal recipes with walls, 30 minutes) and one machine
+    that never started (Maven Central said Too Many Requests). Those were pooled again alone with up to an hour; 351,
+    383 and 463 were still thin, so their walls were eased.
+  - Then no order existed: 29 slots made a bodyguard in every pooled level (25 allowed), several within 3 of each other.
+    Two kinds of recipe always make one: an elephant with a stop (the breathers) and a waiting runner with a standoff.
+    18 recipes changed (the 8 stop breathers became catch breathers; 400, 421, 436, 443, 490 and 496 another kind; 373
+    no longer asks for an escort, since the cat recipe at 370 always has one), then 3 more (415, 452, 459) that were
+    squeezed between forced neighbours or repeated 454's style. 15 slots now force a bodyguard.
+  - `arrange` now says so first when a pattern is in every pooled level of more slots than the floor allows, or of two
+    slots within 3 levels (`Pool.forcedProblem`); before, the solver only named the first slot it couldn't fill, which
+    sent the search for a fix the wrong way.
+  - The Build levels workflow can re-pool a few slots of a bigger rebuild (`making`: the range being rebuilt, so the
+    old levels there don't count against the pattern limits; `arrange: false` skips arranging), and retries Maven once.
 - The Cellars (101-200) rebuilt with the pattern rules (1-2 December 2026). 23 recipes ask for a pattern the level
   maker can build on purpose (long way home, parked by a wall, wrong end first, melting wall, conga line, escort,
   bodyguard, double scare) and 3 are traffic jams; the rest show whatever pattern fits (a strict build refuses a level
@@ -470,9 +491,11 @@ _Last updated: 3 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
-them (see Done). Next: the Second floor (351-500) the same way (its recipes need trimming first), then the floors above
-(the Third floor takes the First floor's moved 4-animal recipes), and about 8 gentle Outside levels. Keep 6 per slot,
-longer timeouts for 4-animal slots, and boss recipes to 4 to place with one trick.
+them, and so is the Second floor (see Done). Next: the floors above (the Third floor takes the First and Second floors'
+moved 4-animal recipes), and about 8 gentle Outside levels. Keep 6 per slot, longer timeouts for 4-animal slots, and
+boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
+(an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
+often.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
