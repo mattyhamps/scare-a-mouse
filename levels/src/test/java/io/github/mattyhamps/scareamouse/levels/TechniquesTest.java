@@ -44,6 +44,24 @@ class TechniquesTest {
     }
 
     /**
+     * The turn tile lessons (501-510, Matt, 4 December 2026) are left out of the variety rules: their tags show nothing
+     * and the same style twice in a row is fine, while the level after them keeps the rules.
+     */
+    @Test
+    void lessonsAreLeftOutOfTheVarietyRules() throws Exception {
+        List<Level> levels = levels();
+        assertTrue(Recipe.forLevel(501).lesson() && Recipe.forLevel(510).lesson() && Recipe.forLevel(501).breather());
+        assertFalse(Recipe.forLevel(511).lesson());
+        Techniques.Tags a = Techniques.forRules(Techniques.of(levels.get(500)), 501);
+        Techniques.Tags b = Techniques.forRules(Techniques.of(levels.get(500)), 502);   // the same level again
+        assertTrue(a.lesson && a.tags.isEmpty());
+        assertEquals(null, Techniques.breaks(b, List.of(a), 30, 501));
+        assertEquals(null, Techniques.breaksPatterns(b, List.of(a), 150, true));
+        Techniques.Tags c = Techniques.forRules(Techniques.of(levels.get(500)), 511);
+        assertFalse(c.lesson);
+    }
+
+    /**
      * 352 "Holy Water" (Matt found it tough, 4 December 2026): the placed bear holds a dog still beside a board bear
      * until a lion chases it off. 351's freeze is already on the board when the level opens.
      */

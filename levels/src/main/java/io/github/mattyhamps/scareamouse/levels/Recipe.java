@@ -218,10 +218,30 @@ public final class Recipe {
         return r;
     }
 
-    /** A copy made from this recipe keeps the patterns it asks for and whether it is a breather. */
+    /**
+     * A lesson: one of the first easy levels of a new board piece (Matt, 4 December 2026: the turn tiles at 501-510).
+     * With one or two animals and one new piece they can't vary much, so the variety rules (repeat limits, the style
+     * rule and the pattern rules) leave them out: they count as showing nothing, like the Outside. Also a breather.
+     */
+    private boolean lesson;
+
+    /** Whether this level is a lesson. */
+    public boolean lesson() {
+        return lesson;
+    }
+
+    /** The same recipe, as a lesson (and a breather). */
+    public Recipe withLesson() {
+        Recipe r = withBreather();
+        r.lesson = true;
+        return r;
+    }
+
+    /** A copy made from this recipe keeps the patterns it asks for and whether it is a breather or a lesson. */
     private Recipe keep(Recipe copy) {
         copy.patterns = patterns();
         copy.breather = breather;
+        copy.lesson = lesson;
         return copy;
     }
 
@@ -940,16 +960,16 @@ public final class Recipe {
     private static Recipe thirdFloor(int n) {
         String newTiles = "New: turn tiles! An animal that runs onto one goes the way it points.";
         switch (n) {
-            case 501: return new Recipe(Animal.BEAR, 0, false, newTiles, Trick.PLAIN).withTurnTiles(1);
-            case 502: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 503: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 504: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 505: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 506: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 507: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withCatches(1).withTurnTiles(1);
-            case 508: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withTurnTiles(1);
-            case 509: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1);
-            case 510: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1).withTurnTiles(1);
+            case 501: return new Recipe(Animal.BEAR, 0, false, newTiles, Trick.PLAIN).withTurnTiles(1).withLesson();
+            case 502: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withTurnTiles(1).withLesson();
+            case 503: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withTurnTiles(1).withLesson();
+            case 504: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withTurnTiles(1).withLesson();
+            case 505: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN).withTurnTiles(1).withLesson();
+            case 506: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withTurnTiles(1).withLesson();
+            case 507: return new Recipe(Animal.LION, 0, false, "", Trick.PLAIN).withCatches(1).withTurnTiles(1).withLesson();
+            case 508: return new Recipe(Animal.LION, 1, false, "", Trick.PLAIN).withTurnTiles(1).withLesson();
+            case 509: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1).withLesson();
+            case 510: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withCatches(1).withTurnTiles(1).withLesson();
             // 511-650 (4 December 2026): the rebuilt Second floor's mix one floor up (the recipe of the level 150 before).
             // Its 4-animal slots that became 3-animal ones get their 4-animal recipe back, the First floor's 14 moved
             // 4-animal recipes go to the later rooms, and a turn tile is in about 1 level in 3, only on recipes without

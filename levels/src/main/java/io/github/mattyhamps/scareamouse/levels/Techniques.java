@@ -83,6 +83,8 @@ public final class Techniques {
         public int blind;
         public int mouseTurns;
         public double score;
+        /** A lesson's tags ({@link Recipe#lesson()}): the variety rules leave it out, so its tags are empty. */
+        public boolean lesson;
 
         @Override
         public String toString() {
@@ -100,6 +102,16 @@ public final class Techniques {
     public static Tags of(Level level) {
         Tags t = detect(level);
         t.score = Difficulty.score(level, t);
+        return t;
+    }
+
+    /** Level n's tags as the variety rules see them: a lesson's show nothing ({@link Recipe#lesson()}). Changes t. */
+    public static Tags forRules(Tags t, int n) {
+        Recipe r = Recipe.forLevel(n);
+        if (r != null && r.lesson()) {
+            t.tags.clear();
+            t.lesson = true;
+        }
         return t;
     }
 
@@ -909,7 +921,7 @@ public final class Techniques {
     public static List<String> limitProblems(List<Level> levels, int from, int to) {
         List<Tags> tags = new ArrayList<>();
         for (int n = from; n <= to; n++) {
-            tags.add(of(levels.get(n - 1)));
+            tags.add(forRules(of(levels.get(n - 1)), n));
         }
         List<String> out = new ArrayList<>();
         int count = tags.size();
@@ -944,7 +956,7 @@ public final class Techniques {
                         }
                     }
                 }
-                if (style(now).equals(style(then))) {
+                if (!now.lesson && !then.lesson && style(now).equals(style(then))) {
                     out.add((from + i) + " repeats the style of " + (from + i - back) + " (" + style(now) + ")");
                 }
             }
@@ -975,7 +987,7 @@ public final class Techniques {
                     }
                 }
             }
-            if (back <= STYLE_GAP && style(then).equals(style(t))) {
+            if (back <= STYLE_GAP && !t.lesson && !then.lesson && style(then).equals(style(t))) {
                 return "style " + style(t) + " was " + back + " level(s) back";
             }
         }
@@ -1007,7 +1019,7 @@ public final class Techniques {
         Map<Tag, Integer> recent = new LinkedHashMap<>();
         for (int back = 1; back <= n; back++) {
             Tags then = of(before.get(n - back));
-            if (back <= STYLE_GAP && style(then).equals(style(t))) {
+            if (back <= STYLE_GAP && !t.lesson && !then.lesson && style(then).equals(style(t))) {
                 penalty += 100;
             }
             for (Tag g : t.tags) {
@@ -1099,7 +1111,7 @@ public final class Techniques {
         List<String> out = new ArrayList<>();
         List<Tags> tags = new ArrayList<>();
         for (int n = from; n <= to; n++) {
-            tags.add(of(levels.get(n - 1)));
+            tags.add(forRules(of(levels.get(n - 1)), n));
         }
         Map<Tag, Integer> uses = new LinkedHashMap<>();
         for (int i = 0; i < tags.size(); i++) {

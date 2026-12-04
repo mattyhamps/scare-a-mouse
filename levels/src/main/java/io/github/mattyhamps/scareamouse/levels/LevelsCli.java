@@ -569,7 +569,7 @@ public final class LevelsCli {
         }
         List<Techniques.Tags> before = new ArrayList<>();
         for (int k = room.start; k < n && k <= levels.size(); k++) {
-            before.add(Techniques.of(levels.get(k - 1)));
+            before.add(Techniques.forRules(Techniques.of(levels.get(k - 1)), k));
         }
         int size = room.end - room.start + 1;
         // the pattern limits count over the whole floor (Matt, 2 December 2026; the Cellars keep their rooms), the other
@@ -577,7 +577,7 @@ public final class LevelsCli {
         Techniques.Room floor = Techniques.patternScope(Paths.get("web/src/main/webapp/index.html"), n);
         List<Techniques.Tags> floorBefore = new ArrayList<>();
         for (int k = floor.start; k < n && k <= levels.size(); k++) {
-            floorBefore.add(Techniques.of(levels.get(k - 1)));
+            floorBefore.add(Techniques.forRules(Techniques.of(levels.get(k - 1)), k));
         }
         final int floorSize = floor.end - floor.start + 1;
         java.util.Set<Techniques.Tag> must = java.util.EnumSet.noneOf(Techniques.Tag.class);
@@ -634,8 +634,12 @@ public final class LevelsCli {
         final int roomSize = size;
         final int roomStart = room.start;
         return l -> {
-            Techniques.Tags t = Techniques.of(l);
-            if (!t.tags.containsAll(must) || !t.tags.containsAll(wanted) || Techniques.breaks(t, before, roomSize, roomStart) != null) {
+            Techniques.Tags raw = Techniques.of(l);
+            if (!raw.tags.containsAll(must) || !raw.tags.containsAll(wanted)) {
+                return false;
+            }
+            Techniques.Tags t = Techniques.forRules(raw, n);
+            if (Techniques.breaks(t, before, roomSize, roomStart) != null) {
                 return false;
             }
             if (Techniques.breaksPatterns(t, floorBefore, floorSize, recipe.breather()) != null) {

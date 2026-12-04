@@ -79,8 +79,8 @@ final class Arranger {
     static Result solve(List<Level> levels, int from, List<List<Choice>> slots, double seconds) throws IOException {
         int to = from + slots.size() - 1;
         List<Techniques.Tags> fixed = new ArrayList<>();
-        for (Level l : levels) {
-            fixed.add(Techniques.of(l));
+        for (int k = 1; k <= levels.size(); k++) {
+            fixed.add(Techniques.forRules(Techniques.of(levels.get(k - 1)), k));
         }
 
         // Rules on one level: the levels outside the range stay, so a choice that breaks a rule with one of them (or
