@@ -64,7 +64,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B -q -pl levels -am package -DskipTests || (sleep 60 && mvn -B -q -pl levels -am package -DskipTests)   # Maven Central sometimes says Too Many Requests
+      # Maven Central sometimes refuses downloads when 20 machines start at once: try up to 4 times, waiting longer
+      # each time, with a random spread so the machines don't all retry together.
+      - run: for i in 1 2 3 4; do mvn -B -q -pl levels -am package -DskipTests && exit 0; sleep $((60 * i + RANDOM % 60)); done; exit 1
         if: inputs.method == 'rooms'
       - name: Split the levels between the machines
         id: split
@@ -94,7 +96,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B -q -pl levels -am package -DskipTests || (sleep 60 && mvn -B -q -pl levels -am package -DskipTests)   # Maven Central sometimes says Too Many Requests
+      # Maven Central sometimes refuses downloads when 20 machines start at once: try up to 4 times, waiting longer
+      # each time, with a random spread so the machines don't all retry together.
+      - run: for i in 1 2 3 4; do mvn -B -q -pl levels -am package -DskipTests && exit 0; sleep $((60 * i + RANDOM % 60)); done; exit 1
       - name: Pool for levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
         if: inputs.method == 'pool'
         timeout-minutes: 335   # stops in time to save the slots already pooled
@@ -137,7 +141,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: mvn -B -q -pl levels -am package -DskipTests || (sleep 60 && mvn -B -q -pl levels -am package -DskipTests)   # Maven Central sometimes says Too Many Requests
+      # Maven Central sometimes refuses downloads when 20 machines start at once: try up to 4 times, waiting longer
+      # each time, with a random spread so the machines don't all retry together.
+      - run: for i in 1 2 3 4; do mvn -B -q -pl levels -am package -DskipTests && exit 0; sleep $((60 * i + RANDOM % 60)); done; exit 1
       - uses: actions/download-artifact@v8
         with:
           path: shards
