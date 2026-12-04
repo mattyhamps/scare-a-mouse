@@ -67,4 +67,19 @@ class PoolTest {
         assertNotNull(a.problem);
         assertTrue(a.problem.contains("levels 165-167 can't be arranged together"), a.problem);
     }
+
+    /** Two nearby slots whose every level shows the same rare pattern are named before the solver runs. */
+    @Test
+    void arrangeNamesARarePatternForcedTooClose(@TempDir Path dir) throws Exception {
+        List<Level> levels = levels();
+        int n = 201;
+        while (Techniques.of(levels.get(n - 1)).tags.stream().noneMatch(Techniques.PATTERNS::contains)) {
+            n++;
+        }
+        pool(dir, 240, levels.get(n - 1));
+        pool(dir, 241, levels.get(n - 1));
+        Pool.Arranged a = Pool.arrange(levels, 240, 241, dir, 60, dir.resolve("seeds.txt"), false);
+        assertNotNull(a.problem);
+        assertTrue(a.problem.contains("is in every pooled level of both 240 and 241"), a.problem);
+    }
 }

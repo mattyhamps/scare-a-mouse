@@ -151,6 +151,10 @@ final class Pool {
             }
             slots.add(choices);
         }
+        String forced = forcedProblem(levels, from, slots);
+        if (forced != null) {
+            return new Arranged(null, forced);
+        }
         Arranger.Result r = Arranger.solve(levels, from, slots, seconds);
         if (r.problem != null) {
             return new Arranged(null, r.problem);
@@ -181,6 +185,69 @@ final class Pool {
             }
         }
         return new Arranged(new ArrayList<>(cur.subList(from - 1, to)), null);
+    }
+
+    /**
+     * A plain reason the slots can't be arranged, found before the solver runs, or null: a pattern that every pooled
+     * level of too many slots shows (more than its pattern scope allows, counting the scope's levels outside the
+     * range), or a rare pattern that every pooled level of two slots within {@link Techniques#PATTERN_GAP} shows. A
+     * recipe that makes the same pattern every time causes this (the Second floor, 3 December 2026: 29 slots always
+     * made a bodyguard, 25 allowed), and the solver's own message only names the first slot it couldn't fill.
+     */
+    static String forcedProblem(List<Level> levels, int from, List<List<Arranger.Choice>> slots) throws IOException {
+        java.util.Map<Integer, Set<Techniques.Tag>> always = new java.util.TreeMap<>();
+        for (int i = 0; i < slots.size(); i++) {
+            Set<Techniques.Tag> all = null;
+            for (Arranger.Choice c : slots.get(i)) {
+                Set<Techniques.Tag> t = EnumSet.noneOf(Techniques.Tag.class);
+                for (Techniques.Tag g : Techniques.of(c.level).tags) {
+                    if (Techniques.PATTERNS.contains(g) || Techniques.COMMON_PATTERNS.contains(g)) {
+                        t.add(g);
+                    }
+                }
+                if (all == null) {
+                    all = t;
+                } else {
+                    all.retainAll(t);
+                }
+            }
+            always.put(from + i, all);
+        }
+        int to = from + slots.size() - 1;
+        for (int n = from; n <= to; n++) {
+            Techniques.Room scope = scopeOf(n);
+            if (n != from && scope.start != n) {
+                continue;
+            }
+            Set<Techniques.Tag> patterns = EnumSet.copyOf(Techniques.PATTERNS);
+            patterns.addAll(Techniques.COMMON_PATTERNS);
+            for (Techniques.Tag g : patterns) {
+                List<Integer> where = new ArrayList<>();
+                int outside = 0;
+                for (int k = scope.start; k <= scope.end; k++) {
+                    if (k >= from && k <= to) {
+                        if (always.get(k).contains(g)) {
+                            where.add(k);
+                        }
+                    } else if (k <= levels.size() && Techniques.of(levels.get(k - 1)).tags.contains(g)) {
+                        outside++;
+                    }
+                }
+                int most = Techniques.mostShowing(g, scope.end - scope.start + 1);
+                if (where.size() + outside > most) {
+                    return g.label + " is in every pooled level of " + where.size() + " slots " + where
+                            + (outside > 0 ? " (and " + outside + " levels outside the range)" : "") + ", but levels "
+                            + scope.start + "-" + scope.end + " may show it at most " + most + " times: change some of those recipes";
+                }
+                for (int j = 1; j < where.size() && Techniques.PATTERNS.contains(g); j++) {
+                    if (where.get(j) - where.get(j - 1) <= Techniques.PATTERN_GAP) {
+                        return g.label + " is in every pooled level of both " + where.get(j - 1) + " and " + where.get(j)
+                                + ", closer than " + (Techniques.PATTERN_GAP + 1) + " levels apart: change one of those recipes";
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Once every slot is filled: where a room breaks its repeat limits or a pattern scope its pattern rules. */
