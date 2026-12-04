@@ -78,7 +78,7 @@ final class Pool {
             }
             long start = System.currentTimeMillis();
             List<ChainBuilder.Built> found = ChainBuilder.findAll(recipe, name, slot * 1000L + 7919, threads, per, timeout,
-                    l -> fits(l, recipe, slot) && java.util.Collections.disjoint(Techniques.of(l).tags, usedUp)
+                    l -> fits(l, recipe, slot) && java.util.Collections.disjoint(Techniques.forRules(Techniques.of(l), slot).tags, usedUp)
                             && Duplicates.twin(levels, l, slot) <= 0);
             List<Level> out = new ArrayList<>();
             StringBuilder seeds = new StringBuilder();
@@ -101,7 +101,7 @@ final class Pool {
         java.util.Map<Techniques.Tag, Integer> uses = new java.util.EnumMap<>(Techniques.Tag.class);
         for (int k = scope.start; k <= Math.min(scope.end, levels.size()); k++) {
             if (k < from || k > to) {
-                for (Techniques.Tag g : Techniques.of(levels.get(k - 1)).tags) {
+                for (Techniques.Tag g : Techniques.forRules(Techniques.of(levels.get(k - 1)), k).tags) {
                     uses.merge(g, 1, Integer::sum);
                 }
             }
@@ -144,7 +144,9 @@ final class Pool {
             List<Arranger.Choice> choices = new ArrayList<>();
             for (int i = 0; i < pool.size(); i++) {
                 String[] s = i < seedLines.size() ? seedLines.get(i).trim().split(" ") : new String[] {"0", "0"};
-                choices.add(new Arranger.Choice(pool.get(i), Long.parseLong(s[0]), Integer.parseInt(s[1])));
+                Arranger.Choice c = new Arranger.Choice(pool.get(i), Long.parseLong(s[0]), Integer.parseInt(s[1]));
+                Techniques.forRules(c.tags, n);
+                choices.add(c);
             }
             if (choices.isEmpty()) {
                 return new Arranged(null, "the pool for level " + n + " is empty: build it again with a longer timeout");
@@ -200,7 +202,7 @@ final class Pool {
             Set<Techniques.Tag> all = null;
             for (Arranger.Choice c : slots.get(i)) {
                 Set<Techniques.Tag> t = EnumSet.noneOf(Techniques.Tag.class);
-                for (Techniques.Tag g : Techniques.of(c.level).tags) {
+                for (Techniques.Tag g : c.tags.tags) {
                     if (Techniques.PATTERNS.contains(g) || Techniques.COMMON_PATTERNS.contains(g)) {
                         t.add(g);
                     }
@@ -229,7 +231,7 @@ final class Pool {
                         if (always.get(k).contains(g)) {
                             where.add(k);
                         }
-                    } else if (k <= levels.size() && Techniques.of(levels.get(k - 1)).tags.contains(g)) {
+                    } else if (k <= levels.size() && Techniques.forRules(Techniques.of(levels.get(k - 1)), k).tags.contains(g)) {
                         outside++;
                     }
                 }

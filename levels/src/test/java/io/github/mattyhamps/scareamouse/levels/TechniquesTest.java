@@ -44,6 +44,24 @@ class TechniquesTest {
     }
 
     /**
+     * The turn tile lessons (501-510, Matt, 4 December 2026) are left out of the variety rules: their tags show nothing
+     * and the same style twice in a row is fine, while the level after them keeps the rules.
+     */
+    @Test
+    void lessonsAreLeftOutOfTheVarietyRules() throws Exception {
+        List<Level> levels = levels();
+        assertTrue(Recipe.forLevel(501).lesson() && Recipe.forLevel(510).lesson() && Recipe.forLevel(501).breather());
+        assertFalse(Recipe.forLevel(511).lesson());
+        Techniques.Tags a = Techniques.forRules(Techniques.of(levels.get(500)), 501);
+        Techniques.Tags b = Techniques.forRules(Techniques.of(levels.get(500)), 502);   // the same level again
+        assertTrue(a.lesson && a.tags.isEmpty());
+        assertEquals(null, Techniques.breaks(b, List.of(a), 30, 501));
+        assertEquals(null, Techniques.breaksPatterns(b, List.of(a), 150, true));
+        Techniques.Tags c = Techniques.forRules(Techniques.of(levels.get(500)), 511);
+        assertFalse(c.lesson);
+    }
+
+    /**
      * 352 "Holy Water" (Matt found it tough, 4 December 2026): the placed bear holds a dog still beside a board bear
      * until a lion chases it off. 351's freeze is already on the board when the level opens.
      */
@@ -138,11 +156,11 @@ class TechniquesTest {
         List<String> p = Techniques.patternProblems(room, 1, 6, n -> false);
         assertTrue(p.contains("3 repeats melting wall from 1"), p.toString());
         assertTrue(p.contains("4 shows no pattern (and isn't a breather)"), p.toString());
-        // a room of 6: a rare pattern at most once; ping-pong in at most 2 in 5 (3 of these 6, so 2 of 5 below)
+        // a room of 6: a rare pattern at most once; ping-pong in at most 13 in 30 (3 of these 6, and 3 of 5 below)
         assertTrue(p.contains("melting wall in 2 levels (at most 1)"), p.toString());
         assertTrue(p.stream().noneMatch(s -> s.startsWith("ping-pong in ")), p.toString());
         p = Techniques.patternProblems(List.of(pingPong, pingPong, pingPong, pingPong, pingPong), 1, 5, n -> false);
-        assertTrue(p.contains("ping-pong in 5 levels (at most 2)"), p.toString());
+        assertTrue(p.contains("ping-pong in 5 levels (at most 3)"), p.toString());
         // a breather may be plain, and ping-pong may come back to back
         p = Techniques.patternProblems(List.of(pingPong, pingPong, plain), 1, 3, n -> n == 3);
         assertEquals(List.of(), p.stream().filter(s -> !s.contains(" levels (at most")).toList());
