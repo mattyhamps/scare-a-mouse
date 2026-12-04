@@ -991,7 +991,7 @@ public final class Recipe {
             case 524: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place again (it moved up from 374)
             case 525: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // like 375
             case 526: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withWalls(1, 3); // like 376
-            case 527: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // like 377
+            case 527: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // 377's standoff made a bodyguard every time, beside 526's
             case 528: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1).withTurnTiles(1).withBreather(); // like 378, turn tile
             case 529: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // like 379; walls, herrings, decoys and turn tiles were too slow with 4 to place
             case 530: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1).withBreather(); // like 380
@@ -1076,7 +1076,7 @@ public final class Recipe {
             case 609: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place again (it moved up from 459); a freeze-release, since plain 4 to place is easy
             case 610: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place (it moved up from 300 on the First floor); a freeze-release, since plain 4 to place is easy
             case 611: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4).withHerrings(1, 0); // like 461
-            case 612: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1).withTurnTiles(1).withBreather(); // like 462, turn tile
+            case 612: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withCatches(1).withBreather(); // like 462; no turn tile, so it isn't the same style as 608
             case 613: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place (it moved up from 309 on the First floor)
             case 614: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1).withBreather(); // like 464
             case 615: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // like 465; walls, herrings, decoys and turn tiles were too slow with 4 to place
