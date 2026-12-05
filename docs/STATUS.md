@@ -56,6 +56,25 @@ _Last updated: 5 December 2026._
   dependency plugin), so every level, builder and build job downloaded those again. Now one `deps` job per workflow
   fills a cache of everything (only when a pom.xml changed, up to 4 tries) and the other jobs restore it and run Maven
   offline (`.github/actions/maven`).
+- The Third floor (501-650) rebuilt with the pattern rules (4 December 2026), built then arranged like the floors below.
+  501-510 teach the turn tiles (6 with one animal, then 4 easy ones); after that its recipes are the Second floor's
+  one floor up, with the 41 slots that went to 3 animals there back at 4, and the First floor's 14 moved 4-animal
+  recipes in the Toy room, Hall of mirrors, Bathhouse and Trophy room. 103 levels with 4 to place, 35 with 3, 12 with
+  1-2; turn tiles in 42 levels, every 3 or more. Rooms average 15.4 (Guard room, its lessons are easy), 20.6 (Toy
+  room), 20.5 (Hall of mirrors), 20.7 (Bathhouse), 22.0 (Trophy room), against `plan`'s 16.7, 20.4, 20.5, 20.6, 21.5.
+  Ping-pong and perfect timing at the 65 allowed, wrong end first 19, bodyguard and conga line 12, escort 10, the
+  others 1-9. 10 flames (525, 535, 558, 567, 572, 586, 615, 617, 640, 646). Levels keep their slot's name and tip.
+  - Lessons of a new board piece (`Recipe.withLesson`, here 501-510) are left out of the variety rules (Matt): a
+    one-animal turn-tile level can't help showing wrong end first or the same style as its neighbours.
+  - Ping-pong and perfect timing may now each be in 13 in 30 of a floor's levels (65 of 150, was 60): about half the
+    Third floor's pooled levels show perfect timing, and no order existed within 60 (none in 30 minutes; 65, 68 and
+    75 each arranged within 7). A looser rare-pattern limit didn't help. The floors below are within 60 and keep it.
+  - `LevelsCli plan` estimates a turn-tile recipe nobody has built yet from the same recipe without tiles, plus
+    about 1.1 a turn tile (measured on 31 built levels).
+  - The probe found 13 recipes with walls, herrings or decoys too slow to build at 4 animals; those were stripped,
+    7 plain 3-elephant recipes became freeze-release ones, and 527 and 612 changed so they don't clash with 526 and 608.
+  - Maven Central refused downloads (Too Many Requests) on some of the 20 build machines: 543 failed every try and was
+    pooled locally (fixed since: see the Maven entry above).
 - The Second floor (351-500) rebuilt with the pattern rules (3 December 2026), built then arranged like the First floor.
   41 of its 102 four-animal slots became 3-animal ones made harder other ways (Matt: walls, standoffs, catches,
   freeze-release, mouse turns, or a pattern asked for); their 4-animal recipes move up the castle like the First
@@ -505,17 +524,16 @@ _Last updated: 5 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
-them, and so is the Second floor (see Done). Next: the floors above (the Third floor takes the First and Second floors'
-moved 4-animal recipes), and about 8 gentle Outside levels. Keep 6 per slot, longer timeouts for 4-animal slots, and
+them, and so are the Second and Third floors (see Done). Next: the Fourth floor (651-800, from `Recipe.oldSecondFloor`,
+taking the First and Second floors' moved 4-animal recipes not used on the Third), and about 8 gentle Outside levels.
+Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
 often.
 
 **The restructure of the start of the game (Matt, 28 November 2026)**, one pull request per stage, each from `main`:
 the Outside (#72), cheese from 101 (#73), quicker CI (#74), faster level building (#76) and the Cellars and First
-floor (#75) and the Second floor (#77) are merged. Next, after the plan above: the Third floor (501-650) with turn tiles in
-a quarter to a third of its levels, a very short dip then a quick climb back to the ramp (Matt), planned with
-`LevelsCli plan` and built with the Build levels workflow. Matt asked to pause after the Second floor.
+floor (#75) and the Second floor (#77) are merged, and the Third floor is rebuilt with turn tiles (see Done).
 Then the rest of the harder castle (`docs/HARDER_CASTLE.md`), and the App Store steps (`docs/APP_STORE.md`, next is
 step 2, Capacitor).
 

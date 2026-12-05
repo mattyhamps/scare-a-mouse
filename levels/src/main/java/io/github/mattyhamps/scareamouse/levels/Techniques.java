@@ -83,6 +83,8 @@ public final class Techniques {
         public int blind;
         public int mouseTurns;
         public double score;
+        /** A lesson's tags ({@link Recipe#lesson()}): the variety rules leave it out, so its tags are empty. */
+        public boolean lesson;
 
         @Override
         public String toString() {
@@ -100,6 +102,16 @@ public final class Techniques {
     public static Tags of(Level level) {
         Tags t = detect(level);
         t.score = Difficulty.score(level, t);
+        return t;
+    }
+
+    /** Level n's tags as the variety rules see them: a lesson's show nothing ({@link Recipe#lesson()}). Changes t. */
+    public static Tags forRules(Tags t, int n) {
+        Recipe r = Recipe.forLevel(n);
+        if (r != null && r.lesson()) {
+            t.tags.clear();
+            t.lesson = true;
+        }
         return t;
     }
 
@@ -909,7 +921,7 @@ public final class Techniques {
     public static List<String> limitProblems(List<Level> levels, int from, int to) {
         List<Tags> tags = new ArrayList<>();
         for (int n = from; n <= to; n++) {
-            tags.add(of(levels.get(n - 1)));
+            tags.add(forRules(of(levels.get(n - 1)), n));
         }
         List<String> out = new ArrayList<>();
         int count = tags.size();
@@ -944,7 +956,7 @@ public final class Techniques {
                         }
                     }
                 }
-                if (style(now).equals(style(then))) {
+                if (!now.lesson && !then.lesson && style(now).equals(style(then))) {
                     out.add((from + i) + " repeats the style of " + (from + i - back) + " (" + style(now) + ")");
                 }
             }
@@ -975,7 +987,7 @@ public final class Techniques {
                     }
                 }
             }
-            if (back <= STYLE_GAP && style(then).equals(style(t))) {
+            if (back <= STYLE_GAP && !t.lesson && !then.lesson && style(then).equals(style(t))) {
                 return "style " + style(t) + " was " + back + " level(s) back";
             }
         }
@@ -1007,7 +1019,7 @@ public final class Techniques {
         Map<Tag, Integer> recent = new LinkedHashMap<>();
         for (int back = 1; back <= n; back++) {
             Tags then = of(before.get(n - back));
-            if (back <= STYLE_GAP && style(then).equals(style(t))) {
+            if (back <= STYLE_GAP && !t.lesson && !then.lesson && style(then).equals(style(t))) {
                 penalty += 100;
             }
             for (Tag g : t.tags) {
@@ -1064,15 +1076,17 @@ public final class Techniques {
      */
     static final double PATTERN_SHARE = 1 / 6.0;
     /**
-     * Ping-pong and perfect timing are each in at most 2 in 5 of a floor's levels (60 of 150), and may come back to back.
-     * It was 1 in 3; Matt raised it on 2 December 2026 when 50 of 150 ran out arranging the First floor.
+     * Ping-pong and perfect timing are each in at most 13 in 30 of a floor's levels (65 of 150), and may come back to
+     * back. It was 1 in 3, then 2 in 5 when 50 of 150 ran out arranging the First floor (Matt, 2 December 2026); raised
+     * again on 4 December 2026 when the Third floor's pools, about half of them showing perfect timing, couldn't be
+     * arranged within 60 (65 was the smallest tried that could).
      */
-    static final double COMMON_PATTERN_SHARE = 2 / 5.0;
+    static final double COMMON_PATTERN_SHARE = 13 / 30.0;
     /**
      * Floors (index.html areas) built with the pattern rules ({@link #patternProblems}), checked by a test. Floors are
      * added as the castle is rebuilt from the Cellars; the levels built before these rules don't keep them.
      */
-    static final List<Integer> PATTERN_FLOORS = List.of(1, 2, 3);   // the Cellars (2 December 2026, room by room), the First and Second floors (3 December)
+    static final List<Integer> PATTERN_FLOORS = List.of(1, 2, 3, 4);   // the Cellars (2 December 2026, room by room), the First and Second floors (3 December), the Third floor (4 December)
 
     /** Whether a level shows a puzzle pattern (a rare one, or ping-pong or perfect timing). */
     public static boolean showsPattern(Tags t) {
@@ -1099,7 +1113,7 @@ public final class Techniques {
         List<String> out = new ArrayList<>();
         List<Tags> tags = new ArrayList<>();
         for (int n = from; n <= to; n++) {
-            tags.add(of(levels.get(n - 1)));
+            tags.add(forRules(of(levels.get(n - 1)), n));
         }
         Map<Tag, Integer> uses = new LinkedHashMap<>();
         for (int i = 0; i < tags.size(); i++) {

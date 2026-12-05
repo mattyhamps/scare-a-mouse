@@ -338,8 +338,8 @@ public final class LevelsCli {
 
     /**
      * Estimates the difficulty ({@link Difficulty#score}) of each level in FROM..TO from its recipe, before it is built:
-     * the average of the 10x10 levels outside FROM..TO built with the same kind of recipe, or failing that the same
-     * hand size and walls or not. Prints each room's average (and each level's estimate with --each).
+     * the average of the 10x10 levels outside FROM..TO built with the same kind of recipe, or for a recipe with a turn
+     * tile, the same kind without it plus what a tile adds on average, or failing that the same hand size and walls or not. Prints each room's average (and each level's estimate with --each).
      */
     private static void plan(List<Level> levels, int from, int to, boolean each) throws IOException {
         java.util.Map<String, double[]> byKey = new java.util.HashMap<>();
@@ -360,6 +360,22 @@ public final class LevelsCli {
             byShape.get(shape(r))[0] += s;
             byShape.get(shape(r))[1]++;
         }
+        // A turn tile's recipe kind may not be built yet: estimate it from the same recipe without the tile, plus what a
+        // tile adds on average where both kinds are built.
+        double lift = 0;
+        int lifts = 0;
+        for (int n = Recipe.TEACHING_END + 1; n <= levels.size(); n++) {
+            Recipe r = (n >= from && n <= to) || Recipe.sizeForLevel(n) != 10 ? null : Recipe.forLevel(n);
+            double[] without = r == null || r.turnTiles == 0 ? null : byKey.get(r.withTurnTiles(0).key());
+            if (without != null) {
+                lift += Difficulty.score(levels.get(n - 1)) - without[0] / without[1];
+                lifts++;
+            }
+        }
+        double turnLift = lifts > 0 ? lift / lifts : 0;
+        if (each) {
+            System.out.printf("A turn tile adds about %.1f (%d built levels)%n", turnLift, lifts);
+        }
         List<Techniques.Room> rooms = Techniques.rooms(Paths.get("web/src/main/webapp/index.html"), levels.size());
         double floorSum = 0;
         int floorCount = 0;
@@ -372,10 +388,13 @@ public final class LevelsCli {
                     continue;
                 }
                 double[] k = byKey.get(r.key());
+                double[] without = k == null && r.turnTiles > 0 ? byKey.get(r.withTurnTiles(0).key()) : null;
                 double[] sh = byShape.get(shape(r));
-                double est = k != null ? k[0] / k[1] : sh != null ? sh[0] / sh[1] : Double.NaN;
+                double est = k != null ? k[0] / k[1] : without != null ? without[0] / without[1] + turnLift
+                        : sh != null ? sh[0] / sh[1] : Double.NaN;
                 if (each) {
-                    System.out.printf("  %d  %5.1f  %s%s%n", n, est, k != null ? "" : sh != null ? "(by hand size) " : "(no estimate) ", r.key());
+                    System.out.printf("  %d  %5.1f  %s%s%n", n, est, k != null ? "" : without != null ? "(same without the tile, plus a tile) "
+                            : sh != null ? "(by hand size) " : "(no estimate) ", r.key());
                 }
                 if (!Double.isNaN(est)) {
                     sum += est;
@@ -550,7 +569,7 @@ public final class LevelsCli {
         }
         List<Techniques.Tags> before = new ArrayList<>();
         for (int k = room.start; k < n && k <= levels.size(); k++) {
-            before.add(Techniques.of(levels.get(k - 1)));
+            before.add(Techniques.forRules(Techniques.of(levels.get(k - 1)), k));
         }
         int size = room.end - room.start + 1;
         // the pattern limits count over the whole floor (Matt, 2 December 2026; the Cellars keep their rooms), the other
@@ -558,7 +577,7 @@ public final class LevelsCli {
         Techniques.Room floor = Techniques.patternScope(Paths.get("web/src/main/webapp/index.html"), n);
         List<Techniques.Tags> floorBefore = new ArrayList<>();
         for (int k = floor.start; k < n && k <= levels.size(); k++) {
-            floorBefore.add(Techniques.of(levels.get(k - 1)));
+            floorBefore.add(Techniques.forRules(Techniques.of(levels.get(k - 1)), k));
         }
         final int floorSize = floor.end - floor.start + 1;
         java.util.Set<Techniques.Tag> must = java.util.EnumSet.noneOf(Techniques.Tag.class);
@@ -615,8 +634,12 @@ public final class LevelsCli {
         final int roomSize = size;
         final int roomStart = room.start;
         return l -> {
-            Techniques.Tags t = Techniques.of(l);
-            if (!t.tags.containsAll(must) || !t.tags.containsAll(wanted) || Techniques.breaks(t, before, roomSize, roomStart) != null) {
+            Techniques.Tags raw = Techniques.of(l);
+            if (!raw.tags.containsAll(must) || !raw.tags.containsAll(wanted)) {
+                return false;
+            }
+            Techniques.Tags t = Techniques.forRules(raw, n);
+            if (Techniques.breaks(t, before, roomSize, roomStart) != null) {
                 return false;
             }
             if (Techniques.breaksPatterns(t, floorBefore, floorSize, recipe.breather()) != null) {
