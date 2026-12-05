@@ -7,6 +7,7 @@ name: Build, test and publish
 # All are folders on the gh-pages branch (Settings > Pages > Deploy from a branch: gh-pages).
 #
 # The jobs, so the preview comes quickly and the slow tests run alongside:
+#   deps     downloads the Maven libraries once, only when a pom.xml changed; the jobs below use its cache offline.
 #   site     compiles, runs the physics tests, builds the site and checks the compiled JavaScript engine.
 #   preview  publishes a pull request's preview as soon as "site" passes.
 #   levels   checks the levels (LevelsTest, TechniquesTest), split over 4 jobs. Only levels that changed are
@@ -77,21 +78,29 @@ jobs:
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "Builder test: $builder. Frontier test: $frontier. Every level checked: $full."
 
-  # Compiles everything, runs the physics tests, then TeaVM compiles the engine to web/target/site/js/engine.js,
-  # and the same physics fixtures and all levels run through the compiled JavaScript, so a TeaVM problem can't
-  # reach a preview or the live site.
-  site:
+  # Fills this repository's cache of Maven libraries if a pom.xml changed (see .github/actions/maven), so the jobs
+  # below run offline and never ask Maven Central, which refuses when many machines ask at once.
+  deps:
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: ./.github/actions/maven
         with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+          download: 'true'
+
+  # Compiles everything, runs the physics tests, then TeaVM compiles the engine to web/target/site/js/engine.js,
+  # and the same physics fixtures and all levels run through the compiled JavaScript, so a TeaVM problem can't
+  # reach a preview or the live site.
+  site:
+    needs: deps
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/maven
       - name: Build the site and run the physics tests
-        run: mvn -B verify -pl engine,web
+        run: mvn -B -o verify -pl engine,web
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -103,7 +112,7 @@ jobs:
           path: web/target/site
 
   levels:
-    needs: changes
+    needs: [changes, deps]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -111,11 +120,7 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+      - uses: ./.github/actions/maven
       # The fingerprints of levels that passed (see Fingerprints.java). Pull requests start from main's.
       - name: Restore the fingerprints of levels that passed
         uses: actions/cache/restore@v6
@@ -124,7 +129,7 @@ jobs:
           key: level-fingerprints-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: level-fingerprints-${{ matrix.shard }}-
       - name: Check the levels (part ${{ matrix.shard }} of 4)
-        run: mvn -B verify -pl levels -am -Dtest.shard=${{ matrix.shard }}/4 -Dlevels.full=${{ needs.changes.outputs.full }}
+        run: mvn -B -o verify -pl levels -am -Dtest.shard=${{ matrix.shard }}/4 -Dlevels.full=${{ needs.changes.outputs.full }}
       # Saved even when a level fails: the file only lists levels that passed.
       - name: Save the fingerprints
         if: always()
@@ -134,7 +139,7 @@ jobs:
           key: level-fingerprints-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   builder:
-    needs: changes
+    needs: [changes, deps]
     if: needs.changes.outputs.builder == 'true'
     runs-on: ubuntu-latest
     strategy:
@@ -143,16 +148,12 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+      - uses: ./.github/actions/maven
       - name: Build every kind of recipe (part ${{ matrix.shard }} of 3)
-        run: mvn -B test -pl levels -am -Dgroups=builder -Dbuilder.tests.excluded=none -Dsurefire.failIfNoSpecifiedTests=false -Dtest.shard=${{ matrix.shard }}/3
+        run: mvn -B -o test -pl levels -am -Dgroups=builder -Dbuilder.tests.excluded=none -Dsurefire.failIfNoSpecifiedTests=false -Dtest.shard=${{ matrix.shard }}/3
 
   frontier:
-    needs: changes
+    needs: [changes, deps]
     if: needs.changes.outputs.frontier == 'true'
     runs-on: ubuntu-latest
     strategy:
@@ -161,13 +162,9 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
+      - uses: ./.github/actions/maven
       - name: Compare the quicker search with trying every square (part ${{ matrix.shard }} of 3)
-        run: mvn -B test -pl levels -am -Dgroups=frontier -Dfrontier.tests.excluded=none -Dsurefire.failIfNoSpecifiedTests=false -Dtest.shard=${{ matrix.shard }}/3
+        run: mvn -B -o test -pl levels -am -Dgroups=frontier -Dfrontier.tests.excluded=none -Dsurefire.failIfNoSpecifiedTests=false -Dtest.shard=${{ matrix.shard }}/3
 
   preview:
     needs: site

@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 4 December 2026._
+_Last updated: 5 December 2026._
 
 ## Done
 
@@ -50,6 +50,12 @@ _Last updated: 4 December 2026._
   (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
   took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
   nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
+- GitHub's machines no longer download Maven libraries each (5 December 2026). Maven Central kept refusing them (Too
+  Many Requests): two build machines of the Second and Third floors and two CI jobs of #91 failed that way. setup-java's
+  cache didn't help, since the site job, first to finish, saved it without the level tools' libraries (Choco, the
+  dependency plugin), so every level, builder and build job downloaded those again. Now one `deps` job per workflow
+  fills a cache of everything (only when a pom.xml changed, up to 4 tries) and the other jobs restore it and run Maven
+  offline (`.github/actions/maven`).
 - The Second floor (351-500) rebuilt with the pattern rules (3 December 2026), built then arranged like the First floor.
   41 of its 102 four-animal slots became 3-animal ones made harder other ways (Matt: walls, standoffs, catches,
   freeze-release, mouse turns, or a pattern asked for); their 4-animal recipes move up the castle like the First
