@@ -2,8 +2,8 @@ name: Build levels
 
 # Builds a range of levels on many machines at once, instead of one at a time on a PC. Run it by hand from the
 # Actions tab: pick the branch with the new recipes, the levels to build and how many machines to use. It changes
-# nothing in the repository: the result is an artifact ("levels") with data/levels.json, data/builder-seeds.txt and
-# data/hard-levels.json, to download (gh run download RUN -n levels -D data) and commit on that branch.
+# nothing in the repository: the result is an artifact ("levels") with data/levels.json, data/builder-seeds.txt,
+# data/hard-levels.json and data/recipe-steps.txt, to download (gh run download RUN -n levels -D data) and commit on that branch.
 #
 # Two methods:
 # - pool (build then arrange, Matt, 2 December 2026; the default): every machine builds several finished levels for
@@ -11,7 +11,9 @@ name: Build levels
 #   waits on the level before. Then one machine picks a level for each slot so every rule holds (LevelsCli arrange):
 #   the room repeat limits, the style rule, the pattern rules (per floor from the First floor) and no repeated
 #   puzzles. The recipes keep their planned order. If no arrangement keeps every rule, the log says which level was
-#   hardest to fill: build more levels for it (a higher "per", or that range again).
+#   hardest to fill: build more levels for it (a higher "per", or that range again). A slot whose recipe is slow falls
+#   back to simpler versions of it (no decoys, then no turn tile, then no walls, then one fewer to place) instead of
+#   staying empty; the arrange log lists the levels picked from a simpler recipe (data/recipe-steps.txt).
 # - rooms (the older way): each machine builds whole rooms in order (LevelsCli shards, then tools/levels/build.sh),
 #   each level against the ones before it, so at most one machine per room. A machine stops on a level after two
 #   failed tries; the others' levels are still merged, and any level that repeats another is built again.
@@ -173,4 +175,5 @@ jobs:
             data/levels.json
             data/builder-seeds.txt
             data/hard-levels.json
+            data/recipe-steps.txt
             data/build.log

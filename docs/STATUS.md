@@ -50,6 +50,17 @@ _Last updated: 5 December 2026._
   (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
   took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
   nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
+- The Fourth floor (651-800) is being rebuilt (5 December 2026): recipes drafted, building on GitHub. Matt: no aiming
+  at a particular score, since that cuts variety and the score misses things that make a puzzle hard (decoys, the
+  placed hold before 352); the numbers only catch a room that's clearly too easy. The Third floor's recipes one floor
+  up, with 50 swapped for newer kinds (lions already moving or with blockers, elephants with blockers, cat
+  wrap-arounds with a catch: 43 levels start with a lion or a cat), turn tiles in 37, walls in 33, decoys in 8.
+  - Slow recipes fall back on their own (Matt): a slot with fewer than 3 levels after half its time tries a simpler
+    version of its recipe (`Recipe.simpler`: no decoys or herrings, then no turn tile, then no walls, then one fewer
+    to place), so a slow recipe fills its slot instead of leaving it empty, and no probe is needed first. `arrange`
+    lists the levels it picked from a simpler recipe and `--write` saves their steps in `data/recipe-steps.txt`, which
+    `Recipe.forLevel` applies (`Recipe.planned` is the recipe as written). The probe was also too strict: 656 and 657,
+    "slow" in it, pooled 7 and 6 levels in 83 and 124 seconds.
 - GitHub's machines no longer download Maven libraries each (5 December 2026). Maven Central kept refusing them (Too
   Many Requests): two build machines of the Second and Third floors and two CI jobs of #91 failed that way. setup-java's
   cache didn't help, since the site job, first to finish, saved it without the level tools' libraries (Choco, the

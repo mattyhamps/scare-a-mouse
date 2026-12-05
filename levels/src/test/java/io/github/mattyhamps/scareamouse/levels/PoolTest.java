@@ -1,10 +1,12 @@
 package io.github.mattyhamps.scareamouse.levels;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mattyhamps.scareamouse.engine.Animal;
 import io.github.mattyhamps.scareamouse.engine.Level;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -81,5 +83,54 @@ class PoolTest {
         Pool.Arranged a = Pool.arrange(levels, 240, 241, dir, 60, dir.resolve("seeds.txt"), false);
         assertNotNull(a.problem);
         assertTrue(a.problem.contains("is in every pooled level of both 240 and 241"), a.problem);
+    }
+    /**
+     * A slow recipe falls back one step at a time: decoys and herrings go first, then turn tiles, then walls, then one
+     * animal to place. Steps that change nothing are skipped, and walls a tip announces stay.
+     */
+    @Test
+    void simplerRecipesDropOneThingAtATime() {
+        Recipe r = new Recipe(Animal.ELEPHANT, 3, false, "", Recipe.Trick.FREEZE_RELEASE).withWalls(1, 3).withTurnTiles(1)
+                .withHerrings(0, 1).withBreather();
+        List<Recipe> s = r.simpler();
+        assertEquals(4, s.size());
+        assertEquals(0, s.get(0).decoys);
+        assertEquals(1, s.get(0).turnTiles);
+        assertEquals(0, s.get(1).turnTiles);
+        assertEquals(3, s.get(1).wallsMax);
+        assertEquals(0, s.get(2).wallsMax);
+        assertEquals(4, s.get(2).handSize());
+        assertEquals(3, s.get(3).handSize());
+        assertTrue(s.get(3).breather(), "a breather stays a breather");
+        assertEquals("no decoys or herrings", r.simplerStep(1));
+        assertEquals("no turn tile", r.simplerStep(2));
+        assertEquals("no walls", r.simplerStep(3));
+        assertEquals("one fewer to place", r.simplerStep(4));
+        // nothing to drop on a plain 3-animal recipe; walls announced by the tip stay
+        assertTrue(new Recipe(Animal.ELEPHANT, 2, false, "", Recipe.Trick.FREEZE_RELEASE).simpler().isEmpty());
+        assertTrue(new Recipe(Animal.ELEPHANT, 2, false, "New: drums! Animals can't run through them.", Recipe.Trick.PLAIN)
+                .withWalls(1, 3).simpler().isEmpty());
+    }
+
+    /** A level built from a simpler recipe is reported, and arrange --write saves its step so Recipe.forLevel matches it. */
+    @Test
+    void arrangeRecordsLevelsFromASimplerRecipe(@TempDir Path dir) throws Exception {
+        List<Level> levels = levels();
+        int n = 201;
+        while (Recipe.planned(n).simpler().isEmpty()) {
+            n++;
+        }
+        pool(dir, n, levels.get(n - 1));
+        Files.write(dir.resolve(n + ".seeds"), "0 0 1\n".getBytes(StandardCharsets.UTF_8));   // built at step 1
+        Path seeds = dir.resolve("builder-seeds.txt");
+        Pool.Arranged a = Pool.arrange(levels, n, n, dir, 60, seeds, true);
+        assertNull(a.problem);
+        assertEquals(List.of(n + " (" + Recipe.planned(n).simplerStep(1) + ")"), a.simpler);
+        assertEquals(java.util.Map.of(n, 1), Recipe.loadSteps(dir.resolve("recipe-steps.txt")));
+        // as planned: nothing recorded, and an earlier step for that level is cleared
+        Files.write(dir.resolve(n + ".seeds"), "0 0 0\n".getBytes(StandardCharsets.UTF_8));
+        a = Pool.arrange(levels, n, n, dir, 60, seeds, true);
+        assertTrue(a.simpler.isEmpty());
+        assertFalse(Recipe.loadSteps(dir.resolve("recipe-steps.txt")).containsKey(n));
     }
 }

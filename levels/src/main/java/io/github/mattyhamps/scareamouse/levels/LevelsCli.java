@@ -126,6 +126,10 @@ public final class LevelsCli {
                         levels.add(l);
                     }
                 }
+                if (!a.simpler.isEmpty()) {
+                    System.out.println(a.simpler.size() + " level(s) from a simpler recipe than planned (" + Recipe.STEPS_FILE
+                            + "): " + String.join(", ", a.simpler));
+                }
                 if (contains(args, "--write")) {
                     Files.write(file, Level.listToJson(levels).getBytes(StandardCharsets.UTF_8));
                     System.out.println("Saved to " + file);

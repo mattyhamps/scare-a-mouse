@@ -56,16 +56,24 @@ final class Pool {
     }
 
     /**
-     * pool FROM TO: builds up to {@code per} levels for each slot (whatever it finds in {@code timeout} seconds).
+     * pool FROM TO: builds up to {@code per} levels for each slot (whatever it finds in {@code timeout} seconds), falling
+     * back to simpler recipes when the planned one is slow (see {@link #ENOUGH}). Each level's step is in the .seeds file.
      * {@code newFrom..newTo} are all the levels being made (a machine pools only its share of them): the levels outside
      * that stay, so their patterns count against the limits.
      */
+    /**
+     * A slot with at least this many levels has enough to choose from: it stops falling back to simpler recipes.
+     * Below it, after half of what's left of its time, it tries the next simpler recipe ({@link Recipe#simpler}), so a
+     * slow recipe fills its slot with a slightly simpler puzzle instead of leaving it empty (Matt, 5 December 2026).
+     */
+    static final int ENOUGH = 3;
+
     static void build(List<Level> levels, int from, int to, int newFrom, int newTo, int per, long timeout, Path dir)
             throws IOException, InterruptedException {
         Files.createDirectories(dir);
         int threads = Runtime.getRuntime().availableProcessors();
         for (int n = from; n <= to; n++) {
-            Recipe recipe = Recipe.forLevel(n);
+            Recipe recipe = Recipe.planned(n);
             if (recipe == null) {
                 System.out.println(n + ": no recipe, skipped");
                 continue;
@@ -77,18 +85,47 @@ final class Pool {
                 System.out.println(n + ": the levels around this range already use up " + usedUp);
             }
             long start = System.currentTimeMillis();
-            List<ChainBuilder.Built> found = ChainBuilder.findAll(recipe, name, slot * 1000L + 7919, threads, per, timeout,
-                    l -> fits(l, recipe, slot) && java.util.Collections.disjoint(Techniques.forRules(Techniques.of(l), slot).tags, usedUp)
-                            && Duplicates.twin(levels, l, slot) <= 0);
+            long deadline = start + timeout * 1000;
+            List<Recipe> tries = new ArrayList<>();
+            tries.add(recipe);
+            tries.addAll(recipe.simpler());
             List<Level> out = new ArrayList<>();
             StringBuilder seeds = new StringBuilder();
-            for (ChainBuilder.Built b : found) {
-                out.add(b.level);
-                seeds.append(b.replaySeed).append(' ').append(b.replayTries).append('\n');
+            StringBuilder took = new StringBuilder();
+            int round = 0;   // each search starts from new seeds, so a step tried again doesn't find the same levels
+            for (int step = 0; step < tries.size() && out.size() < per; step++) {
+                long left = (deadline - System.currentTimeMillis()) / 1000;
+                if (left <= 0) {
+                    break;
+                }
+                boolean last = step == tries.size() - 1;
+                // Half of what's left for this step, unless it's the last one or this slot already has enough to choose from.
+                long budget = last || out.size() >= ENOUGH ? left : Math.max(1, left / 2);
+                Recipe r = tries.get(step);
+                List<ChainBuilder.Built> found = ChainBuilder.findAll(r, name, slot * 1000L + 7919 + 101L * round++, threads,
+                        per - out.size(), budget, l -> fits(l, r, slot)
+                                && java.util.Collections.disjoint(Techniques.forRules(Techniques.of(l), slot).tags, usedUp)
+                                && Duplicates.twin(levels, l, slot) <= 0);
+                for (ChainBuilder.Built b : found) {
+                    out.add(b.level);
+                    seeds.append(b.replaySeed).append(' ').append(b.replayTries).append(' ').append(step).append('\n');
+                }
+                if (step > 0 && !found.isEmpty()) {
+                    took.append(", ").append(found.size()).append(" with ").append(recipe.simplerStep(1));
+                    for (int k = 2; k <= step; k++) {
+                        took.append(" + ").append(recipe.simplerStep(k));
+                    }
+                }
+                if (out.size() >= ENOUGH && out.size() < per) {
+                    step--;   // enough to choose from: the rest of the time goes to this same step
+                    if ((deadline - System.currentTimeMillis()) / 1000 <= 0) {
+                        break;
+                    }
+                }
             }
             Files.write(dir.resolve(n + ".json"), Level.listToJson(out).getBytes(StandardCharsets.UTF_8));
             Files.write(dir.resolve(n + ".seeds"), seeds.toString().getBytes(StandardCharsets.UTF_8));
-            System.out.printf("[%d] %d level(s) in %.0fs%n", n, out.size(), (System.currentTimeMillis() - start) / 1000.0);
+            System.out.printf("[%d] %d level(s) in %.0fs%s%n", n, out.size(), (System.currentTimeMillis() - start) / 1000.0, took);
         }
     }
 
@@ -119,6 +156,8 @@ final class Pool {
     static final class Arranged {
         final List<Level> levels;
         final String problem;
+        /** The levels picked from a simpler recipe than planned, with what each left out ("657 (no turn tile)"). */
+        List<String> simpler = List.of();
 
         Arranged(List<Level> levels, String problem) {
             this.levels = levels;
@@ -134,6 +173,7 @@ final class Pool {
     static Arranged arrange(List<Level> levels, int from, int to, Path dir, double seconds, Path seedsFile, boolean write)
             throws IOException {
         List<List<Arranger.Choice>> slots = new ArrayList<>();
+        List<List<Integer>> steps = new ArrayList<>();   // which of Recipe.simpler() each choice was built from (0: as planned)
         for (int n = from; n <= to; n++) {
             Path f = dir.resolve(n + ".json");
             if (!Files.exists(f)) {
@@ -142,12 +182,15 @@ final class Pool {
             List<Level> pool = Level.listFromJson(new String(Files.readAllBytes(f), StandardCharsets.UTF_8));
             List<String> seedLines = Files.exists(dir.resolve(n + ".seeds")) ? Files.readAllLines(dir.resolve(n + ".seeds")) : List.of();
             List<Arranger.Choice> choices = new ArrayList<>();
+            List<Integer> slotSteps = new ArrayList<>();
             for (int i = 0; i < pool.size(); i++) {
                 String[] s = i < seedLines.size() ? seedLines.get(i).trim().split(" ") : new String[] {"0", "0"};
                 Arranger.Choice c = new Arranger.Choice(pool.get(i), Long.parseLong(s[0]), Integer.parseInt(s[1]));
                 Techniques.forRules(c.tags, n);
                 choices.add(c);
+                slotSteps.add(s.length > 2 ? Integer.parseInt(s[2]) : 0);
             }
+            steps.add(slotSteps);
             if (choices.isEmpty()) {
                 return new Arranged(null, "the pool for level " + n + " is empty: build it again with a longer timeout");
             }
@@ -178,15 +221,32 @@ final class Pool {
             // The solver keeps the same rules, so this means it and Techniques disagree: a bug to fix, not a pool to rebuild.
             return new Arranged(null, "the solver's order still breaks a rule (a bug in Arranger): " + problems);
         }
+        int[] picked = new int[slots.size()];
+        List<String> simpler = new ArrayList<>();
+        for (int i = 0; i < slots.size(); i++) {
+            picked[i] = steps.get(i).get(r.picked[i]);
+            if (picked[i] > 0) {
+                Recipe planned = Recipe.planned(from + i);
+                StringBuilder why = new StringBuilder();
+                for (int k = 1; k <= picked[i]; k++) {
+                    why.append(k > 1 ? ", " : "").append(planned.simplerStep(k));
+                }
+                simpler.add((from + i) + " (" + why + ")");
+            }
+        }
         if (write) {
+            Recipe.writeSteps(seedsFile.resolveSibling(Paths.get(Recipe.STEPS_FILE).getFileName()), from, to, picked);
             for (int i = 0; i < slots.size(); i++) {
                 Arranger.Choice c = slots.get(i).get(r.picked[i]);
+                Recipe planned = Recipe.planned(from + i);
                 if (c.tries > 0) {
-                    BuilderSeeds.record(seedsFile, Recipe.forLevel(from + i), c.seed, c.tries);
+                    BuilderSeeds.record(seedsFile, picked[i] == 0 ? planned : planned.simpler().get(picked[i] - 1), c.seed, c.tries);
                 }
             }
         }
-        return new Arranged(new ArrayList<>(cur.subList(from - 1, to)), null);
+        Arranged done = new Arranged(new ArrayList<>(cur.subList(from - 1, to)), null);
+        done.simpler = simpler;
+        return done;
     }
 
     /**
