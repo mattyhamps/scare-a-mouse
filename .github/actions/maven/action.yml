@@ -1,0 +1,58 @@
+name: Java and the Maven libraries
+description: >-
+  Java 21 and every library and plugin the build needs, from this repository's own cache instead of Maven Central.
+  Maven Central refuses downloads (Too Many Requests) when many GitHub machines ask at once, and setup-java's cache
+  didn't help: the site job, first to finish, saved it without the level tools' libraries (Choco, the dependency
+  plugin), so every other job downloaded those again. Now one job per workflow fills the cache (download: true),
+  the others wait for it and run Maven offline (-o), so they never ask Maven Central.
+inputs:
+  download:
+    description: 'true: fill the cache if it is missing (the deps job). false: restore it, and fail if it is missing.'
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '21'
+    # The key changes when any pom.xml does, so a new library is downloaded once.
+    - name: Is the cache already there?
+      id: look
+      if: inputs.download == 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.m2/repository
+        key: m2-${{ hashFiles('**/pom.xml') }}
+        lookup-only: true
+    - name: Start from an older cache
+      if: inputs.download == 'true' && steps.look.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.m2/repository
+        key: m2-${{ hashFiles('**/pom.xml') }}
+        restore-keys: m2-
+    # A build of every module with one quick test, so the test runner's own libraries come down too. Up to 4 tries,
+    # waiting longer each time; -U because Maven remembers a failed download and won't try it again without it.
+    - name: Download every library and plugin
+      if: inputs.download == 'true' && steps.look.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        for i in 1 2 3 4; do
+          mvn -B -U verify -Dtest=EngineBasicsTest -Dsurefire.failIfNoSpecifiedTests=false && exit 0
+          sleep $((60 * i + RANDOM % 60))
+        done
+        exit 1
+    - name: Save the cache
+      if: inputs.download == 'true' && steps.look.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.m2/repository
+        key: m2-${{ hashFiles('**/pom.xml') }}
+    - name: Restore the cache
+      if: inputs.download != 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.m2/repository
+        key: m2-${{ hashFiles('**/pom.xml') }}
+        fail-on-cache-miss: true

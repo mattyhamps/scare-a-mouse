@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 4 December 2026._
+_Last updated: 5 December 2026._
 
 ## Done
 
@@ -50,6 +50,12 @@ _Last updated: 4 December 2026._
   (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
   took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
   nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
+- GitHub's machines no longer download Maven libraries each (5 December 2026). Maven Central kept refusing them (Too
+  Many Requests): two build machines of the Second and Third floors and two CI jobs of #91 failed that way. setup-java's
+  cache didn't help, since the site job, first to finish, saved it without the level tools' libraries (Choco, the
+  dependency plugin), so every level, builder and build job downloaded those again. Now one `deps` job per workflow
+  fills a cache of everything (only when a pom.xml changed, up to 4 tries) and the other jobs restore it and run Maven
+  offline (`.github/actions/maven`).
 - The Third floor (501-650) rebuilt with the pattern rules (4 December 2026), built then arranged like the floors below.
   501-510 teach the turn tiles (6 with one animal, then 4 easy ones); after that its recipes are the Second floor's
   one floor up, with the 41 slots that went to 3 animals there back at 4, and the First floor's 14 moved 4-animal
@@ -67,8 +73,8 @@ _Last updated: 4 December 2026._
     about 1.1 a turn tile (measured on 31 built levels).
   - The probe found 13 recipes with walls, herrings or decoys too slow to build at 4 animals; those were stripped,
     7 plain 3-elephant recipes became freeze-release ones, and 527 and 612 changed so they don't clash with 526 and 608.
-  - Maven Central refused downloads (Too Many Requests) on some of the 20 build machines: the workflow now retries up
-    to 4 times with `-U`, spread out. 543 still failed every try and was pooled locally.
+  - Maven Central refused downloads (Too Many Requests) on some of the 20 build machines: 543 failed every try and was
+    pooled locally (fixed since: see the Maven entry above).
 - The Second floor (351-500) rebuilt with the pattern rules (3 December 2026), built then arranged like the First floor.
   41 of its 102 four-animal slots became 3-animal ones made harder other ways (Matt: walls, standoffs, catches,
   freeze-release, mouse turns, or a pattern asked for); their 4-animal recipes move up the castle like the First
@@ -520,8 +526,7 @@ _Last updated: 4 December 2026._
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
 them, and so are the Second and Third floors (see Done). Next: the Fourth floor (651-800, from `Recipe.oldSecondFloor`,
 taking the First and Second floors' moved 4-animal recipes not used on the Third), and about 8 gentle Outside levels.
-The Build levels workflow should build the code once and hand it to the build machines, so they don't each download
-from Maven Central. Keep 6 per slot, longer timeouts for 4-animal slots, and
+Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
 often.
