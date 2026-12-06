@@ -73,6 +73,23 @@ _Last updated: 5 December 2026._
     lists the levels it picked from a simpler recipe and `--write` saves their steps in `data/recipe-steps.txt`, which
     `Recipe.forLevel` applies (`Recipe.planned` is the recipe as written). The probe was also too strict: 656 and 657,
     "slow" in it, pooled 7 and 6 levels in 83 and 124 seconds.
+- The Royal floor (812-950) rebuilt with the pattern rules (6 December 2026), built on GitHub then arranged locally.
+  The mousetrap lessons 801-811 are unchanged and marked as lessons (no variety rules on them). The rest are the
+  Fourth floor's recipes one floor up with mousetraps in about 1 in 4 and turn tiles in about 1 in 4, some with both
+  (27 levels with a trap, 16 with a turn tile after the fallbacks). Chain starts (Matt: starting with an elephant or
+  a lion gets mundane; any animal can start a chain): about half elephant or lion, the rest bear (21), dog (26, 15
+  of them breathers) and cat wrap-arounds where the mouse runs first (21), many with an animal caught mid-chain.
+  Rooms average 13.2 (Royal chambers, with the lessons), 16.5 (Wardrobe), 16.9 (Sitting room), 18.4 (Tower stairs),
+  17.5 (Throne room): below the Fourth floor (about 20.5), mostly from the smaller hands of the new starts; the score
+  doesn't count mousetraps much. 10 flames (816, 825, 842, 868, 873, 879, 887, 899, 910, 922).
+  - What doesn't build: a dog start with a catch or a waiting runner, and a bear start with a waiting runner, made
+    nothing in 900 seconds (37 empty slots on the first build). A dog start is short (dog, cat, mouse), so there's no
+    room for a catch. Those slots became plain dog starts or bears that swerve and catch; 14 of those bears went back
+    to an elephant or lion recipe so no style repeats too often, and three slow ones (a standoff, a swerve and stop)
+    were simplified.
+  - Two traps to spring forced a bodyguard: 863 and 864 both had one in every level, so 864 has plain mousetraps.
+  - The level-maker falls back with a new step, no mousetraps (after no turn tile, before no walls). 15 levels came
+    from a simpler recipe (`data/recipe-steps.txt`), among them the boss 950 (no herring, mousetraps or walls).
 - GitHub's machines no longer download Maven libraries each (5 December 2026). Maven Central kept refusing them (Too
   Many Requests): two build machines of the Second and Third floors and two CI jobs of #91 failed that way. setup-java's
   cache didn't help, since the site job, first to finish, saved it without the level tools' libraries (Choco, the
@@ -547,8 +564,8 @@ _Last updated: 5 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
-them, and so are the Second, Third and Fourth floors (see Done). Next: the Royal floor (801-950, where mousetraps come
-in), and about 8 gentle Outside levels.
+them, and so are the Second, Third, Fourth and Royal floors (see Done). Next: the Towers and Tower top (951-1100) in one
+pull request, with chain starts as varied as the Royal floor's, and about 8 gentle Outside levels.
 Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
