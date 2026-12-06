@@ -162,8 +162,11 @@ public final class TrapLab {
     }
 
     /**
-     * Spring traps are sprung by another animal in the intended run, and every other trap would catch the
-     * mouse in some wrong try (a placement that wins once that trap is gone).
+     * Spring traps are sprung by another animal in the intended run, and every trap changes the puzzle: either the
+     * intended run needs it (without it an animal it caught runs on and spoils the chain), or it stops a wrong try
+     * (a placement that wins once that trap is gone catches the mouse). A trap that something merely runs into,
+     * when the puzzle works the same without it, doesn't count (Matt, 6 December 2026: in 856 and 890 the trap
+     * didn't matter).
      */
     static boolean trapsDoTheirJob(Level level, int springCount) {
         SimResult run = Simulator.record(level, level.solution);
@@ -175,22 +178,15 @@ public final class TrapLab {
             return false;
         }
         for (int i = 0; i < level.traps.size(); i++) {
-            int[] t = level.traps.get(i);
-            boolean sprungInRun = false;
-            for (List<Integer> s : run.snaps) {
-                sprungInRun |= s.contains(i);
-            }
-            if (sprungInRun) {
-                continue;
-            }
             Level without = level.withoutTrap(i);
-            boolean catches = false;
-            for (List<Piece> s : LevelChecker.solutions(without, level.inventory, 12)) {
-                for (List<SimResult.Snapshot> f : Simulator.record(without, s).frames) {
-                    catches |= f.get(0).x == t[0] && f.get(0).y == t[1];
-                }
+            if (!Simulator.run(without, level.solution).win) {
+                continue;   // the intended run needs this trap
             }
-            if (!catches) {
+            boolean stopsAWrongTry = false;
+            for (List<Piece> s : LevelChecker.solutions(without, level.inventory, 12)) {
+                stopsAWrongTry |= !Simulator.run(level, s).win;
+            }
+            if (!stopsAWrongTry) {
                 return false;
             }
         }
