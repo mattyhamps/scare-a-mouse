@@ -1,0 +1,11 @@
+# Levels built from a simpler recipe than planned: level, step of Recipe.simpler(). Written by LevelsCli arrange --write.
+672 1
+719 1
+737 2
+743 2
+757 1
+770 2
+778 1
+788 1
+795 2
+797 1
