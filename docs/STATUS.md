@@ -58,7 +58,11 @@ _Last updated: 5 December 2026._
   average 20.6 (Treasury), 20.6 (Music room), 19.5 (Sewing room), 20.5 (Guest bedrooms), 20.4 (Clock tower): about
   the Third floor's middle rooms, below its Trophy room (22.0). Ping-pong and perfect timing at the 65 allowed, wrong
   end first 18, escort 12, double scare 11, wrap-around 10, the others 2-9. 10 flames (653, 662, 698, 704, 706, 727,
-  737, 747, 763, 790). Levels keep their slot's name and tip.
+  737, 747, 763, 791). Levels keep their slot's name and tip.
+  - Matt played a sample of 8: the flames are hard in a good way, the easiest ones (720, 778) are not too easy, and
+    714 felt only slightly easier than 653 although it scores 8 lower. The boss was the easiest of the 8, so 800 and
+    790 swapped puzzles and recipes (each keeps its name): the boss is now the very hard elephant level with walls
+    and a red herring.
   - 10 levels came from a simpler recipe than planned: 672, 757, 778, 788, 797 with one fewer to place, 719 without
     its turn tile, 737, 743, 770, 795 without turn tile and walls (`data/recipe-steps.txt`).
   - The first arrange found three pairs of slots that always make the same pattern close together (722 and 725
