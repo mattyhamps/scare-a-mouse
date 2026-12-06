@@ -162,11 +162,37 @@ public final class TrapLab {
     }
 
     /**
+     * Near misses: the solution with one of your animals moved to another free square. These are the tries a
+     * player makes on the way to the answer, so a trap that matters has to stop one of them (Matt, 6 December
+     * 2026: in 890 the trap only stopped answers sharing 1 of 3 animals with the solution and didn't matter;
+     * in 875, where it mattered, it stopped ones with just the lion moved).
+     */
+    static List<List<Piece>> nearMisses(Level level) {
+        List<List<Piece>> out = new ArrayList<>();
+        List<int[]> open = level.openSquares();
+        for (int i = 0; i < level.solution.size(); i++) {
+            for (int[] sq : open) {
+                boolean taken = false;
+                for (Piece p : level.solution) {
+                    taken |= p.x == sq[0] && p.y == sq[1];
+                }
+                if (taken) {
+                    continue;
+                }
+                List<Piece> s = new ArrayList<>(level.solution);
+                s.set(i, new Piece(s.get(i).type, sq[0], sq[1]));
+                out.add(s);
+            }
+        }
+        return out;
+    }
+
+    /**
      * Spring traps are sprung by another animal in the intended run, and every trap changes the puzzle: either the
-     * intended run needs it (without it an animal it caught runs on and spoils the chain), or it stops a wrong try
-     * (a placement that wins once that trap is gone catches the mouse). A trap that something merely runs into,
-     * when the puzzle works the same without it, doesn't count (Matt, 6 December 2026: in 856 and 890 the trap
-     * didn't matter).
+     * intended run needs it (without it an animal it caught runs on and spoils the chain), or it stops a near miss
+     * (one that wins once that trap is gone catches the mouse). A trap that something merely runs into, or that only
+     * stops answers far from the real one, doesn't count (Matt, 6 December 2026: in 856 and 890 the trap didn't
+     * matter).
      */
     static boolean trapsDoTheirJob(Level level, int springCount) {
         SimResult run = Simulator.record(level, level.solution);
@@ -177,16 +203,17 @@ public final class TrapLab {
         if (sprung < springCount) {
             return false;
         }
+        List<List<Piece>> near = nearMisses(level);
         for (int i = 0; i < level.traps.size(); i++) {
             Level without = level.withoutTrap(i);
             if (!Simulator.run(without, level.solution).win) {
                 continue;   // the intended run needs this trap
             }
-            boolean stopsAWrongTry = false;
-            for (List<Piece> s : LevelChecker.solutions(without, level.inventory, 12)) {
-                stopsAWrongTry |= !Simulator.run(level, s).win;
+            boolean stopsANearMiss = false;
+            for (int k = 0; k < near.size() && !stopsANearMiss; k++) {
+                stopsANearMiss = Simulator.run(without, near.get(k)).win && !Simulator.run(level, near.get(k)).win;
             }
-            if (!stopsAWrongTry) {
+            if (!stopsANearMiss) {
                 return false;
             }
         }

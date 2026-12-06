@@ -2039,11 +2039,14 @@ public final class ChainBuilder {
                 return null;
             }
         }
-        if (level == null || recipe.wallsMax == 0) {
-            return level;
+        if (level != null && recipe.wallsMax > 0) {
+            level = closeOffOtherSolutions(level, recipe.wallsMax);
+            if (level == null || level.walls.size() < recipe.wallsMin || level.walls.size() > recipe.wallsMax) {
+                return null;
+            }
         }
-        level = closeOffOtherSolutions(level, recipe.wallsMax);
-        if (level == null || level.walls.size() < recipe.wallsMin || level.walls.size() > recipe.wallsMax) {
+        // a wall can take over a trap's job, so the traps are checked once the walls are in
+        if (level != null && !level.traps.isEmpty() && !TrapLab.trapsDoTheirJob(level, recipe.springTraps)) {
             return null;
         }
         return level;
@@ -2167,26 +2170,29 @@ public final class ChainBuilder {
     }
 
     /**
-     * STEER-AROUND TRAPS: while the level has other solutions besides the intended one, puts a trap on the
-     * square that rules out the most of them, preferring squares their mice would run over (a trap there
-     * catches the mouse) to squares where their animals would go (nothing can be placed on a trap). The
-     * intended run must still win.
+     * STEER-AROUND TRAPS: while a near miss wins (the solution with one animal somewhere else, see
+     * {@link TrapLab#nearMisses}), puts a trap on the square most of those near misses' mice run over. The intended
+     * run must still win. Traps only go where a slip would go: one that only stops answers far from the real one
+     * doesn't change the puzzle for a player (Matt, 6 December 2026). Other solutions are left for walls, or for the
+     * checker to refuse. Returns null if a near miss can't be closed off.
      */
     static Level closeOffWithTraps(Level level, int maxTraps) {
         int added = 0;
         for (int guard = 0; guard < 8; guard++) {
-            List<List<Piece>> others = new ArrayList<>();
-            if (!badPlacements(level, 25, others)) {
-                return null;
+            List<List<Piece>> near = new ArrayList<>();
+            for (List<Piece> s : TrapLab.nearMisses(level)) {
+                if (Simulator.run(level, s).win) {
+                    near.add(s);
+                }
             }
-            if (others.isEmpty()) {
+            if (near.isEmpty()) {
                 return level;
             }
             if (added >= maxTraps) {
                 return null;
             }
             java.util.Map<String, Integer> votes = new java.util.HashMap<>();
-            for (List<Piece> s : others) {
+            for (List<Piece> s : near) {
                 java.util.Set<String> path = new java.util.HashSet<>();
                 List<List<SimResult.Snapshot>> f = Simulator.record(level, s).frames;
                 for (int k = 1; k < f.size(); k++) {
@@ -2196,10 +2202,7 @@ public final class ChainBuilder {
                     }
                 }
                 for (String sq : path) {
-                    votes.merge(sq, 3, Integer::sum);
-                }
-                for (Piece p : s) {
-                    votes.merge(p.x + "," + p.y, 1, Integer::sum);
+                    votes.merge(sq, 1, Integer::sum);
                 }
             }
             List<String> squares = new ArrayList<>(votes.keySet());

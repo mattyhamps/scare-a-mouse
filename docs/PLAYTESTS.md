@@ -23,6 +23,10 @@ test is marked, with the commit that has the board he played.
 | 890 | 13.5 | Royal floor dog start, mousetrap (rebuilt, board in 5e1f72c) | The trap didn't matter |
 | 899 | 26.0 | Royal floor flame, turn tile and walls (rebuilt, board in 5e1f72c) | Not extra hard; a good middle-of-the-road level |
 | 950 | 19.0 | Royal floor boss, built without its herring, traps and walls (rebuilt, board in 5e1f72c) | Tough, but not a boss |
+| 830 | 14.0 | Royal floor dog breather, 3 to place (second build) | Definitely easy, but not super easy |
+| 890 | 11.0 | Royal floor dog start, mousetrap (second build) | The trap still didn't matter: it only stopped answers sharing 1 of 3 animals with the solution, so the rule now needs it to stop a near miss |
+| 849 | 30.0 | Royal floor cat start, mouse runs first, waiting runner and standoff (second build) | Hard |
+| 950 | 21.0 | Royal floor boss: elephant, freeze and release, walls, a red herring (second build) | Fairly straightforward: not easy but not hard, and not the hardest on the floor |
 
 What the scores get wrong so far: the top of the range (879 and 899 at 26-27.5 felt middle of the road, 714 at 19.5
 felt close to 653 at 27.0), and mousetraps barely count.
