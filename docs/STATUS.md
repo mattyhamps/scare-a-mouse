@@ -73,6 +73,28 @@ _Last updated: 5 December 2026._
     lists the levels it picked from a simpler recipe and `--write` saves their steps in `data/recipe-steps.txt`, which
     `Recipe.forLevel` applies (`Recipe.planned` is the recipe as written). The probe was also too strict: 656 and 657,
     "slow" in it, pooled 7 and 6 levels in 83 and 124 seconds.
+- The Royal floor (812-950) rebuilt with the pattern rules (6 December 2026), built on GitHub then arranged locally.
+  The mousetrap lessons 801-811 are unchanged and marked as lessons (no variety rules on them). The rest are the
+  Fourth floor's recipes one floor up with mousetraps and turn tiles in about 1 in 4 each, some with both (21 levels
+  with a trap, 15 with a turn tile after the fallbacks). Chain starts (Matt: starting with an elephant or a lion gets
+  mundane; any animal can start a chain): 72 elephant or lion, 26 dog (15 of them breathers), 21 bear and 20 cat
+  wrap-arounds where the mouse runs first, many with an animal caught mid-chain. Rooms average 14.3 (Royal chambers,
+  with the lessons), 18.1 (Wardrobe), 18.8 (Sitting room), 18.9 (Tower stairs), 19.0 (Throne room), a little below
+  the Fourth floor (about 20.5); the score barely counts mousetraps. 10 flames (816, 822, 832, 842, 849, 859, 879,
+  899, 917, 922). The boss 950 is the Fourth floor boss's recipe (4 to place, walls, a red herring).
+  - Matt played a sample of 8 from the first build (his verdicts are in `docs/PLAYTESTS.md`): the floor felt a step
+    easier than the Fourth, the dog breathers (2 to place) were very easy, two of three trap levels didn't need
+    their trap, and the boss wasn't a boss. So: every mousetrap must change the puzzle, now also when pooling (the
+    intended run needs it, or it stops a wrong try that wins without it; before, a trap anything ran into counted,
+    and only `make` checked; `TrapsMatterTest`), one more to place in the dog breathers, the swerving bears and the
+    cat starts (89 of 139 planned with 4 to place, the Fourth floor has 97 of 150), and the boss without mousetraps
+    (with them it only built with everything dropped). 26 levels came from a simpler recipe
+    (`data/recipe-steps.txt`), mostly one fewer to place or no mousetraps.
+  - What doesn't build: a dog start with a catch or a waiting runner, and a bear start with a waiting runner (nothing
+    in 900 seconds). A dog start is short (dog, cat, mouse), so there's no room for a catch.
+  - A trap to spring often forces a bodyguard: 863/864 and 929/930 had one in every level, so 864 and 930 have plain
+    mousetraps. 888 is an elephant level (a cat start there left 890 nothing to go with it).
+  - The level maker falls back with a new step, no mousetraps (after no turn tile, before no walls).
 - GitHub's machines no longer download Maven libraries each (5 December 2026). Maven Central kept refusing them (Too
   Many Requests): two build machines of the Second and Third floors and two CI jobs of #91 failed that way. setup-java's
   cache didn't help, since the site job, first to finish, saved it without the level tools' libraries (Choco, the
@@ -547,8 +569,8 @@ _Last updated: 5 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
-them, and so are the Second, Third and Fourth floors (see Done). Next: the Royal floor (801-950, where mousetraps come
-in), and about 8 gentle Outside levels.
+them, and so are the Second, Third, Fourth and Royal floors (see Done). Next: the Towers and Tower top (951-1100) in one
+pull request, with chain starts as varied as the Royal floor's, and about 8 gentle Outside levels.
 Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too

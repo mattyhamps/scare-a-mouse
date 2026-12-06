@@ -106,6 +106,11 @@ class PoolTest {
         assertEquals("no turn tile", r.simplerStep(2));
         assertEquals("no walls", r.simplerStep(3));
         assertEquals("one fewer to place", r.simplerStep(4));
+        // mousetraps go after turn tiles; a trap to spring takes its animal with it
+        Recipe traps = new Recipe(Animal.LION, 1, false, "", Recipe.Trick.PLAIN).withTurnTiles(1).withSpringTraps(1).withTraps(1, 2);
+        assertEquals(List.of("no turn tile", "no mousetraps"), List.of(traps.simplerStep(1), traps.simplerStep(2)));
+        assertEquals(0, traps.simpler().get(1).trapsMax);
+        assertEquals(2, traps.simpler().get(1).handSize());
         // nothing to drop on a plain 3-animal recipe; walls announced by the tip stay
         assertTrue(new Recipe(Animal.ELEPHANT, 2, false, "", Recipe.Trick.FREEZE_RELEASE).simpler().isEmpty());
         assertTrue(new Recipe(Animal.ELEPHANT, 2, false, "New: drums! Animals can't run through them.", Recipe.Trick.PLAIN)
