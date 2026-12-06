@@ -50,11 +50,19 @@ _Last updated: 5 December 2026._
   (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
   took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
   nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
-- The Fourth floor (651-800) is being rebuilt (5 December 2026): recipes drafted, building on GitHub. Matt: no aiming
-  at a particular score, since that cuts variety and the score misses things that make a puzzle hard (decoys, the
-  placed hold before 352); the numbers only catch a room that's clearly too easy. The Third floor's recipes one floor
-  up, with 50 swapped for newer kinds (lions already moving or with blockers, elephants with blockers, cat
-  wrap-arounds with a catch: 43 levels start with a lion or a cat), turn tiles in 37, walls in 33, decoys in 8.
+- The Fourth floor (651-800) rebuilt with the pattern rules (5 December 2026), built on GitHub then arranged. Matt: no
+  aiming at a particular score, since that cuts variety and the score misses things that make a puzzle hard (decoys,
+  the placed hold before 352); the numbers only catch a room that's clearly too easy. The Third floor's recipes one
+  floor up, with about 50 swapped for newer kinds (lions already moving or with blockers, elephants with blockers, cat
+  wrap-arounds with a catch). 92 levels with 4 to place, 58 with 3 or fewer; turn tiles in 31, walls in 31. Rooms
+  average 20.6 (Treasury), 20.6 (Music room), 19.5 (Sewing room), 20.5 (Guest bedrooms), 20.4 (Clock tower): about
+  the Third floor's middle rooms, below its Trophy room (22.0). Ping-pong and perfect timing at the 65 allowed, wrong
+  end first 18, escort 12, double scare 11, wrap-around 10, the others 2-9. 10 flames (653, 662, 698, 704, 706, 727,
+  737, 747, 763, 790). Levels keep their slot's name and tip.
+  - 10 levels came from a simpler recipe than planned: 672, 757, 778, 788, 797 with one fewer to place, 719 without
+    its turn tile, 737, 743, 770, 795 without turn tile and walls (`data/recipe-steps.txt`).
+  - The first arrange found three pairs of slots that always make the same pattern close together (722 and 725
+    wrap-around, 767 and 768 bodyguard, 778 and 780 escort): 722, 767 and 780 changed and were pooled again locally.
   - Slow recipes fall back on their own (Matt): a slot with fewer than 3 levels after half its time tries a simpler
     version of its recipe (`Recipe.simpler`: no decoys or herrings, then no turn tile, then no walls, then one fewer
     to place), so a slow recipe fills its slot instead of leaving it empty, and no probe is needed first. `arrange`
@@ -495,8 +503,8 @@ _Last updated: 5 December 2026._
   - Built, measured, then 21 of the weakest 3-animal levels rebuilt with 4, then the floor put in ramped order
     (names and the room boundaries stay with the slots). Two recipes that wouldn't build in time (399, 448: a freeze
     with a catch, walls and a decoy or herring) became a 4-animal freeze with walls and the same decoy or herring.
-  - The old Second floor recipes are kept as `Recipe.oldSecondFloor`, since the Third and Fourth floors reuse them
-    (`thirdFloor` and `fourthFloor`): their levels don't change.
+  - The old Second floor recipes were kept as `Recipe.oldSecondFloor` for the Third and Fourth floors until those
+    were rebuilt too (removed 5 December 2026).
   - Level 491 "Drill Yard", the difficulty yardstick (16.5), is now a different puzzle; the yardstick stays 16.5
     (`Difficulty.TARGET`).
   - No pop-up cards for its walls (pews, rock walls, map tables, weapon racks): walls work the same whatever they look
@@ -535,8 +543,8 @@ _Last updated: 5 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
-them, and so are the Second and Third floors (see Done). Next: the Fourth floor (651-800, from `Recipe.oldSecondFloor`,
-taking the First and Second floors' moved 4-animal recipes not used on the Third), and about 8 gentle Outside levels.
+them, and so are the Second, Third and Fourth floors (see Done). Next: the Royal floor (801-950, where mousetraps come
+in), and about 8 gentle Outside levels.
 Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
