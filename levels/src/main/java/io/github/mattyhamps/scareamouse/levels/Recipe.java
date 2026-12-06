@@ -1500,7 +1500,7 @@ public final class Recipe {
             case 885: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // dog start, no catch builds after a dog or a waiting bear dog breather (was like 735)
             case 886: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.CAT, Animal.DOG); // like 736
             case 887: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3).withTurnTiles(1); // like 737, turn tile
-            case 888: return new Recipe(Animal.CAT, 3, true, "", Trick.FREEZE_RELEASE); // like 738
+            case 888: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1); // like 738 (a cat start here left 890 nothing to go with it)
             case 889: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // dog breather (was like 739)
             case 890: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withTurnTiles(1).withTraps(1, 2); // dog start, no catch builds after a dog or a waiting bear (was new: moving, turn tile and traps (was like 740))
             case 891: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // like 741
@@ -1545,7 +1545,7 @@ public final class Recipe {
             case 928: return new Recipe(Animal.CAT, 2, true, "", Trick.FREEZE_RELEASE).withCatches(1); // like 778
 
             case 929: return new Recipe(Animal.LION, 1, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1).withSpringTraps(1); // new: turn tile and a trap to spring (was like 779)
-            case 930: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withSpringTraps(1); // like 780, a trap to spring
+            case 930: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withTraps(1, 2); // like 780, mousetraps (a trap to spring forced a bodyguard next to 929)
             case 931: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN); // dog start, no catch builds after a dog or a waiting bear (was like 781)
             case 932: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.DOG, Animal.BEAR); // like 782
             case 933: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1); // like 783, turn tile
@@ -1565,7 +1565,7 @@ public final class Recipe {
             case 947: return new Recipe(Animal.CAT, 3, true, "", Trick.FREEZE_RELEASE); // like 797
             case 948: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER); // like 798
             case 949: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE, Move.CATCH).withWalls(2, 4); // like 799
-            case 950: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3).withHerrings(1, 0).withTraps(1, 2); // the boss: like 800, with mousetraps
+            case 950: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withWalls(1, 3).withHerrings(1, 0); // the boss: like 800 (with mousetraps it only built with everything dropped)
             default: return null;
         }
     }

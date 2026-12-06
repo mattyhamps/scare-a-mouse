@@ -75,21 +75,26 @@ _Last updated: 5 December 2026._
     "slow" in it, pooled 7 and 6 levels in 83 and 124 seconds.
 - The Royal floor (812-950) rebuilt with the pattern rules (6 December 2026), built on GitHub then arranged locally.
   The mousetrap lessons 801-811 are unchanged and marked as lessons (no variety rules on them). The rest are the
-  Fourth floor's recipes one floor up with mousetraps in about 1 in 4 and turn tiles in about 1 in 4, some with both
-  (27 levels with a trap, 16 with a turn tile after the fallbacks). Chain starts (Matt: starting with an elephant or
-  a lion gets mundane; any animal can start a chain): about half elephant or lion, the rest bear (21), dog (26, 15
-  of them breathers) and cat wrap-arounds where the mouse runs first (21), many with an animal caught mid-chain.
-  Rooms average 13.2 (Royal chambers, with the lessons), 16.5 (Wardrobe), 16.9 (Sitting room), 18.4 (Tower stairs),
-  17.5 (Throne room): below the Fourth floor (about 20.5), mostly from the smaller hands of the new starts; the score
-  doesn't count mousetraps much. 10 flames (816, 825, 842, 868, 873, 879, 887, 899, 910, 922).
-  - What doesn't build: a dog start with a catch or a waiting runner, and a bear start with a waiting runner, made
-    nothing in 900 seconds (37 empty slots on the first build). A dog start is short (dog, cat, mouse), so there's no
-    room for a catch. Those slots became plain dog starts or bears that swerve and catch; 14 of those bears went back
-    to an elephant or lion recipe so no style repeats too often, and three slow ones (a standoff, a swerve and stop)
-    were simplified.
-  - Two traps to spring forced a bodyguard: 863 and 864 both had one in every level, so 864 has plain mousetraps.
-  - The level-maker falls back with a new step, no mousetraps (after no turn tile, before no walls). 15 levels came
-    from a simpler recipe (`data/recipe-steps.txt`), among them the boss 950 (no herring, mousetraps or walls).
+  Fourth floor's recipes one floor up with mousetraps and turn tiles in about 1 in 4 each, some with both (21 levels
+  with a trap, 15 with a turn tile after the fallbacks). Chain starts (Matt: starting with an elephant or a lion gets
+  mundane; any animal can start a chain): 72 elephant or lion, 26 dog (15 of them breathers), 21 bear and 20 cat
+  wrap-arounds where the mouse runs first, many with an animal caught mid-chain. Rooms average 14.3 (Royal chambers,
+  with the lessons), 18.1 (Wardrobe), 18.8 (Sitting room), 18.9 (Tower stairs), 19.0 (Throne room), a little below
+  the Fourth floor (about 20.5); the score barely counts mousetraps. 10 flames (816, 822, 832, 842, 849, 859, 879,
+  899, 917, 922). The boss 950 is the Fourth floor boss's recipe (4 to place, walls, a red herring).
+  - Matt played a sample of 8 from the first build (his verdicts are in `docs/PLAYTESTS.md`): the floor felt a step
+    easier than the Fourth, the dog breathers (2 to place) were very easy, two of three trap levels didn't need
+    their trap, and the boss wasn't a boss. So: every mousetrap must change the puzzle, now also when pooling (the
+    intended run needs it, or it stops a wrong try that wins without it; before, a trap anything ran into counted,
+    and only `make` checked; `TrapsMatterTest`), one more to place in the dog breathers, the swerving bears and the
+    cat starts (89 of 139 planned with 4 to place, the Fourth floor has 97 of 150), and the boss without mousetraps
+    (with them it only built with everything dropped). 26 levels came from a simpler recipe
+    (`data/recipe-steps.txt`), mostly one fewer to place or no mousetraps.
+  - What doesn't build: a dog start with a catch or a waiting runner, and a bear start with a waiting runner (nothing
+    in 900 seconds). A dog start is short (dog, cat, mouse), so there's no room for a catch.
+  - A trap to spring often forces a bodyguard: 863/864 and 929/930 had one in every level, so 864 and 930 have plain
+    mousetraps. 888 is an elephant level (a cat start there left 890 nothing to go with it).
+  - The level maker falls back with a new step, no mousetraps (after no turn tile, before no walls).
 - GitHub's machines no longer download Maven libraries each (5 December 2026). Maven Central kept refusing them (Too
   Many Requests): two build machines of the Second and Third floors and two CI jobs of #91 failed that way. setup-java's
   cache didn't help, since the site job, first to finish, saved it without the level tools' libraries (Choco, the
