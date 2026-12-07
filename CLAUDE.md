@@ -66,7 +66,9 @@ tests on or off. Leave the full runs to CI.
 
 ## Making levels
 
-1. Write the recipes in `levels/.../Recipe.java` (`designed(n)`; the Third and Fourth floors are in `thirdFloor(n)` and `fourthFloor(n)`).
+1. Write the recipes in the floor's file in `levels/.../`: `OutsideRecipes`, `CellarRecipes`, `FirstFloorRecipes`,
+   `SecondFloorRecipes`, `ThirdFloorRecipes`, `FourthFloorRecipes`, `RoyalFloorRecipes` or `TowerRecipes` (one `case` per
+   level; a new floor gets a new file, and `Recipe.designed(n)` sends its levels there).
    Before building, `LevelsCli plan FROM TO` estimates each room's difficulty from its recipes (from levels
    already built with the same kind of recipe, usually within about 0.3), so the ramp can be set on paper and
    the levels built once.

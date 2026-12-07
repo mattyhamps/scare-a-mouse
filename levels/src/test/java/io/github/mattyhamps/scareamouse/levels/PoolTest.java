@@ -131,11 +131,11 @@ class PoolTest {
         Pool.Arranged a = Pool.arrange(levels, n, n, dir, 60, seeds, true);
         assertNull(a.problem);
         assertEquals(List.of(n + " (" + Recipe.planned(n).simplerStep(1) + ")"), a.simpler);
-        assertEquals(java.util.Map.of(n, 1), Recipe.loadSteps(dir.resolve("recipe-steps.txt")));
+        assertEquals(java.util.Map.of(n, 1), RecipeSteps.loadSteps(dir.resolve("recipe-steps.txt")));
         // as planned: nothing recorded, and an earlier step for that level is cleared
         Files.write(dir.resolve(n + ".seeds"), "0 0 0\n".getBytes(StandardCharsets.UTF_8));
         a = Pool.arrange(levels, n, n, dir, 60, seeds, true);
         assertTrue(a.simpler.isEmpty());
-        assertFalse(Recipe.loadSteps(dir.resolve("recipe-steps.txt")).containsKey(n));
+        assertFalse(RecipeSteps.loadSteps(dir.resolve("recipe-steps.txt")).containsKey(n));
     }
 }

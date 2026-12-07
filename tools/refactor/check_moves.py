@@ -77,7 +77,12 @@ def class_members(text):
         code = code_only(buf)
         if code.count('{') == code.count('}') and code.rstrip().endswith((';', '}')):
             decl = [l for l in buf.split('\n') if l.strip() and not l.strip().startswith(('/', '*', '@'))][0]
-            names = declared_names(decl)
+            if re.fullmatch(r'static\s*\{', decl.strip()):
+                # a static initialiser has no name: tell them apart by their first line
+                first = lines_of(buf)[1] if len(lines_of(buf)) > 1 else ''
+                names, decl = ['<static block>'], 'static { ' + first
+            else:
+                names = declared_names(decl)
             out.append({'name': names[0], 'names': names, 'text': buf, 'decl': decl.strip()})
             buf = ''
     assert buf == '', buf[:300]
@@ -97,9 +102,13 @@ def declared_names(decl):
 
 def signature(m, classes=()):
     """A member's declaration without modifiers or class names in front of types, to find it in another file."""
-    decl = re.sub(r'\b(public|private|protected|static|final)\s+', '', m['decl'])
     if classes:
-        decl = re.sub(r'\b(?:' + '|'.join(classes) + r')\.(?=[A-Z])', '', decl)
+        decl = re.sub(r'\b(?:' + '|'.join(classes) + r')\.(?=\w)', '', m['decl'])
+    else:
+        decl = m['decl']
+    if m['name'] == '<static block>':
+        return re.sub(r'\s+', ' ', decl)
+    decl = re.sub(r'\b(public|private|protected|static|final)\s+', '', decl)
     return re.sub(r'\s+', ' ', decl.split('{')[0].split('=')[0]).strip()
 
 

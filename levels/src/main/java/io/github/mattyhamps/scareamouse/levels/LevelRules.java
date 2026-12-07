@@ -123,7 +123,7 @@ public final class LevelRules {
         if (n <= 3) {
             throw new IllegalArgumentException("Levels 1-3 are hand-made tutorials");
         }
-        if (n == Recipe.TRAPDOOR_INTRO) {   // hand-made: one cat, and the trapdoors take the mouse under a mousetrap
+        if (n == TowerRecipes.TRAPDOOR_INTRO) {   // hand-made: one cat, and the trapdoors take the mouse under a mousetrap
             return forBuilt(1, 0, 0).teaching();
         }
         Recipe recipe = Recipe.forLevel(n);
