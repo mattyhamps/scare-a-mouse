@@ -113,15 +113,23 @@ _Last updated: 7 December 2026._
   `Techniques.HAND_MADE_LESSONS`). The rest are the Royal floor's recipes one floor up (Matt's choices): trapdoors in
   about 1 in 4 (42 slots, never on breathers or cat starts), mousetraps in about 1 in 5, turn tiles in about 1 in 4 (40
   recipes; Matt wanted them closer to the floor below than 1 in 9), no walls until the Tower top (5 wall recipes there),
-  chain starts about half elephant or lion (40 elephant, 35 lion, 21 bear, 27 dog, 21 cat). Both bosses have 4 to
-  place and a trapdoor. Rooms average 16.1 (Battlements, with the lessons), 19.3 (Aviary), 19.2 (Watchtower), 19.2
-  (Belfry), 20.4 (Crown vault), 20.9 (Tower top), a little above the Royal floor. 10 flames (957, 966, 988, 993, 1023,
-  1052, 1059, 1067, 1078, 1088). The pattern rules and TrapsMatterTest now cover these floors too.
-  - After arranging: 42 levels with a trapdoor, 35 with a turn tile, but only 16 with mousetraps (planned about 29) and
-    walls in 2 Tower top levels (1080, 1099; 5 planned). A mousetrap has to count (the rule above), and in most trap
-    slots nothing that counts turned up in 15 minutes; a second try at 25 slots with 45 minutes each found a counting
-    trap in only 2 (1025, 1054) and walls in 2 (1094, 1099). The bosses lost their mousetraps that way (1075 and 1100
-    are 4 to place, a trapdoor and 12 animals on the board). 35 levels came from a simpler recipe (`data/recipe-steps.txt`).
+  chain starts a little over half elephant or lion (41 elephant, 37 lion, 20 bear, 26 dog, 20 cat). Both bosses have 4
+  to place and a trapdoor; 1100 also has walls and a trap to spring. Rooms average 16.0 (Battlements, with the
+  lessons), 19.2 (Aviary), 19.0 (Watchtower), 20.3 (Belfry), 20.0 (Crown vault), 20.5 (Tower top), a little above the
+  Royal floor. 10 flames (957, 979, 988, 1018, 1023, 1052, 1059, 1070, 1078, 1086). The pattern rules and
+  TrapsMatterTest now cover these floors too. Matt played 1031 (a trap to steer around): "amazing".
+  - After arranging: 42 levels with a trapdoor, 35 with a turn tile, 28 with a mousetrap (about 1 in 5, as Matt
+    wanted), walls in 3 Tower top levels (1080, 1099, 1100; 5 planned). 23 levels came from a simpler recipe
+    (`data/recipe-steps.txt`).
+  - Why mousetraps to steer around rarely build: every trap that counts stops far more than 10 answers (55 to 200+;
+    1031's stops 200+), so lowering the bar would only let in weak ones like 890's. The trouble is the board: the level
+    maker makes it almost unique before the trap goes in (on 958, 91% of boards had fewer than 10 other answers, so no
+    trap could stop 10). A longer build (25 slots, 45 minutes each) found 2 more; taking a board animal away for the trap
+    to replace found none; letting busier boards through (more than 25 other answers) found none in 5 minutes. A trap to
+    spring always counts, since the run needs it: 12 slots that found nothing switched to one, with 2 to place
+    instead of 3 (958, 975, 979, 993, 1010, 1036, 1040, 1060, 1086, 1100) or a lion start instead of a cat or bear (1047,
+    1067), and all 12 built as planned. 1075 keeps no mousetrap: a trap to spring there sits 3 levels from 1072's, and
+    each forces a bodyguard, which must be 4 apart.
   - 962 is a dog start (815's recipe): as a cat start it made a wrap-around next to 961's, in every level. A dog start
     with a freeze didn't build either.
 - GitHub's machines no longer download Maven libraries each (5 December 2026). Maven Central kept refusing them (Too
@@ -599,7 +607,7 @@ _Last updated: 7 December 2026._
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
 them, and so are the Second, Third, Fourth, Royal floors and the Towers and Tower top (see Done). Next: about 8 gentle
-Outside levels (one pull request), and Matt's verdicts on the Towers sample (more mousetraps, or the bosses' traps back).
+Outside levels (one pull request), and Matt's verdicts on the rest of the Towers sample (1009, 1015, 1078, 1100).
 Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
