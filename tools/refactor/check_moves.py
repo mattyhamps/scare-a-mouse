@@ -77,16 +77,29 @@ def class_members(text):
         code = code_only(buf)
         if code.count('{') == code.count('}') and code.rstrip().endswith((';', '}')):
             decl = [l for l in buf.split('\n') if l.strip() and not l.strip().startswith(('/', '*', '@'))][0]
-            name = (re.search(r'\b(?:class|enum|interface|record)\s+(\w+)', decl) or re.search(r'(\w+)\s*\(', decl)
-                    or re.search(r'(\w+)\s*(=|;)', decl)).group(1)
-            out.append({'name': name, 'text': buf, 'decl': decl.strip()})
+            names = declared_names(decl)
+            out.append({'name': names[0], 'names': names, 'text': buf, 'decl': decl.strip()})
             buf = ''
     assert buf == '', buf[:300]
     return out
 
 
-def signature(m):
+def declared_names(decl):
+    """The names a member declares: a class, a method, or one or more fields ('int A = 1, B = 2;')."""
+    k = re.search(r'\b(?:class|enum|interface|record)\s+(\w+)', decl)
+    if k:
+        return [k.group(1)]
+    paren, eq = decl.find('('), decl.find('=')
+    if paren >= 0 and (eq < 0 or paren < eq):
+        return [re.search(r'(\w+)\s*\(', decl).group(1)]
+    return [re.search(r'(\w+)\s*(?:=|;)', decl).group(1)] + re.findall(r',\s*(\w+)\s*=', decl.split('(')[0])
+
+
+def signature(m, classes=()):
+    """A member's declaration without modifiers or class names in front of types, to find it in another file."""
     decl = re.sub(r'\b(public|private|protected|static|final)\s+', '', m['decl'])
+    if classes:
+        decl = re.sub(r'\b(?:' + '|'.join(classes) + r')\.(?=[A-Z])', '', decl)
     return re.sub(r'\s+', ' ', decl.split('{')[0].split('=')[0]).strip()
 
 
@@ -114,8 +127,8 @@ def main():
     for p in new_paths:
         for m in class_members(open(p, encoding='utf-8').read()):
             m['file'] = os.path.basename(p)[:-5]
-            new_members.setdefault(signature(m), []).append(m)
-    names = {m['name'] for m in old_members}
+            new_members.setdefault(signature(m, classes), []).append(m)
+    names = {n for m in old_members for n in m['names']}
     exact = same = 0
     problems, where, nested = [], {}, {}
     for m in old_members:
@@ -132,9 +145,9 @@ def main():
                 same += 1
                 where.setdefault(m['name'], []).append(m['name'])
             continue
-        found = new_members.get(signature(m), [])
+        found = new_members.get(signature(m, classes), [])
         if not found:
-            problems.append(f'{signature(m)}: not found in any new file')
+            problems.append(f'{signature(m, classes)}: not found in any new file')
             continue
         n = found.pop(0)
         if n['text'] == m['text']:
@@ -142,7 +155,7 @@ def main():
         elif normalize(n['text'], names, classes) == normalize(m['text'], names, classes):
             same += 1
         else:
-            problems.append(f'{signature(m)}: the text differs in {n["file"]}')
+            problems.append(f'{signature(m, classes)}: the text differs in {n["file"]}')
             continue
         where.setdefault(n['file'], []).append(m['name'])
     for left in new_members.values():
