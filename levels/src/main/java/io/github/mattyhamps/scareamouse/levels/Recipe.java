@@ -1615,7 +1615,7 @@ public final class Recipe {
             case 976: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER); // like 826
             case 977: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withTrapdoors(1); // like 827
             case 978: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // like 828
-            case 979: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withTraps(1, 2); // like 829
+            case 979: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withSpringTraps(1); // like 829, with a trap to spring instead (one to steer around never counted here)
             case 980: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // like 830
             case 981: return new Recipe(Animal.BEAR, 2, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH).withTrapdoors(1); // like 831
             case 982: return new Recipe(Animal.CAT, 3, true, "", Trick.FREEZE_RELEASE).withTraps(1, 2); // like 832
@@ -1678,14 +1678,14 @@ public final class Recipe {
             case 1037: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1).withTrapdoors(1); // like 887
             case 1038: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1); // like 888
             case 1039: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // like 889
-            case 1040: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withTurnTiles(1).withTraps(1, 2); // like 890
+            case 1040: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withTurnTiles(1).withSpringTraps(1); // like 890 but an elephant start, with a trap to spring instead (one to steer around never counted here)
             case 1041: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withTrapdoors(1); // like 891
             case 1042: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.DOG, Animal.BEAR).withTurnTiles(1); // like 892
             case 1043: return new Recipe(Animal.BEAR, 2, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH).withTraps(1, 2); // like 893
             case 1044: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1); // like 894
             case 1045: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withTrapdoors(1); // like 895
             case 1046: return new Recipe(Animal.LION, 3, false, "", Trick.PLAIN).withMoves(Move.CATCH); // like 896
-            case 1047: return new Recipe(Animal.CAT, 2, true, "", Trick.FREEZE_RELEASE).withSpringTraps(1); // like 897
+            case 1047: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withSpringTraps(1); // like 897 but a lion start (a cat start with a trap to spring didn't build)
             case 1048: return new Recipe(Animal.LION, 2, false, "", Trick.PLAIN).withMoves(Move.CATCH).withTrapdoors(1); // like 898
             case 1049: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1); // like 899
             case 1050: return new Recipe(Animal.BEAR, 2, false, "", Trick.PLAIN).withCatches(1).withTurnTiles(1); // like 900
@@ -1699,14 +1699,14 @@ public final class Recipe {
             case 1057: return new Recipe(Animal.CAT, 2, true, "", Trick.FREEZE_RELEASE).withCatches(1); // like 907
             case 1058: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // like 908
             case 1059: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withTrapdoors(1); // like 909
-            case 1060: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withTraps(1, 2); // like 910
+            case 1060: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withSpringTraps(1); // like 910, with a trap to spring instead (one to steer around never counted here)
             case 1061: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withTrapdoors(1); // like 911
             case 1062: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // like 912
             case 1063: return new Recipe(Animal.CAT, 2, true, "", Trick.FREEZE_RELEASE).withSpringTraps(1); // like 913
             case 1064: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withCatches(1).withBreather(); // like 914
             case 1065: return new Recipe(Animal.BEAR, 2, false, "", Trick.PLAIN).withCatches(1).withTurnTiles(1); // like 915
             case 1066: return new Recipe(Animal.LION, 3, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1).withTrapdoors(1); // like 916
-            case 1067: return new Recipe(Animal.BEAR, 2, false, "", Trick.PLAIN).withMoves(Move.SWERVE, Move.CATCH).withTraps(1, 2); // like 917
+            case 1067: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withSpringTraps(1); // like 917 but a lion start, with a trap to spring instead (one to steer around never counted here)
             case 1068: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // like 918
             case 1069: return new Recipe(Animal.LION, 3, false, "", Trick.PLAIN).withMoves(Move.CATCH).withTraps(1, 2); // like 919
             case 1070: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE).withTurnTiles(1).withTrapdoors(1); // like 920
