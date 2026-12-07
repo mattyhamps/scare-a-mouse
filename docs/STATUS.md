@@ -15,8 +15,10 @@ _Last updated: 7 December 2026._
 - The harder, less repetitive castle (`docs/HARDER_CASTLE.md`) is done: every floor from 101 up is rebuilt at 10x10
   with the pattern rules, and the Outside has gentle versions of the patterns (#98).
 - Playtest verdicts on single levels are in `docs/PLAYTESTS.md`.
-- Under way: a cleanup that changes nothing in the game (this trim; then removing the old "rooms" build method,
-  two unused methods and the old art scripts).
+- The cleanup that changes nothing in the game is done: the short STATUS page (#99), then the old "rooms" build
+  method (`LevelsCli shards` and `repeats`, `merge-shards.js`), two unused methods and 5 unused art scripts are
+  gone. The other old art scripts (`gen.py` to `gen21.py`) stay: each floor's script runs the one before it, so
+  `gen26.py` needs the whole chain.
 
 ## Next
 

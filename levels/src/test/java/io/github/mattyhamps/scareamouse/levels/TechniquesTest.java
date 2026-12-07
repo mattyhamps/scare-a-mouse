@@ -226,29 +226,6 @@ class TechniquesTest {
         assertEquals(171, Techniques.patternScope(Paths.get("../web/src/main/webapp/index.html"), 180).start);
     }
 
-    /** The Build levels workflow gives each machine whole rooms, in order, covering the range once. */
-    @Test
-    void buildShardsKeepRoomsWhole() throws Exception {
-        List<Techniques.Room> rooms = Techniques.rooms(Paths.get("../web/src/main/webapp/index.html"), Integer.MAX_VALUE);
-        for (int[] ask : new int[][] {{501, 650, 20}, {501, 650, 3}, {101, 500, 20}, {120, 140, 5}, {1, 1100, 20}, {101, 200, 1}}) {
-            List<int[]> shards = LevelsCli.shards(rooms, ask[0], ask[1], ask[2]);
-            assertTrue(shards.size() <= ask[2], java.util.Arrays.toString(ask));
-            int next = ask[0];
-            for (int[] sh : shards) {
-                assertEquals(next, sh[0], "shards cover the range in order");
-                next = sh[1] + 1;
-                for (Techniques.Room r : rooms) {
-                    boolean splits = (r.start < sh[0] && sh[0] <= r.end && r.start >= ask[0])
-                            || (r.start <= sh[1] && sh[1] < r.end && r.end <= ask[1]);
-                    assertTrue(!splits, "shard " + sh[0] + "-" + sh[1] + " splits " + r.name);
-                }
-            }
-            assertEquals(ask[1] + 1, next);
-        }
-        // a floor of 5 rooms on 20 machines: one room each
-        assertEquals(5, LevelsCli.shards(rooms, 501, 650, 20).size());
-    }
-
     @Test
     void reportCoversEveryRoom() throws Exception {
         List<Level> levels = levels();
