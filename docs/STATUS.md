@@ -33,7 +33,22 @@ _Last updated: 7 December 2026._
 
 - **Free hints in the Outside** (agreed, not built): "free while you learn". A free hint unlocks after one failed
   run or 30 seconds on a level. No ads before 101.
-- **Story cards and the countdown bar:** waiting on Matt's pick.
+- **Story cards and the countdown bar** (decided by Matt, not built yet). Show Matt screenshots of the cards, the
+  bar and the wording before building, and get his OK on all the story text (plain, friendly words for all ages).
+  All art is drawn, no emoji.
+  - **Story: a dream of the view.** A little field mouse has always wanted to see the world from the castle's
+    highest tower, and every hole takes it a bit further. The finale card fits as it is, and "Beyond the castle"
+    becomes the mouse spotting the wider kingdom from the top.
+  - **Opening cards:** 2-3 short cards (one or two sentences each, with drawn art such as the mouse looking up at
+    the castle) before the how-to-play cards. Like other cards, they come back when level 1 is reopened, and the
+    demo shows them.
+  - **One line per floor:** a one-sentence story beat when entering each of the 9 floors. At 101 it leads into the
+    cheese card (for example "The castle gate! It smells like cheese in here...").
+  - **Countdown bar:** a thin bar (about 4px) under the header, one segment per level in the room and a small drawn
+    crest for the boss at the end, filling as you go. It takes no width on a 360px phone. It shows your place in
+    the room (level 7 of 20), not levels solved, since dev mode can skip around.
+  - **"Boss next!"** on the level just before each boss. Clearing a room fills the bar with a small moment;
+    entering a new floor shows its story line.
 - **Room boundaries:** the first levels of a room are compared with the old levels of the room before ("prefer
   different" and the style rule look 8 levels back). It only nudges the choice; left as is.
 - **Before release** (from Matt's legal and App Store checklist): keep "CastleMouse" and "Castle Mouse" out of the
