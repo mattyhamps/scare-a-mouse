@@ -1,7 +1,7 @@
 # Adds the Royal floor's drawings (gen25.py) to the game's room-art.json.
 # Run from this folder: python3 gen25.py && python3 export_royal.py
 import json
-F = '../../web/src/main/webapp/room-art.json'
+F = '../../../web/src/main/webapp/room-art.json'
 d = json.load(open(F, encoding='utf-8'))
 a = json.load(open('royal_floor_art.json', encoding='utf-8'))
 d['heads'].update(a['heads']); d['props'].update(a['props'])

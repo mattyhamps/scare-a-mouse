@@ -18,19 +18,20 @@ _Last updated: 7 December 2026._
 - The cleanup that changes nothing in the game is done: the short STATUS page (#99), then the old "rooms" build
   method (`LevelsCli shards` and `repeats`, `merge-shards.js`), two unused methods and 5 unused art scripts are
   gone.
+- The old art scripts are archived in `tools/art/archive/` (Matt, 7 December 2026): `room-art.json` is the source of
+  the room drawings now, and new room art gets a fresh, clean script.
 - Readability (Matt is applying for jobs): the README is now a short overview with a GIF of level 26, saying the
   code was written with Claude Code (Matt's call); `docs/ARCHITECTURE.md` explains the design and the interesting
   problems; the old README's detail is in `docs/DEVELOPING.md`.
-- **Bug found (7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
+- **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
-  taken out: 8 answers found of 10). It was already on main; the fix is its own pull request.
+  taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
+  touch; every level still passes, so no level changed.
 
 ## Next
 
 1. **Readability first** (Matt is applying for jobs, 7 December 2026), one pull request each, nothing in the game
-   changing: the README and `docs/ARCHITECTURE.md` (done in this pull request); the art scripts in `tools/art`
-   (each loads slices of the one before as text; Matt is choosing between archiving them, the cheap option, and
-   rewriting them as one script); splitting `index.html` into the page, a stylesheet and the game script, before
+   changing: the README and `docs/ARCHITECTURE.md` (done, #101); the art scripts archived (done); splitting `index.html` into the page, a stylesheet and the game script, before
    the first Capacitor pull request (Matt), proved with the screenshot set at 360px and 390px; then the long
    level-maker files (ChainBuilder, Recipe, Techniques, LevelsCli) split into smaller classes, one file per pull
    request, keeping every random draw in the same order so the saved builder seeds rebuild the same levels. Propose
