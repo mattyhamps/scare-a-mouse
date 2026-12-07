@@ -1597,7 +1597,7 @@ public final class Recipe {
             case 959: return new Recipe(Animal.BEAR, 2, false, "", Trick.PLAIN).withCatches(1).withTrapdoors(1); // like 820
             case 960: return new Recipe(Animal.LION, 3, false, "", Trick.PLAIN).withMoves(Move.CATCH); // like 822
             case 961: return new Recipe(Animal.CAT, 2, true, "", Trick.PLAIN).withTurnTiles(1); // like 824
-            case 962: return new Recipe(Animal.CAT, 2, true, "", Trick.FREEZE_RELEASE).withCatches(1); // like 812
+            case 962: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN); // like 815: a dog start, so it isn't a second wrap-around next to 961 (812's cat start was)
             case 963: return new Recipe(Animal.LION, 2, false, "", Trick.FREEZE_RELEASE).withBlockers(Animal.DOG, Animal.BEAR).withTurnTiles(1).withTrapdoors(1); // like 813
             case 964: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withBreather(); // like 814
             case 965: return new Recipe(Animal.DOG, 2, false, "", Trick.PLAIN).withTurnTiles(1); // like 815

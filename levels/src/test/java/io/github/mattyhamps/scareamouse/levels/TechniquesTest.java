@@ -21,11 +21,11 @@ class TechniquesTest {
     @Test
     void tagsMatchTheRecipes() throws Exception {
         List<Level> levels = levels();
-        // 1011: an already-moving level where you swerve one runner and stop another
-        Techniques.Tags t = Techniques.of(levels.get(1010));
+        // 1017: an already-moving level where you swerve one runner and stop another
+        Techniques.Tags t = Techniques.of(levels.get(1016));
         assertTrue(t.tags.containsAll(List.of(Tag.STOP, Tag.SWERVE, Tag.MOVING)), t.toString());
-        // 1016: moving, a stop and a missing link put back
-        t = Techniques.of(levels.get(1015));
+        // 1001: a stop and a missing link put back
+        t = Techniques.of(levels.get(1000));
         assertTrue(t.tags.containsAll(List.of(Tag.STOP, Tag.CATCH)), t.toString());
         // 26: one elephant next to the lion, nothing else going on (the elephant card)
         assertEquals("[]", Techniques.of(levels.get(25)).tags.toString());
@@ -277,11 +277,15 @@ class TechniquesTest {
 
     @Test
     void limitsSpotRepeatsInTodaysLevels() throws Exception {
-        // The Watchtower (1001-1025) has stops in 1011, 1016, 1018, mixed with other tricks, so the per-trick limits leave
-        // them alone (a mix is its own puzzle), but 1025 is the same mix as 1018: the style rule must notice
-        List<String> p = Techniques.limitProblems(levels(), 1001, 1025);
+        // The Watchtower (1001-1025) as arranged keeps every limit, so put a copy of 1018 (a stop mixed with a catch and a
+        // freeze) in 1025's place: the per-trick limits leave a mix alone (it's its own puzzle), but the style rule must
+        // notice the same mix again within a few levels
+        List<Level> levels = new java.util.ArrayList<>(levels());
+        assertTrue(Techniques.limitProblems(levels, 1001, 1025).isEmpty(), Techniques.limitProblems(levels, 1001, 1025).toString());
+        levels.set(1024, levels.get(1017));
+        List<String> p = Techniques.limitProblems(levels, 1001, 1025);
         assertTrue(p.stream().anyMatch(s -> s.contains("1025 repeats the style of 1018")), p.toString());
         assertTrue(p.stream().noneMatch(s -> s.contains("repeats stop")), p.toString());
-        assertEquals("2: stop, swerve, freeze-release, moving start", Techniques.style(Techniques.of(levels().get(1010))));
+        assertEquals("4: stop, swerve, catch, lane cleared, moving start",Techniques.style(Techniques.of(levels.get(1016))));
     }
 }

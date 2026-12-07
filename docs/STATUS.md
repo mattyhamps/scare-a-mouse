@@ -2,7 +2,7 @@
 
 Update this file in every pull request: what changed, what's next, and any decision Matt made.
 
-_Last updated: 5 December 2026._
+_Last updated: 7 December 2026._
 
 ## Done
 
@@ -108,6 +108,22 @@ _Last updated: 5 December 2026._
   - A trap to spring often forces a bodyguard: 863/864 and 929/930 had one in every level, so 864 and 930 have plain
     mousetraps. 888 is an elephant level (a cat start there left 890 nothing to go with it).
   - The level maker falls back with a new step, no mousetraps (after no turn tile, before no walls).
+- The Towers and Tower top (957-1100) rebuilt with the pattern rules (7 December 2026), built on GitHub then arranged
+  locally. The trapdoor lessons 951-956 are unchanged and marked as lessons (951 is made by hand,
+  `Techniques.HAND_MADE_LESSONS`). The rest are the Royal floor's recipes one floor up (Matt's choices): trapdoors in
+  about 1 in 4 (42 slots, never on breathers or cat starts), mousetraps in about 1 in 5, turn tiles in about 1 in 4 (40
+  recipes; Matt wanted them closer to the floor below than 1 in 9), no walls until the Tower top (5 wall recipes there),
+  chain starts about half elephant or lion (40 elephant, 35 lion, 21 bear, 27 dog, 21 cat). Both bosses have 4 to
+  place and a trapdoor. Rooms average 16.1 (Battlements, with the lessons), 19.3 (Aviary), 19.2 (Watchtower), 19.2
+  (Belfry), 20.4 (Crown vault), 20.9 (Tower top), a little above the Royal floor. 10 flames (957, 966, 988, 993, 1023,
+  1052, 1059, 1067, 1078, 1088). The pattern rules and TrapsMatterTest now cover these floors too.
+  - After arranging: 42 levels with a trapdoor, 35 with a turn tile, but only 16 with mousetraps (planned about 29) and
+    walls in 2 Tower top levels (1080, 1099; 5 planned). A mousetrap has to count (the rule above), and in most trap
+    slots nothing that counts turned up in 15 minutes; a second try at 25 slots with 45 minutes each found a counting
+    trap in only 2 (1025, 1054) and walls in 2 (1094, 1099). The bosses lost their mousetraps that way (1075 and 1100
+    are 4 to place, a trapdoor and 12 animals on the board). 35 levels came from a simpler recipe (`data/recipe-steps.txt`).
+  - 962 is a dog start (815's recipe): as a cat start it made a wrap-around next to 961's, in every level. A dog start
+    with a freeze didn't build either.
 - GitHub's machines no longer download Maven libraries each (5 December 2026). Maven Central kept refusing them (Too
   Many Requests): two build machines of the Second and Third floors and two CI jobs of #91 failed that way. setup-java's
   cache didn't help, since the site job, first to finish, saved it without the level tools' libraries (Choco, the
@@ -582,8 +598,8 @@ _Last updated: 5 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
-them, and so are the Second, Third, Fourth and Royal floors (see Done). Next: the Towers and Tower top (951-1100) in one
-pull request, with chain starts as varied as the Royal floor's, and about 8 gentle Outside levels.
+them, and so are the Second, Third, Fourth, Royal floors and the Towers and Tower top (see Done). Next: about 8 gentle
+Outside levels (one pull request), and Matt's verdicts on the Towers sample (more mousetraps, or the bosses' traps back).
 Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
