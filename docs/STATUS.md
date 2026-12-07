@@ -54,7 +54,9 @@ _Last updated: 7 December 2026._
   your tray (you pick each one yourself; tapping the board with nothing picked says "Pick an animal from your tray
   first", and a square a hint has shown still takes its animal); the "Instant replay" label covers the tip box exactly,
   its bottom ledge too (the tip box's light ledge peeked out under it); messages on the board wrap instead of running
-  off a phone's screen; and the Tower top on the castle map opens once it's reached (always in developer mode): its
+  off a phone's screen, stay up longer the more they say (2.5 seconds plus a little per letter, at most 8) and close
+  on a tap anywhere (the tap still does what it would have; a level's pop-up card still shows every time); and the
+  Tower top on the castle map opens once it's reached (always in developer mode): its
   window lights up, the padlock goes, and it gets a label like the floors (before, it was drawn locked whatever
   happened).
 - The "Instant replay" label sits over the tip box during a replay, not over the board (6 December 2026; Matt: on a

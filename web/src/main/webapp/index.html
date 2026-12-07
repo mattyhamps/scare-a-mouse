@@ -814,7 +814,11 @@ Promise.all([
   // (two-finger scrolling still works inside the maps)
   document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !e.target.closest('.map')) e.preventDefault(); }, { passive: false });
 
-  function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+  // A message on the board stays long enough to read (longer ones longer), and a tap anywhere closes it sooner
+  // (Matt: they went before he could read them). The tap still does whatever it was going to do.
+  function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); t._at=Date.now(); clearTimeout(t._h);
+    t._h=setTimeout(()=>t.classList.remove('show'), Math.min(8000, 2500 + 50*msg.length)); }
+  document.addEventListener('pointerdown', () => { const t=$('toast'); if (t && t.classList.contains('show') && Date.now() - t._at > 300) { clearTimeout(t._h); t.classList.remove('show'); } }, true);
 
   // The castle: the Outside, then floors of rooms (plus the cellars below). Each area's last level is
   // its boss. Boards grow through the Outside a room at a time (7x7 Meadow, 8x8 Orchard, 9x9 Stables,
