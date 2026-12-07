@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -71,5 +72,47 @@ public final class BuilderSeeds {
         }
         Files.write(file, (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
         return true;
+    }
+
+    /** The builder test's seeds file, next to the levels file. */
+    static Path seedsFile(Path levelsFile) {
+        return levelsFile.toAbsolutePath().resolveSibling(Paths.get(FILE).getFileName());
+    }
+
+    static void recordSeed(Path seeds, Recipe recipe, ChainBuilder.Built built) throws IOException {
+        if (record(seeds, recipe, built.replaySeed, built.replayTries)) {
+            System.out.println("Builder test seed " + built.replaySeed + " (" + built.replayTries + " tries) saved to " + seeds);
+        }
+    }
+
+    /**
+     * seeds FROM TO: finds a builder-test seed for each kind of recipe in FROM..TO that has none yet (for levels made
+     * before the level maker saved them). Uses every core and stops at the first level that passes the checker.
+     */
+    static void seeds(Path levelsFile, String[] args) throws IOException, InterruptedException {
+        int from = Integer.parseInt(args[1]);
+        int to = Integer.parseInt(args[2]);
+        long timeout = Long.parseLong(LevelsCli.option(args, "--timeout", "600"));
+        int threads = Integer.parseInt(LevelsCli.option(args, "--threads", String.valueOf(Runtime.getRuntime().availableProcessors())));
+        Path file = seedsFile(levelsFile);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        int missing = 0;
+        for (int n = 61; n <= to; n++) {   // the builder test's recipes start at 61
+            Recipe recipe = Recipe.forLevel(n);
+            if (!seen.add(recipe.key()) || n < from || load(file).containsKey(recipe.key())) {
+                continue;
+            }
+            long start = System.currentTimeMillis();
+            ChainBuilder.Built built = ChainBuilder.find(recipe, "test", n * 1000L, threads, 1, timeout);
+            if (built == null) {
+                System.out.println(n + ": no level in " + timeout + "s");
+                missing++;
+                continue;
+            }
+            record(file, recipe, built.replaySeed, built.replayTries);
+            System.out.printf("%d: seed %d, %d tries (%.1fs)%n", n, built.replaySeed, built.replayTries,
+                    (System.currentTimeMillis() - start) / 1000.0);
+        }
+        System.exit(missing == 0 ? 0 : 1);
     }
 }
