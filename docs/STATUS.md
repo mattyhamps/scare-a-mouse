@@ -50,6 +50,8 @@ _Last updated: 5 December 2026._
   (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
   took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
   nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
+- The "Instant replay" label sits over the tip box during a replay, not over the board (6 December 2026; Matt: on a
+  phone it hid the board's top row).
 - The Fourth floor (651-800) rebuilt with the pattern rules (5 December 2026), built on GitHub then arranged. Matt: no
   aiming at a particular score, since that cuts variety and the score misses things that make a puzzle hard (decoys,
   the placed hold before 352); the numbers only catch a room that's clearly too easy. The Third floor's recipes one
