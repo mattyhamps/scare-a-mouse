@@ -23,6 +23,10 @@ _Last updated: 7 December 2026._
 - Readability (Matt is applying for jobs): the README is now a short overview with a GIF of level 26, saying the
   code was written with Claude Code (Matt's call); `docs/ARCHITECTURE.md` explains the design and the interesting
   problems; the old README's detail is in `docs/DEVELOPING.md`.
+- The game page is split in three (nothing in the game changed): `index.html` is just the page, its look is in
+  `css/game.css` and the game in `js/game.js`. The level tools and tests read ROOMS, ROOM_SCENES, BOARDS and
+  STANDOFF_AT from `js/game.js` (`Techniques.GAME_SCRIPT`). The 36 phone screenshots at 360px and 390px, with
+  animations frozen, are identical to before.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
@@ -31,8 +35,8 @@ _Last updated: 7 December 2026._
 ## Next
 
 1. **Readability first** (Matt is applying for jobs, 7 December 2026), one pull request each, nothing in the game
-   changing: the README and `docs/ARCHITECTURE.md` (done, #101); the art scripts archived (done); splitting `index.html` into the page, a stylesheet and the game script, before
-   the first Capacitor pull request (Matt), proved with the screenshot set at 360px and 390px; then the long
+   changing: the README and `docs/ARCHITECTURE.md` (done, #101); the art scripts archived (done); `index.html` split into the page, a stylesheet and the game script
+   (done); then the long
    level-maker files (ChainBuilder, Recipe, Techniques, LevelsCli) split into smaller classes, one file per pull
    request, keeping every random draw in the same order so the saved builder seeds rebuild the same levels. Propose
    each split to Matt before starting it.

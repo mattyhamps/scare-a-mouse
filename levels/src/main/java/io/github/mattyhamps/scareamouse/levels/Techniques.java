@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -639,12 +640,16 @@ public final class Techniques {
         }
     }
 
-    /** A room of the castle: its name and its last level (from ROOMS in index.html). */
+    /** The game script (ROOMS, AREAS and the rest), from the repo root (the command line) or from levels/ (the tests). */
+    public static final Path GAME_SCRIPT = Files.exists(Paths.get("web/src/main/webapp/js/game.js"))
+            ? Paths.get("web/src/main/webapp/js/game.js") : Paths.get("../web/src/main/webapp/js/game.js");
+
+    /** A room of the castle: its name and its last level (from ROOMS in the game script). */
     public static final class Room {
         public final String name;
         public final int start;
         public final int end;
-        /** The floor (index.html's area: 0 the Outside, 1 the Cellars, ...). */
+        /** The floor (the game script's area: 0 the Outside, 1 the Cellars, ...). */
         public final int area;
 
         Room(String name, int start, int end) {
@@ -659,9 +664,9 @@ public final class Techniques {
         }
     }
 
-    /** The rooms, read from index.html's ROOMS list, so the report always matches the game. */
-    public static List<Room> rooms(Path indexHtml, int levels) throws IOException {
-        String html = new String(Files.readAllBytes(indexHtml), StandardCharsets.UTF_8);
+    /** The rooms, read from the game script's ROOMS list, so the report always matches the game. */
+    public static List<Room> rooms(Path gameScript, int levels) throws IOException {
+        String html = new String(Files.readAllBytes(gameScript), StandardCharsets.UTF_8);
         Matcher m = Pattern.compile("\\{end:(\\d+),\\s*area:(\\d+),\\s*name:'([^']+)'").matcher(html);
         List<Room> out = new ArrayList<>();
         int start = 1;
@@ -677,9 +682,9 @@ public final class Techniques {
     }
 
     /** The floors (each a run of rooms with the same area), named after their first room. */
-    public static List<Room> floors(Path indexHtml, int levels) throws IOException {
+    public static List<Room> floors(Path gameScript, int levels) throws IOException {
         List<Room> out = new ArrayList<>();
-        for (Room r : rooms(indexHtml, levels)) {
+        for (Room r : rooms(gameScript, levels)) {
             Room last = out.isEmpty() ? null : out.get(out.size() - 1);
             if (last != null && last.area == r.area) {
                 out.set(out.size() - 1, new Room(last.name, last.start, r.end, r.area));
@@ -694,12 +699,12 @@ public final class Techniques {
      * Where the pattern limits of level n count: its floor (Matt, 2 December 2026), but its room in the Cellars, which
      * were built under per-room limits just before (rebuilding them to the new rule would change no player's game).
      */
-    public static Room patternScope(Path indexHtml, int n) throws IOException {
-        Room floor = floorOf(indexHtml, n);
+    public static Room patternScope(Path gameScript, int n) throws IOException {
+        Room floor = floorOf(gameScript, n);
         if (floor != null && floor.area > 1) {
             return floor;
         }
-        for (Room r : rooms(indexHtml, Integer.MAX_VALUE)) {
+        for (Room r : rooms(gameScript, Integer.MAX_VALUE)) {
             if (r.start <= n && n <= r.end) {
                 return r;
             }
@@ -708,8 +713,8 @@ public final class Techniques {
     }
 
     /** The floor that holds level n, or null. */
-    public static Room floorOf(Path indexHtml, int n) throws IOException {
-        for (Room f : floors(indexHtml, Integer.MAX_VALUE)) {
+    public static Room floorOf(Path gameScript, int n) throws IOException {
+        for (Room f : floors(gameScript, Integer.MAX_VALUE)) {
             if (f.start <= n && n <= f.end) {
                 return f;
             }
@@ -1086,7 +1091,7 @@ public final class Techniques {
      */
     static final double COMMON_PATTERN_SHARE = 13 / 30.0;
     /**
-     * Floors (index.html areas) built with the pattern rules ({@link #patternProblems}), checked by a test. Floors are
+     * Floors (the game script's areas) built with the pattern rules ({@link #patternProblems}), checked by a test. Floors are
      * added as the castle is rebuilt from the Cellars; the levels built before these rules don't keep them.
      */
     static final List<Integer> PATTERN_FLOORS = List.of(1, 2, 3, 4, 5, 6, 7, 8);   // the Cellars (2 December 2026, room by room), the First and Second floors (3 December), the Third floor (4 December), the Fourth floor (5 December), the Royal floor (6 December), the Towers and Tower top (7 December)

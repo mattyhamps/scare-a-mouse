@@ -54,7 +54,7 @@ public final class LevelsCli {
                 make(levels, file, args);
                 break;
             case "techniques": {   // docs/HARDER_CASTLE.md step 1: which techniques each room uses
-                List<Techniques.Room> rooms = Techniques.rooms(Paths.get("web/src/main/webapp/index.html"), levels.size());
+                List<Techniques.Room> rooms = Techniques.rooms(Techniques.GAME_SCRIPT, levels.size());
                 if (args.length > 1 && args[1].matches("[0-9]+")) {   // one level
                     System.out.println(args[1] + ": " + Techniques.of(levels.get(Integer.parseInt(args[1]) - 1)));
                     break;
@@ -360,7 +360,7 @@ public final class LevelsCli {
         if (each) {
             System.out.printf("A turn tile adds about %.1f (%d built levels)%n", turnLift, lifts);
         }
-        List<Techniques.Room> rooms = Techniques.rooms(Paths.get("web/src/main/webapp/index.html"), levels.size());
+        List<Techniques.Room> rooms = Techniques.rooms(Techniques.GAME_SCRIPT, levels.size());
         double floorSum = 0;
         int floorCount = 0;
         for (Techniques.Room room : rooms) {
@@ -456,7 +456,7 @@ public final class LevelsCli {
 
     private static java.util.function.Predicate<Level> strictFilter(List<Level> levels, int n, Recipe recipe) throws IOException {
         Techniques.Room room = null;
-        for (Techniques.Room r : Techniques.rooms(Paths.get("web/src/main/webapp/index.html"), Integer.MAX_VALUE)) {
+        for (Techniques.Room r : Techniques.rooms(Techniques.GAME_SCRIPT, Integer.MAX_VALUE)) {
             if (r.start <= n && n <= r.end) {
                 room = r;
             }
@@ -511,7 +511,7 @@ public final class LevelsCli {
         int size = room.end - room.start + 1;
         // the pattern limits count over the whole floor (Matt, 2 December 2026; the Cellars keep their rooms), the other
         // limits over the room
-        Techniques.Room floor = Techniques.patternScope(Paths.get("web/src/main/webapp/index.html"), n);
+        Techniques.Room floor = Techniques.patternScope(Techniques.GAME_SCRIPT, n);
         List<Techniques.Tags> floorBefore = new ArrayList<>();
         for (int k = floor.start; k < n && k <= levels.size(); k++) {
             floorBefore.add(Techniques.forRules(Techniques.of(levels.get(k - 1)), k));
