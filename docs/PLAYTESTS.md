@@ -31,6 +31,7 @@ test is marked, with the commit that has the board he played.
 | 879 | 22.0 | Royal floor lion start, freeze and release, waiting runner, mousetrap (third build; without the trap 12 or more other answers win) | Great, perfect difficulty (one hint) |
 | 950 | 27.0 | Royal floor boss with a mousetrap (third build; without the trap 12 or more other answers win) | Not super difficult, but very fun |
 | 886 | 26.0 | Royal floor flame, elephant start, freeze and release, waiting runner, trap to spring (fourth build) | Very hard; the trap mattered |
+| 1031 | 24.5 | Belfry cat wrap-around, freeze and release, waiting runner, a mousetrap to steer around (stops 10 or more answers) | Amazing level (the replay label sat off-centre over the tip box) |
 
 What the scores get wrong so far: the top of the range (879 and 899 at 26-27.5 felt middle of the road, 714 at 19.5
 felt close to 653 at 27.0), and mousetraps barely count.
