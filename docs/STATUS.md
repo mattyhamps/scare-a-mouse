@@ -27,6 +27,11 @@ _Last updated: 7 December 2026._
   `css/game.css` and the game in `js/game.js`. The level tools and tests read ROOMS, ROOM_SCENES, BOARDS and
   STANDOFF_AT from `js/game.js` (`Techniques.GAME_SCRIPT`). The 36 phone screenshots at 360px and 390px, with
   animations frozen, are identical to before.
+- Recipe (1,747 lines) is split: `Recipe` keeps the type and `forLevel`, `RecipeSteps` the simpler-recipe file, and each
+  floor's recipes are in their own file (`OutsideRecipes` ... `TowerRecipes`; Matt: one file per floor). Only moves:
+  `tools/refactor/same_output.sh` shows every level's recipe and the builder's candidates for every kind of recipe
+  are identical to main. The same check, run after #105 merged, showed ChainBuilder's split changed nothing either
+  (the builder test only checks a valid level is still built, not the same one).
 - ChainBuilder (2,362 lines) is split by job into `ChainBuilder` (the search and each level's plan), `Draft`,
   `Step`, `ChainSteps`, `MouseAndHole`, `BlockingTricks`, `HandTricks`, `Decoys` and `ClosingOff`. Only moves:
   every method's text is unchanged apart from class names in front of calls, and the saved seeds rebuild the
@@ -43,10 +48,10 @@ _Last updated: 7 December 2026._
    changing: the README and `docs/ARCHITECTURE.md` (done, #101); the art scripts archived (done); `index.html` split into the page, a stylesheet and the game script
    (done); then the long
    level-maker files split into smaller classes, one file per pull request, in Matt's order (7 December 2026):
-   ChainBuilder (done), then Techniques (`Rooms`, `VarietyRules`, `TechniquesReport`), Recipe (`RecipeSteps` and one
-   `*Recipes` file per floor) and LevelsCli (`MakeCommand`, `PlanCommand`, `ReportCommands`, seeds into
-   `BuilderSeeds`). Only moves, every random draw in the same order, and each pull request shows the byte-for-byte
-   method check (`tools/refactor/check_moves.py`). Then one small pull request for any names that still read unclearly.
+   ChainBuilder (done), Techniques (#106), Recipe (done: `RecipeSteps` and one `*Recipes` file per floor), then
+   LevelsCli (`MakeCommand`, `PlanCommand`, `ReportCommands`, seeds into `BuilderSeeds`). Only moves, every random
+   draw in the same order, and each pull request shows the byte-for-byte method check (`tools/refactor/check_moves.py`)
+   and the same-output check (`tools/refactor/same_output.sh`). Then one small pull request for any names that still read unclearly.
 2. **The App Store:** ship the castle as **Mouse in Hole**, iPhone first, then Android from the same Capacitor
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Next is
    step 2, Capacitor. Matt's to-do: enroll in the Apple Developer Program ($99 a year) and the other items listed

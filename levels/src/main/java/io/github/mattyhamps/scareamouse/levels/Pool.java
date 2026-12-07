@@ -34,7 +34,7 @@ final class Pool {
     /** What every level in a slot's pool must show: the recipe's moves, its patterns, and a pattern unless a breather. */
     static boolean fits(Level l, Recipe recipe, int n) {
         Techniques.Tags t = Techniques.of(l);
-        Set<Techniques.Tag> must = EnumSet.copyOf(Recipe.wants(n));
+        Set<Techniques.Tag> must = EnumSet.copyOf(OutsideRecipes.wants(n));
         for (Recipe.Move m : recipe.moves) {
             if (m == Recipe.Move.PIN) {
                 must.add(Techniques.Tag.PIN);
@@ -233,7 +233,7 @@ final class Pool {
             }
         }
         if (write) {
-            Recipe.writeSteps(seedsFile.resolveSibling(Paths.get(Recipe.STEPS_FILE).getFileName()), from, to, picked);
+            RecipeSteps.writeSteps(seedsFile.resolveSibling(Paths.get(RecipeSteps.STEPS_FILE).getFileName()), from, to, picked);
             for (int i = 0; i < slots.size(); i++) {
                 Arranger.Choice c = slots.get(i).get(r.picked[i]);
                 Recipe planned = Recipe.planned(from + i);

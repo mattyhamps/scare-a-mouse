@@ -114,7 +114,7 @@ public final class LevelsCli {
                     }
                 }
                 if (!a.simpler.isEmpty()) {
-                    System.out.println(a.simpler.size() + " level(s) from a simpler recipe than planned (" + Recipe.STEPS_FILE
+                    System.out.println(a.simpler.size() + " level(s) from a simpler recipe than planned (" + RecipeSteps.STEPS_FILE
                             + "): " + String.join(", ", a.simpler));
                 }
                 if (contains(args, "--write")) {
@@ -195,15 +195,15 @@ public final class LevelsCli {
         String name = option(args, "--name", adding ? "Level " + n : old.name);
         String tip = option(args, "--tip", adding ? "" : old.tip);
         long start = System.currentTimeMillis();
-        if (n == Recipe.TRAPDOOR_INTRO) {   // made by hand, like level 1: the trapdoors take the mouse under a mousetrap
+        if (n == TowerRecipes.TRAPDOOR_INTRO) {   // made by hand, like level 1: the trapdoors take the mouse under a mousetrap
             save(levels, file, args, n, TrapdoorLab.intro(name, option(args, "--tip", adding ? "New: trapdoors!" : old.tip)), start);
             return;
         }
         Recipe recipe = Recipe.forLevel(n);
-        if (Recipe.TRAP_INTRO.containsKey(n)) {   // the mouse-and-cats levels that bring in mousetraps
+        if (RoyalFloorRecipes.TRAP_INTRO.containsKey(n)) {   // the mouse-and-cats levels that bring in mousetraps
             String introTip = option(args, "--tip", adding ? recipe.tip : old.tip);
-            Level level = TrapLab.catsOnly(new java.util.Random(seed), Recipe.TRAP_INTRO.get(n)[0], Recipe.TRAP_INTRO.get(n)[1],
-                    Recipe.TRAP_INTRO.get(n)[2], (int) Math.min(timeout, 60), name, introTip);
+            Level level = TrapLab.catsOnly(new java.util.Random(seed), RoyalFloorRecipes.TRAP_INTRO.get(n)[0], RoyalFloorRecipes.TRAP_INTRO.get(n)[1],
+                    RoyalFloorRecipes.TRAP_INTRO.get(n)[2], (int) Math.min(timeout, 60), name, introTip);
             if (level == null) {
                 System.out.println("No level built. Try another --seed.");
                 System.exit(2);
@@ -246,7 +246,7 @@ public final class LevelsCli {
         List<String> slow = new ArrayList<>();
         for (int n = from; n <= to; n++) {
             Recipe recipe = Recipe.forLevel(n);
-            if (recipe == null || Recipe.TRAP_INTRO.containsKey(n)) {   // the mouse-and-cats levels are quick to make
+            if (recipe == null || RoyalFloorRecipes.TRAP_INTRO.containsKey(n)) {   // the mouse-and-cats levels are quick to make
                 continue;
             }
             long start = System.currentTimeMillis();
@@ -328,7 +328,7 @@ public final class LevelsCli {
     private static void plan(List<Level> levels, int from, int to, boolean each) throws IOException {
         java.util.Map<String, double[]> byKey = new java.util.HashMap<>();
         java.util.Map<String, double[]> byShape = new java.util.HashMap<>();
-        for (int n = Recipe.TEACHING_END + 1; n <= levels.size(); n++) {
+        for (int n = OutsideRecipes.TEACHING_END + 1; n <= levels.size(); n++) {
             if ((n >= from && n <= to) || Recipe.sizeForLevel(n) != 10) {
                 continue;
             }
@@ -348,7 +348,7 @@ public final class LevelsCli {
         // tile adds on average where both kinds are built.
         double lift = 0;
         int lifts = 0;
-        for (int n = Recipe.TEACHING_END + 1; n <= levels.size(); n++) {
+        for (int n = OutsideRecipes.TEACHING_END + 1; n <= levels.size(); n++) {
             Recipe r = (n >= from && n <= to) || Recipe.sizeForLevel(n) != 10 ? null : Recipe.forLevel(n);
             double[] without = r == null || r.turnTiles == 0 ? null : byKey.get(r.withTurnTiles(0).key());
             if (without != null) {
@@ -461,8 +461,8 @@ public final class LevelsCli {
                 room = r;
             }
         }
-        java.util.Set<Techniques.Tag> wanted = Recipe.wants(n);
-        if (n <= Recipe.TEACHING_END) {
+        java.util.Set<Techniques.Tag> wanted = OutsideRecipes.wants(n);
+        if (n <= OutsideRecipes.TEACHING_END) {
             // The Outside teaches: a level may only use tricks taught before it (or the ones its recipe asks for),
             // so each trick turns up first where it is meant to. No room limits here: a new trick gets a few levels.
             java.util.Set<Techniques.Tag> taught = java.util.EnumSet.copyOf(asked(recipe));
@@ -494,7 +494,7 @@ public final class LevelsCli {
                     return false;
                 }
                 for (Techniques.Tag g : t.tags) {
-                    if (Recipe.TAUGHT.contains(g) && !taught.contains(g)) {
+                    if (OutsideRecipes.TAUGHT.contains(g) && !taught.contains(g)) {
                         return false;
                     }
                 }

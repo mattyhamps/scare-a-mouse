@@ -16,6 +16,10 @@ anything that stands on the floor.
   checks that every method of the old class (as it is on `main`) is in one of the new files with the same text,
   apart from a class name in front of a moved call, an opened `private` or indentation, and that the new files
   add nothing but empty private constructors. Exits with 1 and lists what differs otherwise.
+- `tools/refactor/same_output.sh [REF]`: builds the level maker here and at REF (default `main`) and compares what
+  each makes (`SameOutput.java`): every level's recipe with all its fields, and for every kind of recipe the first
+  5 candidate levels from a fixed seed. Identical output means nothing the level maker does changed, every random
+  draw included. Exits with 1 and shows the first differences otherwise.
 
 ## `screens/`: look at the game and play it
 
