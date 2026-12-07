@@ -55,8 +55,8 @@ class TechniquesTest {
         Techniques.Tags a = Techniques.forRules(Techniques.of(levels.get(500)), 501);
         Techniques.Tags b = Techniques.forRules(Techniques.of(levels.get(500)), 502);   // the same level again
         assertTrue(a.lesson && a.tags.isEmpty());
-        assertEquals(null, Techniques.breaks(b, List.of(a), 30, 501));
-        assertEquals(null, Techniques.breaksPatterns(b, List.of(a), 150, true));
+        assertEquals(null, VarietyRules.breaks(b, List.of(a), 30, 501));
+        assertEquals(null, VarietyRules.breaksPatterns(b, List.of(a), 150, true));
         Techniques.Tags c = Techniques.forRules(Techniques.of(levels.get(500)), 511);
         assertFalse(c.lesson);
     }
@@ -119,10 +119,10 @@ class TechniquesTest {
     void likenessPrefersDifferentBoardsButOnlyBreaksTies() throws Exception {
         List<Level> levels = levels();
         Level level = levels.get(500);
-        assertEquals(0.0, Techniques.likeness(level, List.of()));
+        assertEquals(0.0, VarietyRules.likeness(level, List.of()));
         Level other = levels.get(25);
-        double sameFurtherBack = Techniques.likeness(level, List.of(level, other));
-        double sameRightBefore = Techniques.likeness(level, List.of(other, level));
+        double sameFurtherBack = VarietyRules.likeness(level, List.of(level, other));
+        double sameRightBefore = VarietyRules.likeness(level, List.of(other, level));
         assertTrue(sameRightBefore > 0, "an identical board just before should count against it");
         assertTrue(sameRightBefore > sameFurtherBack, sameRightBefore + " vs " + sameFurtherBack);
         // the same board just before costs more when it shows a pattern (melting wall, from the examples) than when it
@@ -131,15 +131,15 @@ class TechniquesTest {
                 Paths.get("src/test/resources/pattern-examples.json")), StandardCharsets.UTF_8));
         Level melting = examples.get(2);
         assertTrue(Techniques.of(melting).tags.contains(Tag.MELTING_WALL));
-        assertTrue(Techniques.of(other).tags.stream().noneMatch(Techniques.PATTERNS::contains));
-        assertTrue(Techniques.likeness(melting, List.of(melting)) > Techniques.likeness(other, List.of(other)));
+        assertTrue(Techniques.of(other).tags.stream().noneMatch(VarietyRules.PATTERNS::contains));
+        assertTrue(VarietyRules.likeness(melting, List.of(melting)) > VarietyRules.likeness(other, List.of(other)));
         // ping-pong and perfect timing are too common to count as patterns here
-        assertTrue(!Techniques.PATTERNS.contains(Tag.PING_PONG) && !Techniques.PATTERNS.contains(Tag.TIMING));
+        assertTrue(!VarietyRules.PATTERNS.contains(Tag.PING_PONG) && !VarietyRules.PATTERNS.contains(Tag.TIMING));
         // every castle level, against the 8 before it, stays under the cap, and most count for something
         int counted = 0;
         for (int n = 101; n <= levels.size(); n++) {
-            double like = Techniques.likeness(levels.get(n - 1), levels.subList(n - 1 - Techniques.LIKENESS_GAP, n - 1));
-            assertTrue(like < Techniques.LIKENESS_CAP, "level " + n + ": " + like);
+            double like = VarietyRules.likeness(levels.get(n - 1), levels.subList(n - 1 - VarietyRules.LIKENESS_GAP, n - 1));
+            assertTrue(like < VarietyRules.LIKENESS_CAP, "level " + n + ": " + like);
             counted += like > 0 ? 1 : 0;
         }
         assertTrue(counted > (levels.size() - 100) / 2, counted + " levels");
@@ -153,23 +153,23 @@ class TechniquesTest {
         Level pingPong = examples.get(0), melting = examples.get(2), plain = levels().get(25);
         // a rare pattern 2 levels after itself, and a plain level that isn't a breather
         List<Level> room = List.of(melting, pingPong, melting, plain, pingPong, pingPong);
-        List<String> p = Techniques.patternProblems(room, 1, 6, n -> false);
+        List<String> p = VarietyRules.patternProblems(room, 1, 6, n -> false);
         assertTrue(p.contains("3 repeats melting wall from 1"), p.toString());
         assertTrue(p.contains("4 shows no pattern (and isn't a breather)"), p.toString());
         // a room of 6: a rare pattern at most once; ping-pong in at most 13 in 30 (3 of these 6, and 3 of 5 below)
         assertTrue(p.contains("melting wall in 2 levels (at most 1)"), p.toString());
         assertTrue(p.stream().noneMatch(s -> s.startsWith("ping-pong in ")), p.toString());
-        p = Techniques.patternProblems(List.of(pingPong, pingPong, pingPong, pingPong, pingPong), 1, 5, n -> false);
+        p = VarietyRules.patternProblems(List.of(pingPong, pingPong, pingPong, pingPong, pingPong), 1, 5, n -> false);
         assertTrue(p.contains("ping-pong in 5 levels (at most 3)"), p.toString());
         // a breather may be plain, and ping-pong may come back to back
-        p = Techniques.patternProblems(List.of(pingPong, pingPong, plain), 1, 3, n -> n == 3);
+        p = VarietyRules.patternProblems(List.of(pingPong, pingPong, plain), 1, 3, n -> n == 3);
         assertEquals(List.of(), p.stream().filter(s -> !s.contains(" levels (at most")).toList());
         // the same rules, one candidate at a time, as make --strict uses them
         Techniques.Tags m = Techniques.of(melting);
-        assertEquals(null, Techniques.breaksPatterns(m, List.of(), 6, false));
-        assertTrue(Techniques.breaksPatterns(m, List.of(m, Techniques.of(plain)), 30, false).contains("level(s) back"));
-        assertEquals("no pattern", Techniques.breaksPatterns(Techniques.of(plain), List.of(), 6, false));
-        assertEquals(null, Techniques.breaksPatterns(Techniques.of(plain), List.of(), 6, true));
+        assertEquals(null, VarietyRules.breaksPatterns(m, List.of(), 6, false));
+        assertTrue(VarietyRules.breaksPatterns(m, List.of(m, Techniques.of(plain)), 30, false).contains("level(s) back"));
+        assertEquals("no pattern", VarietyRules.breaksPatterns(Techniques.of(plain), List.of(), 6, false));
+        assertEquals(null, VarietyRules.breaksPatterns(Techniques.of(plain), List.of(), 6, true));
     }
 
     /** Recipes say which levels are breathers, and keep it through other changes. */
@@ -197,10 +197,10 @@ class TechniquesTest {
     void patternFloorsKeepThePatternRules() throws Exception {
         List<Level> levels = levels();
         StringBuilder problems = new StringBuilder();
-        for (Techniques.Room room : Techniques.rooms(Techniques.GAME_SCRIPT, levels.size())) {
-            Techniques.Room scope = Techniques.patternScope(Techniques.GAME_SCRIPT, room.start);   // the floor, or the room in the Cellars
-            if (Techniques.PATTERN_FLOORS.contains(room.area) && scope.start == room.start) {
-                List<String> p = Techniques.patternProblems(levels, scope.start, scope.end, n -> Recipe.forLevel(n).breather());
+        for (Rooms.Room room : Rooms.rooms(Rooms.GAME_SCRIPT, levels.size())) {
+            Rooms.Room scope = Rooms.patternScope(Rooms.GAME_SCRIPT, room.start);   // the floor, or the room in the Cellars
+            if (VarietyRules.PATTERN_FLOORS.contains(room.area) && scope.start == room.start) {
+                List<String> p = VarietyRules.patternProblems(levels, scope.start, scope.end, n -> Recipe.forLevel(n).breather());
                 if (!p.isEmpty()) {
                     problems.append(scope.name).append(": ").append(p).append("; ");
                 }
@@ -212,37 +212,37 @@ class TechniquesTest {
     /** Floors are runs of rooms on the same area of the map. */
     @Test
     void floorsGroupRooms() throws Exception {
-        List<Techniques.Room> floors = Techniques.floors(Techniques.GAME_SCRIPT, Integer.MAX_VALUE);
+        List<Rooms.Room> floors = Rooms.floors(Rooms.GAME_SCRIPT, Integer.MAX_VALUE);
         assertEquals(1, floors.get(0).start);
         assertEquals(100, floors.get(0).end);
         assertEquals(101, floors.get(1).start);
         assertEquals(200, floors.get(1).end);
         assertEquals("Storeroom", floors.get(1).name);
-        assertEquals(201, Techniques.floorOf(Techniques.GAME_SCRIPT, 230).start);
+        assertEquals(201, Rooms.floorOf(Rooms.GAME_SCRIPT, 230).start);
         // the pattern limits count per floor from the First floor; the Cellars keep their rooms (built just before)
-        assertEquals(201, Techniques.patternScope(Techniques.GAME_SCRIPT, 230).start);
-        assertEquals(350, Techniques.patternScope(Techniques.GAME_SCRIPT, 230).end);
-        assertEquals(171, Techniques.patternScope(Techniques.GAME_SCRIPT, 180).start);
+        assertEquals(201, Rooms.patternScope(Rooms.GAME_SCRIPT, 230).start);
+        assertEquals(350, Rooms.patternScope(Rooms.GAME_SCRIPT, 230).end);
+        assertEquals(171, Rooms.patternScope(Rooms.GAME_SCRIPT, 180).start);
     }
 
     @Test
     void reportCoversEveryRoom() throws Exception {
         List<Level> levels = levels();
-        List<Techniques.Room> rooms = Techniques.rooms(Techniques.GAME_SCRIPT, levels.size());
+        List<Rooms.Room> rooms = Rooms.rooms(Rooms.GAME_SCRIPT, levels.size());
         assertEquals(1, rooms.get(0).start);
         assertEquals(levels.size(), rooms.get(rooms.size() - 1).end);
-        String report = Techniques.report(levels, rooms, 1);
+        String report = TechniquesReport.report(levels, rooms, 1);
         assertEquals(rooms.size() + 2, report.split("\n").length);   // a header, a divider and a row per room
     }
 
     @Test
     void rebuiltRoomsKeepTheRepeatLimits() throws Exception {
         List<Level> levels = levels();
-        List<Techniques.Room> rooms = Techniques.rooms(Techniques.GAME_SCRIPT, levels.size());
+        List<Rooms.Room> rooms = Rooms.rooms(Rooms.GAME_SCRIPT, levels.size());
         StringBuilder problems = new StringBuilder();
-        for (Techniques.Room room : rooms) {
-            if (Techniques.REBUILT_ROOMS.contains(room.name)) {
-                List<String> p = Techniques.limitProblems(levels, room.start, room.end);
+        for (Rooms.Room room : rooms) {
+            if (VarietyRules.REBUILT_ROOMS.contains(room.name)) {
+                List<String> p = VarietyRules.limitProblems(levels, room.start, room.end);
                 if (!p.isEmpty()) {
                     problems.append(room.name).append(": ").append(p).append('\n');
                 }
@@ -257,11 +257,11 @@ class TechniquesTest {
         // freeze) in 1025's place: the per-trick limits leave a mix alone (it's its own puzzle), but the style rule must
         // notice the same mix again within a few levels
         List<Level> levels = new java.util.ArrayList<>(levels());
-        assertTrue(Techniques.limitProblems(levels, 1001, 1025).isEmpty(), Techniques.limitProblems(levels, 1001, 1025).toString());
+        assertTrue(VarietyRules.limitProblems(levels, 1001, 1025).isEmpty(), VarietyRules.limitProblems(levels, 1001, 1025).toString());
         levels.set(1024, levels.get(1017));
-        List<String> p = Techniques.limitProblems(levels, 1001, 1025);
+        List<String> p = VarietyRules.limitProblems(levels, 1001, 1025);
         assertTrue(p.stream().anyMatch(s -> s.contains("1025 repeats the style of 1018")), p.toString());
         assertTrue(p.stream().noneMatch(s -> s.contains("repeats stop")), p.toString());
-        assertEquals("4: stop, swerve, catch, lane cleared, moving start",Techniques.style(Techniques.of(levels.get(1016))));
+        assertEquals("4: stop, swerve, catch, lane cleared, moving start",VarietyRules.style(Techniques.of(levels.get(1016))));
     }
 }

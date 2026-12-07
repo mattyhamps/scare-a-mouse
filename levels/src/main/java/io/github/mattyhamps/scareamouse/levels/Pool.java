@@ -28,8 +28,8 @@ final class Pool {
     private Pool() {
     }
 
-    private static final java.util.Map<Integer, Techniques.Room> ROOM = new java.util.HashMap<>();
-    private static final java.util.Map<Integer, Techniques.Room> SCOPE = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, Rooms.Room> ROOM = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, Rooms.Room> SCOPE = new java.util.HashMap<>();
 
     /** What every level in a slot's pool must show: the recipe's moves, its patterns, and a pattern unless a breather. */
     static boolean fits(Level l, Recipe recipe, int n) {
@@ -49,7 +49,7 @@ final class Pool {
         if (recipe.mouseTurns >= 2) {
             must.add(Techniques.Tag.MOUSE_TURNS);
         }
-        return t.tags.containsAll(must) && (recipe.breather() || Techniques.showsPattern(t));
+        return t.tags.containsAll(must) && (recipe.breather() || VarietyRules.showsPattern(t));
     }
 
     /**
@@ -132,7 +132,7 @@ final class Pool {
      * a floor or room is being made) already use up their allowance, so the arranger could never pick such a level.
      */
     static Set<Techniques.Tag> usedUp(List<Level> levels, int n, int from, int to) throws IOException {
-        Techniques.Room scope = scopeOf(n);
+        Rooms.Room scope = scopeOf(n);
         java.util.Map<Techniques.Tag, Integer> uses = new java.util.EnumMap<>(Techniques.Tag.class);
         for (int k = scope.start; k <= Math.min(scope.end, levels.size()); k++) {
             if (k < from || k > to) {
@@ -143,7 +143,7 @@ final class Pool {
         }
         Set<Techniques.Tag> out = EnumSet.noneOf(Techniques.Tag.class);
         uses.forEach((g, c) -> {
-            if (c >= Techniques.mostShowing(g, scope.end - scope.start + 1)) {
+            if (c >= VarietyRules.mostShowing(g, scope.end - scope.start + 1)) {
                 out.add(g);
             }
         });
@@ -261,7 +261,7 @@ final class Pool {
             for (Arranger.Choice c : slots.get(i)) {
                 Set<Techniques.Tag> t = EnumSet.noneOf(Techniques.Tag.class);
                 for (Techniques.Tag g : c.tags.tags) {
-                    if (Techniques.PATTERNS.contains(g) || Techniques.COMMON_PATTERNS.contains(g)) {
+                    if (VarietyRules.PATTERNS.contains(g) || VarietyRules.COMMON_PATTERNS.contains(g)) {
                         t.add(g);
                     }
                 }
@@ -275,12 +275,12 @@ final class Pool {
         }
         int to = from + slots.size() - 1;
         for (int n = from; n <= to; n++) {
-            Techniques.Room scope = scopeOf(n);
+            Rooms.Room scope = scopeOf(n);
             if (n != from && scope.start != n) {
                 continue;
             }
-            Set<Techniques.Tag> patterns = EnumSet.copyOf(Techniques.PATTERNS);
-            patterns.addAll(Techniques.COMMON_PATTERNS);
+            Set<Techniques.Tag> patterns = EnumSet.copyOf(VarietyRules.PATTERNS);
+            patterns.addAll(VarietyRules.COMMON_PATTERNS);
             for (Techniques.Tag g : patterns) {
                 List<Integer> where = new ArrayList<>();
                 int outside = 0;
@@ -293,16 +293,16 @@ final class Pool {
                         outside++;
                     }
                 }
-                int most = Techniques.mostShowing(g, scope.end - scope.start + 1);
+                int most = VarietyRules.mostShowing(g, scope.end - scope.start + 1);
                 if (where.size() + outside > most) {
                     return g.label + " is in every pooled level of " + where.size() + " slots " + where
                             + (outside > 0 ? " (and " + outside + " levels outside the range)" : "") + ", but levels "
                             + scope.start + "-" + scope.end + " may show it at most " + most + " times: change some of those recipes";
                 }
-                for (int j = 1; j < where.size() && Techniques.PATTERNS.contains(g); j++) {
-                    if (where.get(j) - where.get(j - 1) <= Techniques.PATTERN_GAP) {
+                for (int j = 1; j < where.size() && VarietyRules.PATTERNS.contains(g); j++) {
+                    if (where.get(j) - where.get(j - 1) <= VarietyRules.PATTERN_GAP) {
                         return g.label + " is in every pooled level of both " + where.get(j - 1) + " and " + where.get(j)
-                                + ", closer than " + (Techniques.PATTERN_GAP + 1) + " levels apart: change one of those recipes";
+                                + ", closer than " + (VarietyRules.PATTERN_GAP + 1) + " levels apart: change one of those recipes";
                     }
                 }
             }
@@ -313,23 +313,23 @@ final class Pool {
     /** Once every slot is filled: where a room breaks its repeat limits or a pattern scope its pattern rules. */
     static List<String> wholeRangeProblems(List<Level> cur, int from, int to) throws IOException {
         List<String> out = new ArrayList<>();
-        for (Techniques.Room r : Techniques.rooms(Techniques.GAME_SCRIPT, cur.size())) {
+        for (Rooms.Room r : Rooms.rooms(Rooms.GAME_SCRIPT, cur.size())) {
             if (r.end >= from && r.start <= to) {
-                out.addAll(Techniques.limitProblems(cur, r.start, r.end));
+                out.addAll(VarietyRules.limitProblems(cur, r.start, r.end));
             }
         }
         for (int n = from; n <= to; n++) {
-            Techniques.Room s = scopeOf(n);
+            Rooms.Room s = scopeOf(n);
             if ((n == from || s.start == n) && s.end <= cur.size()) {
-                out.addAll(Techniques.patternProblems(cur, s.start, s.end, k -> Recipe.forLevel(k).breather()));
+                out.addAll(VarietyRules.patternProblems(cur, s.start, s.end, k -> Recipe.forLevel(k).breather()));
             }
         }
         return out;
     }
 
-    static Techniques.Room roomOf(int n) throws IOException {
+    static Rooms.Room roomOf(int n) throws IOException {
         if (!ROOM.containsKey(n)) {
-            for (Techniques.Room r : Techniques.rooms(Techniques.GAME_SCRIPT, Integer.MAX_VALUE)) {
+            for (Rooms.Room r : Rooms.rooms(Rooms.GAME_SCRIPT, Integer.MAX_VALUE)) {
                 if (r.start <= n && n <= r.end) {
                     ROOM.put(n, r);
                 }
@@ -341,9 +341,9 @@ final class Pool {
         return ROOM.get(n);
     }
 
-    static Techniques.Room scopeOf(int n) throws IOException {
+    static Rooms.Room scopeOf(int n) throws IOException {
         if (!SCOPE.containsKey(n)) {
-            SCOPE.put(n, Techniques.patternScope(Techniques.GAME_SCRIPT, n));
+            SCOPE.put(n, Rooms.patternScope(Rooms.GAME_SCRIPT, n));
         }
         return SCOPE.get(n);
     }
