@@ -161,38 +161,15 @@ public final class TrapLab {
         return best;
     }
 
-    /**
-     * Near misses: the solution with one of your animals moved to another free square. These are the tries a
-     * player makes on the way to the answer, so a trap that matters has to stop one of them (Matt, 6 December
-     * 2026: in 890 the trap only stopped answers sharing 1 of 3 animals with the solution and didn't matter;
-     * in 875, where it mattered, it stopped ones with just the lion moved).
-     */
-    static List<List<Piece>> nearMisses(Level level) {
-        List<List<Piece>> out = new ArrayList<>();
-        List<int[]> open = level.openSquares();
-        for (int i = 0; i < level.solution.size(); i++) {
-            for (int[] sq : open) {
-                boolean taken = false;
-                for (Piece p : level.solution) {
-                    taken |= p.x == sq[0] && p.y == sq[1];
-                }
-                if (taken) {
-                    continue;
-                }
-                List<Piece> s = new ArrayList<>(level.solution);
-                s.set(i, new Piece(s.get(i).type, sq[0], sq[1]));
-                out.add(s);
-            }
-        }
-        return out;
-    }
+    /** A trap that the intended run doesn't need must stop at least this many other answers. */
+    static final int ANSWERS_STOPPED = 10;
 
     /**
-     * Spring traps are sprung by another animal in the intended run, and every trap changes the puzzle: either the
-     * intended run needs it (without it an animal it caught runs on and spoils the chain), or it stops a near miss
-     * (one that wins once that trap is gone catches the mouse). A trap that something merely runs into, or that only
-     * stops answers far from the real one, doesn't count (Matt, 6 December 2026: in 856 and 890 the trap didn't
-     * matter).
+     * Spring traps are sprung by another animal in the intended run, and every trap does real work: either the
+     * intended run needs it (without it an animal it caught runs on and spoils the chain), or taking it away lets at
+     * least {@link #ANSWERS_STOPPED} other answers win. Matt's play (6 December 2026): the traps that felt like they
+     * mattered or made a level fun were one to spring (875) and ones that stopped 12 or more answers (879, 950); ones
+     * that stopped a few, all far from the real answer, didn't matter (856, and 890 three times).
      */
     static boolean trapsDoTheirJob(Level level, int springCount) {
         SimResult run = Simulator.record(level, level.solution);
@@ -203,17 +180,18 @@ public final class TrapLab {
         if (sprung < springCount) {
             return false;
         }
-        List<List<Piece>> near = nearMisses(level);
         for (int i = 0; i < level.traps.size(); i++) {
             Level without = level.withoutTrap(i);
             if (!Simulator.run(without, level.solution).win) {
                 continue;   // the intended run needs this trap
             }
-            boolean stopsANearMiss = false;
-            for (int k = 0; k < near.size() && !stopsANearMiss; k++) {
-                stopsANearMiss = Simulator.run(without, near.get(k)).win && !Simulator.run(level, near.get(k)).win;
+            int stopped = 0;
+            for (List<Piece> s : LevelChecker.solutions(without, level.inventory, ANSWERS_STOPPED + 1)) {
+                if (!ChainBuilder.sameSet(s, level.solution) && !Simulator.run(level, s).win) {
+                    stopped++;
+                }
             }
-            if (!stopsANearMiss) {
+            if (stopped < ANSWERS_STOPPED) {
                 return false;
             }
         }

@@ -27,6 +27,9 @@ test is marked, with the commit that has the board he played.
 | 890 | 11.0 | Royal floor dog start, mousetrap (second build) | The trap still didn't matter: it only stopped answers sharing 1 of 3 animals with the solution, so the rule now needs it to stop a near miss |
 | 849 | 30.0 | Royal floor cat start, mouse runs first, waiting runner and standoff (second build) | Hard |
 | 950 | 21.0 | Royal floor boss: elephant, freeze and release, walls, a red herring (second build) | Fairly straightforward: not easy but not hard, and not the hardest on the floor |
+| 890 | 15.5 | Royal floor dog start, mousetrap aimed at near misses (third build) | Easy; the trap didn't matter. It stopped only the dog moved to the far side of the board, a try nobody makes |
+| 879 | 22.0 | Royal floor lion start, freeze and release, waiting runner, mousetrap (third build; without the trap 12 or more other answers win) | Great, perfect difficulty (one hint) |
+| 950 | 27.0 | Royal floor boss with a mousetrap (third build; without the trap 12 or more other answers win) | Not super difficult, but very fun |
 
 What the scores get wrong so far: the top of the range (879 and 899 at 26-27.5 felt middle of the road, 714 at 19.5
 felt close to 653 at 27.0), and mousetraps barely count.
