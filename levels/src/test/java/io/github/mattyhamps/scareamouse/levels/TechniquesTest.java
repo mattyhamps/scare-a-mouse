@@ -197,9 +197,8 @@ class TechniquesTest {
     void patternFloorsKeepThePatternRules() throws Exception {
         List<Level> levels = levels();
         StringBuilder problems = new StringBuilder();
-        java.nio.file.Path html = Paths.get("../web/src/main/webapp/index.html");
-        for (Techniques.Room room : Techniques.rooms(html, levels.size())) {
-            Techniques.Room scope = Techniques.patternScope(html, room.start);   // the floor, or the room in the Cellars
+        for (Techniques.Room room : Techniques.rooms(Techniques.GAME_SCRIPT, levels.size())) {
+            Techniques.Room scope = Techniques.patternScope(Techniques.GAME_SCRIPT, room.start);   // the floor, or the room in the Cellars
             if (Techniques.PATTERN_FLOORS.contains(room.area) && scope.start == room.start) {
                 List<String> p = Techniques.patternProblems(levels, scope.start, scope.end, n -> Recipe.forLevel(n).breather());
                 if (!p.isEmpty()) {
@@ -213,23 +212,23 @@ class TechniquesTest {
     /** Floors are runs of rooms on the same area of the map. */
     @Test
     void floorsGroupRooms() throws Exception {
-        List<Techniques.Room> floors = Techniques.floors(Paths.get("../web/src/main/webapp/index.html"), Integer.MAX_VALUE);
+        List<Techniques.Room> floors = Techniques.floors(Techniques.GAME_SCRIPT, Integer.MAX_VALUE);
         assertEquals(1, floors.get(0).start);
         assertEquals(100, floors.get(0).end);
         assertEquals(101, floors.get(1).start);
         assertEquals(200, floors.get(1).end);
         assertEquals("Storeroom", floors.get(1).name);
-        assertEquals(201, Techniques.floorOf(Paths.get("../web/src/main/webapp/index.html"), 230).start);
+        assertEquals(201, Techniques.floorOf(Techniques.GAME_SCRIPT, 230).start);
         // the pattern limits count per floor from the First floor; the Cellars keep their rooms (built just before)
-        assertEquals(201, Techniques.patternScope(Paths.get("../web/src/main/webapp/index.html"), 230).start);
-        assertEquals(350, Techniques.patternScope(Paths.get("../web/src/main/webapp/index.html"), 230).end);
-        assertEquals(171, Techniques.patternScope(Paths.get("../web/src/main/webapp/index.html"), 180).start);
+        assertEquals(201, Techniques.patternScope(Techniques.GAME_SCRIPT, 230).start);
+        assertEquals(350, Techniques.patternScope(Techniques.GAME_SCRIPT, 230).end);
+        assertEquals(171, Techniques.patternScope(Techniques.GAME_SCRIPT, 180).start);
     }
 
     @Test
     void reportCoversEveryRoom() throws Exception {
         List<Level> levels = levels();
-        List<Techniques.Room> rooms = Techniques.rooms(Paths.get("../web/src/main/webapp/index.html"), levels.size());
+        List<Techniques.Room> rooms = Techniques.rooms(Techniques.GAME_SCRIPT, levels.size());
         assertEquals(1, rooms.get(0).start);
         assertEquals(levels.size(), rooms.get(rooms.size() - 1).end);
         String report = Techniques.report(levels, rooms, 1);
@@ -239,7 +238,7 @@ class TechniquesTest {
     @Test
     void rebuiltRoomsKeepTheRepeatLimits() throws Exception {
         List<Level> levels = levels();
-        List<Techniques.Room> rooms = Techniques.rooms(Paths.get("../web/src/main/webapp/index.html"), levels.size());
+        List<Techniques.Room> rooms = Techniques.rooms(Techniques.GAME_SCRIPT, levels.size());
         StringBuilder problems = new StringBuilder();
         for (Techniques.Room room : rooms) {
             if (Techniques.REBUILT_ROOMS.contains(room.name)) {

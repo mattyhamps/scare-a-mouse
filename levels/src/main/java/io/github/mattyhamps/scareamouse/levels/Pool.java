@@ -28,9 +28,6 @@ final class Pool {
     private Pool() {
     }
 
-    /** index.html, from the repo root (the command line) or from levels/ (the tests). */
-    static final Path HTML = Files.exists(Paths.get("web/src/main/webapp/index.html"))
-            ? Paths.get("web/src/main/webapp/index.html") : Paths.get("../web/src/main/webapp/index.html");
     private static final java.util.Map<Integer, Techniques.Room> ROOM = new java.util.HashMap<>();
     private static final java.util.Map<Integer, Techniques.Room> SCOPE = new java.util.HashMap<>();
 
@@ -316,7 +313,7 @@ final class Pool {
     /** Once every slot is filled: where a room breaks its repeat limits or a pattern scope its pattern rules. */
     static List<String> wholeRangeProblems(List<Level> cur, int from, int to) throws IOException {
         List<String> out = new ArrayList<>();
-        for (Techniques.Room r : Techniques.rooms(HTML, cur.size())) {
+        for (Techniques.Room r : Techniques.rooms(Techniques.GAME_SCRIPT, cur.size())) {
             if (r.end >= from && r.start <= to) {
                 out.addAll(Techniques.limitProblems(cur, r.start, r.end));
             }
@@ -332,7 +329,7 @@ final class Pool {
 
     static Techniques.Room roomOf(int n) throws IOException {
         if (!ROOM.containsKey(n)) {
-            for (Techniques.Room r : Techniques.rooms(HTML, Integer.MAX_VALUE)) {
+            for (Techniques.Room r : Techniques.rooms(Techniques.GAME_SCRIPT, Integer.MAX_VALUE)) {
                 if (r.start <= n && n <= r.end) {
                     ROOM.put(n, r);
                 }
@@ -346,7 +343,7 @@ final class Pool {
 
     static Techniques.Room scopeOf(int n) throws IOException {
         if (!SCOPE.containsKey(n)) {
-            SCOPE.put(n, Techniques.patternScope(HTML, n));
+            SCOPE.put(n, Techniques.patternScope(Techniques.GAME_SCRIPT, n));
         }
         return SCOPE.get(n);
     }

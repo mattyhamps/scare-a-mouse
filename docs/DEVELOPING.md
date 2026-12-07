@@ -39,7 +39,7 @@ when the board repeats (an endless loop).
 | --- | --- |
 | `engine/` | The rulebook in plain Java, no dependencies. `PhysicsTest` runs every scenario in `physics-fixtures.json`. |
 | `levels/` | Level checker, chain builder and random generator (command line). `LevelsTest` checks that every level passes its rules; `ChainBuilderTest` checks every recipe can still be built. |
-| `web/` | The game page. TeaVM compiles the engine to `js/engine.js`; the page only draws and animates. |
+| `web/` | The game page: `index.html`, its look in `css/game.css` and the game in `js/game.js` (rooms, cards, board, maps). TeaVM compiles the engine to `js/engine.js`; the page only draws and animates. |
 | `data/levels.json` | All 1100 levels, one per line. |
 | `.github/workflows/ci.yml` | On every push: build, run all tests, check the compiled JavaScript, publish to GitHub Pages. |
 
@@ -114,7 +114,7 @@ Orchard, Stables, Moat bridge, Gate: 1–100), then in through the Cellars (Stor
 Dungeon, Kitchens: 101–200), then up the castle's floors (First floor: Library, Study, Great hall,
 Ballroom, Gallery: 201–350; and so on up to the Tower top, levels 1076–1100). The level picker opens at your room; from there you can go back to
 the floor plan or to the whole castle. The last level of each area is its boss (`Recipe.BOSSES`).
-Rooms and areas are listed in `ROOMS` and `AREAS` in `index.html`. Each room's map is one flat
+Rooms and areas are listed in `ROOMS` and `AREAS` in `js/game.js`. Each room's map is one flat
 drawing: the back wall with the door out at the top, then the floor, with the road winding up from the
 bottom. The drawings (each room's back wall and every piece of furniture) are in `room-art.json`; each
 room's floor, road shape, road material and furniture list are in `ROOM_SCENES`, and furniture is
@@ -196,11 +196,11 @@ of easier and harder levels, flames on the toughest and a boss at the end):
 | Towers and roof | 951–1075 | Battlements, Aviary, Watchtower, Belfry, Crown vault (25 levels each, so every room ends on a 5 or a 0) | Trapdoors (951): run into one, come out of its partner |
 | Tower top | 1076–1100 | Tower top (the open roof at night) | None; everything together, walls back in about 1 level in 5. The finale: a card after 1100 says you reached the top, and its door leads beyond the castle |
 
-Past 1100 the story goes on beyond the castle (the rooms are called East wing 1, 2 and so on for now, in `index.html`): a mix of everything, moving the story along. Each new piece
+Past 1100 the story goes on beyond the castle (the rooms are called East wing 1, 2 and so on for now, in `js/game.js`): a mix of everything, moving the story along. Each new piece
 comes in at the start of a room, with a card and a few easy levels, then shows up more rarely.
 
 **No emoji.** Everything in the game is drawn: animals (`ART`), icons (`ICONS`) and rooms
-(`room-art.json`). `LevelsTest` fails if an emoji appears in `index.html`, `room-art.json` or the levels.
+(`room-art.json`). `LevelsTest` fails if an emoji appears in the page, its stylesheet or script, `room-art.json` or the levels.
 
 **Extra-hard levels.** The 10 hardest levels of each floor are marked with a flame (on the map, by the level
 number and in its tip). It pays 1 cheese like any other level. `Difficulty` scores how hard a level is to solve: more animals
@@ -243,7 +243,7 @@ If you change the rules in `Simulator` or the builder, run `mvn verify -Dbuilder
 
 The game is drawn in a flat medieval style: flat two-tone colours, no outlines and no gradients,
 with each thing's darker tone below or to its right as if lit from the top-left. The palette and the
-two fonts are CSS variables at the top of the "Flat medieval style" block in `index.html`:
+two fonts are CSS variables at the top of the "Flat medieval style" block in `css/game.css`:
 `--font-title` (Almendra, for titles) and `--font-body` (Fredoka, for everything else). Change a
 font or a colour there and the whole game follows.
 

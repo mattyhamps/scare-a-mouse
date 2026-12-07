@@ -98,7 +98,7 @@ class LevelsTest {
      */
     @Test
     void everyRoomWithLevelsIsDrawn() throws IOException {
-        String page = read("../web/src/main/webapp/index.html");
+        String page = read("../web/src/main/webapp/js/game.js");
         String art = read("../web/src/main/webapp/room-art.json");
         String rooms = block(page, "const ROOMS = [", "];");
         String scenes = block(page, "const ROOM_SCENES = {", "};");
@@ -109,14 +109,14 @@ class LevelsTest {
             int end = Integer.parseInt(m.group(1));
             String name = m.group(2);
             if (start < levels.size()) {
-                assertTrue(scenes.contains("'" + name + "':"), "the " + name + " has levels but no layout in ROOM_SCENES (index.html)");
+                assertTrue(scenes.contains("'" + name + "':"), "the " + name + " has levels but no layout in ROOM_SCENES (js/game.js)");
                 assertTrue(art.contains("\"" + name + "\":\"<"), "the " + name + " has levels but no back wall drawn in room-art.json");
-                assertTrue(boards.contains("'" + name + "':"), "the " + name + " has levels but no board look in BOARDS (index.html)");
+                assertTrue(boards.contains("'" + name + "':"), "the " + name + " has levels but no board look in BOARDS (js/game.js)");
                 checked++;
             }
             start = end;
         }
-        assertTrue(checked > 0, "found no rooms in index.html");
+        assertTrue(checked > 0, "found no rooms in js/game.js");
     }
 
     /** No two levels are the same puzzle, counting mirror images and turned boards. */
@@ -172,12 +172,12 @@ class LevelsTest {
         }
     }
 
-    /** The "Standoff!" card shows on the first level whose recipe needs a standoff on purpose (STANDOFF_AT in index.html). */
+    /** The "Standoff!" card shows on the first level whose recipe needs a standoff on purpose (STANDOFF_AT in js/game.js). */
     @Test
     void standoffCardIsOnTheFirstStandoffLevel() throws IOException {
-        String html = new String(Files.readAllBytes(Paths.get("../web/src/main/webapp/index.html")), StandardCharsets.UTF_8);
+        String html = new String(Files.readAllBytes(Paths.get("../web/src/main/webapp/js/game.js")), StandardCharsets.UTF_8);
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("const STANDOFF_AT = (\\w+);").matcher(html);
-        assertTrue(m.find(), "index.html has no STANDOFF_AT");
+        assertTrue(m.find(), "js/game.js has no STANDOFF_AT");
         String first = "null";
         for (int n = 1; n <= levels.size() && first.equals("null"); n++) {
             Recipe r = Recipe.forLevel(n);
@@ -208,11 +208,12 @@ class LevelsTest {
                 "data/hard-levels.json is out of date: run LevelsCli hard --write");
     }
 
-    /** The game is drawn: no emoji anywhere in the page, the room drawings or the levels. */
+    /** The game is drawn: no emoji anywhere in the page, its stylesheet and script, the room drawings or the levels. */
     @Test
     void theGameHasNoEmoji() throws IOException {
         java.util.regex.Pattern emoji = java.util.regex.Pattern.compile("[\\p{IsExtended_Pictographic}\\x{FE0F}]");
-        for (String file : new String[] {"../web/src/main/webapp/index.html", "../web/src/main/webapp/room-art.json", "../data/levels.json"}) {
+        for (String file : new String[] {"../web/src/main/webapp/index.html", "../web/src/main/webapp/css/game.css", "../web/src/main/webapp/js/game.js",
+                "../web/src/main/webapp/room-art.json", "../data/levels.json"}) {
             String[] lines = read(file).split("\n", -1);
             for (int i = 0; i < lines.length; i++) {
                 java.util.regex.Matcher m = emoji.matcher(lines[i]);
@@ -227,7 +228,7 @@ class LevelsTest {
 
     private static String block(String page, String from, String to) {
         int i = page.indexOf(from);
-        assertTrue(i >= 0, "index.html has no " + from);
+        assertTrue(i >= 0, "js/game.js has no " + from);
         return page.substring(i, page.indexOf(to, i));
     }
 

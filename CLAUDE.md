@@ -32,7 +32,7 @@ into its hole. The levels climb a castle, floor by floor. Owner: Matt (GitHub `m
 - No emoji anywhere in the game: everything is drawn (`ART`, `ICONS`, room-art.json). A test enforces it.
 - Walls work the same whatever they look like, so a room's new wall drawing gets no tip and no card.
   A new board piece or rule (turn tiles, mousetraps, trapdoors) comes in at the start of a room, with a
-  pop-up card (`NEW_CARDS` in index.html) and a few easy levels, then shows up more rarely.
+  pop-up card (`NEW_CARDS` in `js/game.js`) and a few easy levels, then shows up more rarely.
 - No two levels may be the same puzzle, counting mirror images and turned boards. The level maker refuses
   to save a repeat and a test checks the whole game.
 - Developer mode (every level open) needs a passphrase in the address (`#dev=...`). It is not in the
@@ -91,7 +91,7 @@ tests on or off. Leave the full runs to CI.
    fits on a phone; `node tools/screens/names.js` checks the real header at 360px and 390px).
 4. `LevelsCli hard --write` updates `data/hard-levels.json` (the flame marks), then run the tests.
 5. A new room also needs its drawings (room-art.json, see `tools/README.md`), a layout in `ROOM_SCENES`
-   and a board look in `BOARDS` (index.html). The tests check all three.
+   and a board look in `BOARDS` (`web/src/main/webapp/js/game.js`). The tests check all three.
 
 ## Looking at the game
 

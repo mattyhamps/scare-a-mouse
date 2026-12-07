@@ -19,7 +19,7 @@ function serve(port) {
   }).listen(port);
 }
 async function browser() { return chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); }
-// The same layout key the game uses for progress (index.html, levelKey).
+// The same layout key the game uses for progress (js/game.js, levelKey).
 const levelKey = l => { const parts = [l.hole, l.walls, l.fixed, l.inv]; if (l.turns && l.turns.length) parts.push(l.turns);
   if (l.traps && l.traps.length) parts.push(['traps', ...l.traps]); if (l.trapdoors && l.trapdoors.length) parts.push(['trapdoors', ...l.trapdoors]); const s = JSON.stringify(parts);
   let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
