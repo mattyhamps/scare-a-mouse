@@ -24,7 +24,11 @@ _Last updated: 7 December 2026._
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Next is
    step 2, Capacitor. Matt's to-do: enroll in the Apple Developer Program ($99 a year) and the other items listed
    there.
-2. **Split `index.html`** into smaller files, after the first Capacitor pull request (Matt).
+2. **Readability** (Matt is applying for jobs), after the cleanup pull requests: the README with a GIF and "how it
+   works", `docs/ARCHITECTURE.md`, splitting `index.html` (after the first Capacitor pull request), and splitting the
+   long level-maker files without changing the order of random draws (the saved builder seeds must rebuild the same
+   levels). Write the README and ARCHITECTURE.md so they can move to the showcase repo unchanged (see Before
+   release): the design and the interesting problems, not paths inside this repo.
 3. **Rework the scores** later (deferred by Matt).
 4. **Beyond the castle (past 1100):** on hold while the app ships. Ideas: the Kingdom (a map of named places) or a
    sky bridge to the Far tower; rooms of 25–30 named levels that keep getting harder. `trap-lab.json` stays (#60).
@@ -49,11 +53,17 @@ _Last updated: 7 December 2026._
     the room (level 7 of 20), not levels solved, since dev mode can skip around.
   - **"Boss next!"** on the level just before each boss. Clearing a room fills the bar with a small moment;
     entering a new floor shows its story line.
+- **The public face is a small showcase repo, made at launch** (Matt, 7 December 2026). Until then this repo stays
+  public. At launch: check that no secret was ever committed, make this repo private, create a public showcase repo
+  (README, GIFs, the write-ups, a few chosen code files such as the simulator and a test), and publish the built
+  site on the showcase repo's GitHub Pages so the play link stays free. The README says "All rights reserved".
+- **The name could still change before launch** (Matt, 7 December 2026). Keep the player-facing name in one place
+  in the code, use a neutral bundle ID (not tied to the name) when the Capacitor step creates it, and decide the
+  final name before creating the App Store record (`docs/APP_STORE.md`).
 - **Room boundaries:** the first levels of a room are compared with the old levels of the room before ("prefer
   different" and the style rule look 8 levels back). It only nudges the choice; left as is.
 - **Before release** (from Matt's legal and App Store checklist): keep "CastleMouse" and "Castle Mouse" out of the
-  name, listing, keywords and icon; nothing important drawn with emoji (a test enforces it); make the repo private
-  before launch (it is public with no license); the rest (listing, privacy policy, privacy labels, EU contact
+  name, listing, keywords and icon; nothing important drawn with emoji (a test enforces it); the rest (listing, privacy policy, privacy labels, EU contact
   details) is step 5 of `docs/APP_STORE.md`.
 
 ## How to build a new floor
@@ -81,7 +91,7 @@ The steps are in CLAUDE.md ("Making levels"). What we learned building 101–110
 ## Decisions to remember
 
 **The app and its economy**
-- The name is **Mouse in Hole** everywhere players see it. iPhone first, then Android, from one Capacitor project.
+- The name is **Mouse in Hole** everywhere players see it (it could still change before launch, see above). iPhone first, then Android, from one Capacitor project.
   For puzzle fans aged about 15–45, with plain, friendly text. Matt publishes as an individual.
 - Cheese and hints start at 101, with a gift of 6 (new players start with 0). A hint costs 3 cheese for the
   shaded area and 3 more for the exact square. Every level pays 1 cheese, flames too; bosses pay 3.
