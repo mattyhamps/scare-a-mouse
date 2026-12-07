@@ -353,9 +353,11 @@
   .replay-controls .speed{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border:2px solid #4a4155;border-radius:16px;padding:3px;gap:3px}
   .replay-controls .speed button{font:600 16px Fredoka,system-ui;color:var(--muted);background:transparent;border:0;border-radius:12px;cursor:pointer}
   .replay-controls .speed button.on{background:var(--gold);color:#2b1d05}
-  .replay-label{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:none;pointer-events:none;
-    background:rgba(20,16,24,.85);color:var(--gold);font:600 14px Fredoka,system-ui;padding:5px 12px;border-radius:12px}
-  .replaying .replay-label{display:block}
+  /* during a replay the label sits over the tip box, never over the board (Matt: it hid the top row) */
+  .tip-wrap{position:relative;display:flex;flex-direction:column}
+  .replay-label{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;gap:8px;pointer-events:none;
+    background:rgba(20,16,24,.85);color:var(--gold);font:600 18px Fredoka,system-ui;border-radius:14px}
+  .replaying .replay-label{display:flex}
   .animal span{display:block;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));transition:transform .12s}
   .animal.placed{pointer-events:auto;cursor:pointer}
   .animal.placed::before{content:"";position:absolute;inset:8%;border-radius:30%;background:rgba(242,184,75,.28);border:2px dashed var(--gold-d)}
@@ -624,10 +626,10 @@
     <button class="lvlbtn" id="lvlBtn"></button></div>
   </header>
   <div class="title"><h2 id="lvlName"></h2><span class="cheese" id="cheese"></span></div>
-  <div class="tip" id="tip"></div>
-  <div class="chain" id="chain"></div>
-  <div class="board-wrap"><div class="board" id="board"></div><div class="toast" id="toast"></div>
+  <div class="tip-wrap"><div class="tip" id="tip"></div>
     <div class="replay-label" id="replayLabel">Instant replay</div></div>
+  <div class="chain" id="chain"></div>
+  <div class="board-wrap"><div class="board" id="board"></div><div class="toast" id="toast"></div></div>
   <div class="tray" id="tray"></div>
   <div class="controls">
     <button class="btn" id="hintBtn">Hint</button>
@@ -1072,7 +1074,7 @@ Promise.all([
     castle: '<path d="M2 22 L2 9 L5 9 L5 11 L7 11 L7 9 L10 9 L10 4 L12 2 L14 4 L14 9 L17 9 L17 11 L19 11 L19 9 L22 9 L22 22 Z" fill="currentColor"/><path d="M9.5 22 L9.5 17 C9.5 14 14.5 14 14.5 17 L14.5 22 Z" fill="#b8862a"/>',
   };
   const icon = (k, px) => `<svg class="icon" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true">${ICONS[k] || ICONS._}</svg>`;
-  $('replayLabel').innerHTML = `${icon('rewind', 16)} Instant replay`; $('replayBtn').innerHTML = `${icon('rewind', 18)} Instant replay`;
+  $('replayLabel').innerHTML = `${icon('rewind', 20)} Instant replay`; $('replayBtn').innerHTML = `${icon('rewind', 18)} Instant replay`;
   // Room blocks on a floor's map take these colours in turn (face, lower lip).
   const PLAN_COLORS = [['#b5622a','#954d1f'],['#2f4f8f','#233b6c'],['#a8353a','#842629'],['#3f6b3a','#2f5530'],['#5e3460','#4a2850'],['#8a5432','#6e4126']];
   // A map box: one block per room of the area, joined by corridors in order.
