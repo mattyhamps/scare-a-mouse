@@ -609,7 +609,7 @@ _Last updated: 7 December 2026._
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
 them, and so are the Second, Third, Fourth, Royal floors and the Towers and Tower top (see Done). Next: about 8 gentle
-Outside levels (one pull request), and Matt's verdict on a dog breather with 4 to place, then the interface fixes from the Towers playtest: placing an animal
+Outside levels (one pull request), and the interface fixes from the Towers playtest: placing an animal
 shouldn't select the next one, the replay label should sit exactly over the tip box, the "room solved except level N"
 message is cut off on a phone, and the Tower top can't be picked from the castle map in developer mode.
 Keep 6 per slot, longer timeouts for 4-animal slots, and
