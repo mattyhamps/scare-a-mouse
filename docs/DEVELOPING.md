@@ -181,9 +181,11 @@ the idea. `TrapdoorLab` builds eleven test levels (951–961) into `web/src/main
 Closing off other solutions with walls or mousetraps now also closes off **shortcuts** (a win with fewer
 animals, which would make one of yours unneeded), smallest first. That's what usually spoiled levels with many
 animals or with missing links put back. **Repeat limits:** `LevelsCli make` marks down candidates that repeat
-the puzzle style of the 8 levels before or a headline trick of the 3 before (`Techniques.repeatPenalty`), and
-`techniques --limits` lists where each room breaks the limits. Rooms in `Techniques.REBUILT_ROOMS` are held to
-them by `TechniquesTest`.
+the puzzle style of the 8 levels before or a headline trick of the 3 before (`VarietyRules.repeatPenalty`), and
+`techniques --limits` lists where each room breaks the limits. Rooms in `VarietyRules.REBUILT_ROOMS` are held to
+them by `TechniquesTest`. `Techniques` tags each level; `VarietyRules` holds the repeat limits, the pattern rules
+and how alike two levels look; `Rooms` reads the rooms and floors from the game script; `TechniquesReport` is the
+`techniques` report.
 
 **The plan for the rest of the castle** (all 10×10, each floor about as hard as the one before, with a mix
 of easier and harder levels, flames on the toughest and a boss at the end):

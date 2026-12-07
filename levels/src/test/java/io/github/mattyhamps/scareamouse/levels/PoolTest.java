@@ -75,7 +75,7 @@ class PoolTest {
     void arrangeNamesARarePatternForcedTooClose(@TempDir Path dir) throws Exception {
         List<Level> levels = levels();
         int n = 201;
-        while (Techniques.of(levels.get(n - 1)).tags.stream().noneMatch(Techniques.PATTERNS::contains)) {
+        while (Techniques.of(levels.get(n - 1)).tags.stream().noneMatch(VarietyRules.PATTERNS::contains)) {
             n++;
         }
         pool(dir, 240, levels.get(n - 1));

@@ -68,7 +68,7 @@ final class Arranger {
     }
 
     /** The levels a rule between two levels can reach: a style 8 back is the farthest. */
-    static final int REACH = Math.max(Techniques.STYLE_GAP, Math.max(Techniques.HEADLINE_GAP, Techniques.PATTERN_GAP));
+    static final int REACH = Math.max(VarietyRules.STYLE_GAP, Math.max(VarietyRules.HEADLINE_GAP, VarietyRules.PATTERN_GAP));
     /** Objective points per Interest point (the solver needs whole numbers). */
     private static final int SCALE = 100;
 
@@ -294,22 +294,22 @@ final class Arranger {
         // Limits on how many levels of a room (repeat limits) or a floor (pattern limits) show something.
         Set<String> done = new java.util.HashSet<>();
         for (int n = from; n <= to; n++) {
-            Techniques.Room room = Pool.roomOf(n);
+            Rooms.Room room = Pool.roomOf(n);
             if (done.add("room " + room.start)) {
                 int size = room.end - room.start + 1;
                 for (Techniques.Tag g : Techniques.Tag.values()) {
-                    int most = Techniques.most(g, size, room.start);
+                    int most = VarietyRules.most(g, size, room.start);
                     if (most != Integer.MAX_VALUE) {
                         limit(m, fixed, from, to, slots, open, room, g, most, true, leaveOut,
                                 g.label + " in at most " + most + " levels of the " + room.name);
                     }
                 }
             }
-            Techniques.Room scope = Pool.scopeOf(n);
+            Rooms.Room scope = Pool.scopeOf(n);
             if (done.add("scope " + scope.start)) {
                 int size = scope.end - scope.start + 1;
                 for (Techniques.Tag g : Techniques.Tag.values()) {
-                    int most = Techniques.mostShowing(g, size);
+                    int most = VarietyRules.mostShowing(g, size);
                     if (most != Integer.MAX_VALUE) {
                         limit(m, fixed, from, to, slots, open, scope, g, most, false, leaveOut,
                                 g.label + " in at most " + most + " levels of " + scope.start + "-" + scope.end);
@@ -322,7 +322,7 @@ final class Arranger {
             return m;   // only whether some order exists
         }
         // Most interesting first, less a little for each two nearby levels that look alike (likeness, scaled the way
-        // Techniques.likeness scales its first points; patterns repeated within 3 levels are already ruled out).
+        // VarietyRules.likeness scales its first points; patterns repeated within 3 levels are already ruled out).
         List<BoolVar> vars = new ArrayList<>();
         List<Integer> coeffs = new ArrayList<>();
         int lo = 0;
@@ -340,13 +340,13 @@ final class Arranger {
             hi += best;
             lo += worst;   // an Interest score can be below 0
         }
-        double slope = Techniques.LIKENESS_CAP / Techniques.LIKENESS_SCALE;
+        double slope = VarietyRules.LIKENESS_CAP / VarietyRules.LIKENESS_SCALE;
         for (int i = 0; i < slots.size(); i++) {
-            for (int j = i + 1; j < slots.size() && j - i <= Techniques.LIKENESS_GAP; j++) {
+            for (int j = i + 1; j < slots.size() && j - i <= VarietyRules.LIKENESS_GAP; j++) {
                 for (int a : open.get(i)) {
                     for (int b : open.get(j)) {
                         int cost = (int) Math.round(SCALE * slope
-                                * Techniques.likenessTo(slots.get(j).get(b).level, slots.get(i).get(a).level, j - i));
+                                * VarietyRules.likenessTo(slots.get(j).get(b).level, slots.get(i).get(a).level, j - i));
                         if (cost > 0 && !clashes.containsKey(pair(i, a, j, b))) {
                             BoolVar both = model.boolVar();
                             model.addClausesBoolAndArrayEqVar(new BoolVar[] {m.x[i][a], m.x[j][b]}, both);
@@ -366,7 +366,7 @@ final class Arranger {
 
     /** At most {@code most} levels of {@code area} show g, counting the levels outside the range that stay. */
     private static void limit(Built m, List<Techniques.Tags> fixed, int from, int to, List<List<Choice>> slots,
-                              List<List<Integer>> open, Techniques.Room area, Techniques.Tag g, int most, boolean room,
+                              List<List<Integer>> open, Rooms.Room area, Techniques.Tag g, int most, boolean room,
                               Set<String> leaveOut, String name) {
         int used = 0;
         for (int k = area.start; k <= Math.min(area.end, fixed.size()); k++) {
@@ -394,7 +394,7 @@ final class Arranger {
 
     /** Whether a level counts toward the limit on g: a room's limits leave out the tricks of a mix. */
     private static boolean counts(Techniques.Tags t, Techniques.Tag g, boolean room) {
-        return t.tags.contains(g) && (!room || Techniques.single(t) || !Techniques.MIX_TRICKS.contains(g));
+        return t.tags.contains(g) && (!room || VarietyRules.single(t) || !VarietyRules.MIX_TRICKS.contains(g));
     }
 
     /**
@@ -403,15 +403,15 @@ final class Arranger {
      */
     static String clash(List<Techniques.Tags> fixed, int from, int to, int p, Techniques.Tags tp, int q, Techniques.Tags tq)
             throws IOException {
-        Techniques.Room room = Pool.roomOf(q);
-        Techniques.Room scope = Pool.scopeOf(q);
+        Rooms.Room room = Pool.roomOf(q);
+        Rooms.Room scope = Pool.scopeOf(q);
         boolean inRange = q >= from && q <= to;
         Recipe recipe = Recipe.forLevel(q);
         // Only the range's own levels need a pattern: the levels around it were checked when they were made.
         boolean breather = !inRange || recipe == null || recipe.breather();
-        String no = Techniques.breaks(tq, only(room.start, q, p, tp), room.end - room.start + 1, room.start);
+        String no = VarietyRules.breaks(tq, only(room.start, q, p, tp), room.end - room.start + 1, room.start);
         return no != null ? no
-                : Techniques.breaksPatterns(tq, only(scope.start, q, p, tp), scope.end - scope.start + 1, breather);
+                : VarietyRules.breaksPatterns(tq, only(scope.start, q, p, tp), scope.end - scope.start + 1, breather);
     }
 
     private static List<Techniques.Tags> only(int start, int q, int p, Techniques.Tags tp) {

@@ -54,26 +54,26 @@ public final class LevelsCli {
                 make(levels, file, args);
                 break;
             case "techniques": {   // docs/HARDER_CASTLE.md step 1: which techniques each room uses
-                List<Techniques.Room> rooms = Techniques.rooms(Techniques.GAME_SCRIPT, levels.size());
+                List<Rooms.Room> rooms = Rooms.rooms(Rooms.GAME_SCRIPT, levels.size());
                 if (args.length > 1 && args[1].matches("[0-9]+")) {   // one level
                     System.out.println(args[1] + ": " + Techniques.of(levels.get(Integer.parseInt(args[1]) - 1)));
                     break;
                 }
                 int from = Integer.parseInt(option(args, "--from", "1"));
-                System.out.print(Techniques.report(levels, rooms, from));
+                System.out.print(TechniquesReport.report(levels, rooms, from));
                 System.out.println();
-                System.out.print(Techniques.stopsAndCatches(levels, rooms, from));
+                System.out.print(TechniquesReport.stopsAndCatches(levels, rooms, from));
                 if (contains(args, "--limits")) {   // where each room breaks the repeat limits
-                    for (Techniques.Room room : rooms) {
+                    for (Rooms.Room room : rooms) {
                         if (room.end >= from) {
-                            List<String> problems = Techniques.limitProblems(levels, room.start, room.end);
+                            List<String> problems = VarietyRules.limitProblems(levels, room.start, room.end);
                             System.out.println(room.name + ": " + (problems.isEmpty() ? "keeps the limits" : problems.size() + " problems: " + problems));
                         }
                     }
                 }
                 String csv = option(args, "--csv", null);
                 if (csv != null) {
-                    Files.write(Paths.get(csv), Techniques.perLevel(levels, rooms).getBytes(StandardCharsets.UTF_8));
+                    Files.write(Paths.get(csv), TechniquesReport.perLevel(levels, rooms).getBytes(StandardCharsets.UTF_8));
                     System.out.println("Saved every level's tags to " + csv);
                 }
                 break;
@@ -278,13 +278,13 @@ public final class LevelsCli {
         }
         // keep puzzle styles from repeating: candidates that repeat the 8 levels before lose points (Matt's limits), and
         // candidates that look like them (the same board look, hand or squares, or a pattern again) lose a little too
-        List<Level> before = new ArrayList<>(levels.subList(Math.max(0, n - 1 - Techniques.STYLE_GAP), Math.min(n - 1, levels.size())));
+        List<Level> before = new ArrayList<>(levels.subList(Math.max(0, n - 1 - VarietyRules.STYLE_GAP), Math.min(n - 1, levels.size())));
         java.util.function.Predicate<Level> keep = l -> true;
         if (contains(args, "--strict")) {   // only candidates that keep the room's repeat limits (and use the recipe's new technique)
             keep = strictFilter(levels, n, recipe);
         }
         ChainBuilder.Built built = ChainBuilder.find(recipe, name, seed, threads, want, timeout, recent, keep,
-                l -> Techniques.repeatPenalty(l, before) + Techniques.likeness(l, before));   // and prefer the least alike
+                l -> VarietyRules.repeatPenalty(l, before) + VarietyRules.likeness(l, before));   // and prefer the least alike
         // a trap level where a trap doesn't matter to the puzzle: try a few more seeds before giving up
         for (int k = 1; k <= 6 && built != null && !built.level.traps.isEmpty()
                 && !TrapLab.trapsDoTheirJob(built.level, recipe.springTraps); k++) {
@@ -360,10 +360,10 @@ public final class LevelsCli {
         if (each) {
             System.out.printf("A turn tile adds about %.1f (%d built levels)%n", turnLift, lifts);
         }
-        List<Techniques.Room> rooms = Techniques.rooms(Techniques.GAME_SCRIPT, levels.size());
+        List<Rooms.Room> rooms = Rooms.rooms(Rooms.GAME_SCRIPT, levels.size());
         double floorSum = 0;
         int floorCount = 0;
-        for (Techniques.Room room : rooms) {
+        for (Rooms.Room room : rooms) {
             double sum = 0;
             int count = 0;
             for (int n = Math.max(from, room.start); n <= Math.min(to, room.end); n++) {
@@ -455,8 +455,8 @@ public final class LevelsCli {
     }
 
     private static java.util.function.Predicate<Level> strictFilter(List<Level> levels, int n, Recipe recipe) throws IOException {
-        Techniques.Room room = null;
-        for (Techniques.Room r : Techniques.rooms(Techniques.GAME_SCRIPT, Integer.MAX_VALUE)) {
+        Rooms.Room room = null;
+        for (Rooms.Room r : Rooms.rooms(Rooms.GAME_SCRIPT, Integer.MAX_VALUE)) {
             if (r.start <= n && n <= r.end) {
                 room = r;
             }
@@ -511,7 +511,7 @@ public final class LevelsCli {
         int size = room.end - room.start + 1;
         // the pattern limits count over the whole floor (Matt, 2 December 2026; the Cellars keep their rooms), the other
         // limits over the room
-        Techniques.Room floor = Techniques.patternScope(Techniques.GAME_SCRIPT, n);
+        Rooms.Room floor = Rooms.patternScope(Rooms.GAME_SCRIPT, n);
         List<Techniques.Tags> floorBefore = new ArrayList<>();
         for (int k = floor.start; k < n && k <= levels.size(); k++) {
             floorBefore.add(Techniques.forRules(Techniques.of(levels.get(k - 1)), k));
@@ -545,7 +545,7 @@ public final class LevelsCli {
             }
             for (Techniques.Tag g : r.surePatterns()) {
                 laterPatterns.merge(g, 1, Integer::sum);
-                if (k - n <= Techniques.PATTERN_GAP) {
+                if (k - n <= VarietyRules.PATTERN_GAP) {
                     nextPatterns.add(g);
                 }
             }
@@ -556,13 +556,13 @@ public final class LevelsCli {
                 continue;
             }
             java.util.Set<Techniques.Tag> theirs = asked(r);
-            theirs.retainAll(Techniques.MIX_TRICKS);
+            theirs.retainAll(VarietyRules.MIX_TRICKS);
             if (theirs.size() >= 2) {
-                continue;   // a mix of tricks doesn't use up the per-trick limits (Techniques.single)
+                continue;   // a mix of tricks doesn't use up the per-trick limits (VarietyRules.single)
             }
             for (Techniques.Tag g : asked(r)) {
                 later.merge(g, 1, Integer::sum);
-                if (k - n <= Techniques.HEADLINE_GAP) {
+                if (k - n <= VarietyRules.HEADLINE_GAP) {
                     next3.add(g);
                 }
             }
@@ -576,14 +576,14 @@ public final class LevelsCli {
                 return false;
             }
             Techniques.Tags t = Techniques.forRules(raw, n);
-            if (Techniques.breaks(t, before, roomSize, roomStart) != null) {
+            if (VarietyRules.breaks(t, before, roomSize, roomStart) != null) {
                 return false;
             }
-            if (Techniques.breaksPatterns(t, floorBefore, floorSize, recipe.breather()) != null) {
+            if (VarietyRules.breaksPatterns(t, floorBefore, floorSize, recipe.breather()) != null) {
                 return false;   // the pattern rules: a pattern on every level but breathers, none too often
             }
             for (Techniques.Tag g : t.tags) {
-                int most = Techniques.mostShowing(g, floorSize);
+                int most = VarietyRules.mostShowing(g, floorSize);
                 if (most == Integer.MAX_VALUE) {
                     continue;
                 }
@@ -594,24 +594,24 @@ public final class LevelsCli {
                 if (used + 1 + laterPatterns.getOrDefault(g, 0) > most && !recipe.surePatterns().contains(g)) {
                     return false;   // the floor's later levels ask for this pattern and need its allowance
                 }
-                if (Techniques.PATTERNS.contains(g) && nextPatterns.contains(g) && !recipe.surePatterns().contains(g)) {
+                if (VarietyRules.PATTERNS.contains(g) && nextPatterns.contains(g) && !recipe.surePatterns().contains(g)) {
                     return false;   // a rare pattern by chance that one of the next 3 levels asks for
                 }
             }
-            boolean single = Techniques.single(t);
+            boolean single = VarietyRules.single(t);
             for (Techniques.Tag g : t.tags) {
-                int most = Techniques.most(g, roomSize, roomStart);
-                if (most == Integer.MAX_VALUE || (!single && Techniques.MIX_TRICKS.contains(g))) {
+                int most = VarietyRules.most(g, roomSize, roomStart);
+                if (most == Integer.MAX_VALUE || (!single && VarietyRules.MIX_TRICKS.contains(g))) {
                     continue;   // no limit, or a mix (it doesn't count toward the per-trick limits)
                 }
                 int used = 0;
                 for (Techniques.Tags b : before) {
-                    used += b.tags.contains(g) && (Techniques.single(b) || !Techniques.MIX_TRICKS.contains(g)) ? 1 : 0;
+                    used += b.tags.contains(g) && (VarietyRules.single(b) || !VarietyRules.MIX_TRICKS.contains(g)) ? 1 : 0;
                 }
                 if (used + 1 + later.getOrDefault(g, 0) > most) {
                     return false;   // the room's later levels need this allowance
                 }
-                if (!mine.contains(g) && Techniques.HEADLINE.contains(g) && next3.contains(g)) {
+                if (!mine.contains(g) && VarietyRules.HEADLINE.contains(g) && next3.contains(g)) {
                     return false;   // a trick by chance that one of the next 3 levels asks for
                 }
             }
