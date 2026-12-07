@@ -1,7 +1,7 @@
 # Adds the Third floor's drawings (gen22.py, then gen23.py) to the game's room-art.json.
 # Run from this folder: python3 gen22.py && python3 gen23.py && python3 export_third.py
 import json
-F = '../../web/src/main/webapp/room-art.json'
+F = '../../../web/src/main/webapp/room-art.json'
 d = json.load(open(F))
 a = json.load(open('third_floor_art.json'))
 b = json.load(open('third_floor_art2.json'))

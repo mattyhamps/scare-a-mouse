@@ -15,6 +15,8 @@ _Last updated: 7 December 2026._
 - The harder, less repetitive castle (`docs/HARDER_CASTLE.md`) is done: every floor from 101 up is rebuilt at 10x10
   with the pattern rules, and the Outside has gentle versions of the patterns (#98).
 - Playtest verdicts on single levels are in `docs/PLAYTESTS.md`.
+- The old art scripts are archived in `tools/art/archive/` (Matt, 7 December 2026): `room-art.json` is the source of
+  the room drawings now, and new room art gets a fresh, clean script.
 - Readability (Matt is applying for jobs): the README is now a short overview with a GIF of level 26, saying the
   code was written with Claude Code (Matt's call); `docs/ARCHITECTURE.md` explains the design and the interesting
   problems; the old README's detail is in `docs/DEVELOPING.md`.
@@ -24,9 +26,7 @@ _Last updated: 7 December 2026._
 ## Next
 
 1. **Readability first** (Matt is applying for jobs, 7 December 2026), one pull request each, nothing in the game
-   changing: the README and `docs/ARCHITECTURE.md` (done in this pull request); the art scripts in `tools/art`
-   (each loads slices of the one before as text; Matt is choosing between archiving them, the cheap option, and
-   rewriting them as one script); splitting `index.html` into the page, a stylesheet and the game script, before
+   changing: the README and `docs/ARCHITECTURE.md` (done, #101); the art scripts archived (done); splitting `index.html` into the page, a stylesheet and the game script, before
    the first Capacitor pull request (Matt), proved with the screenshot set at 360px and 390px; then the long
    level-maker files (ChainBuilder, Recipe, Techniques, LevelsCli) split into smaller classes, one file per pull
    request, keeping every random draw in the same order so the saved builder seeds rebuild the same levels. Propose
