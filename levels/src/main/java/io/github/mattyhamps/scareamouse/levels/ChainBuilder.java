@@ -2039,11 +2039,14 @@ public final class ChainBuilder {
                 return null;
             }
         }
-        if (level == null || recipe.wallsMax == 0) {
-            return level;
+        if (level != null && recipe.wallsMax > 0) {
+            level = closeOffOtherSolutions(level, recipe.wallsMax);
+            if (level == null || level.walls.size() < recipe.wallsMin || level.walls.size() > recipe.wallsMax) {
+                return null;
+            }
         }
-        level = closeOffOtherSolutions(level, recipe.wallsMax);
-        if (level == null || level.walls.size() < recipe.wallsMin || level.walls.size() > recipe.wallsMax) {
+        // a wall can take over a trap's job, so the traps are checked once the walls are in
+        if (level != null && !level.traps.isEmpty() && !TrapLab.trapsDoTheirJob(level, recipe.springTraps)) {
             return null;
         }
         return level;
@@ -2170,7 +2173,8 @@ public final class ChainBuilder {
      * STEER-AROUND TRAPS: while the level has other solutions besides the intended one, puts a trap on the
      * square that rules out the most of them, preferring squares their mice would run over (a trap there
      * catches the mouse) to squares where their animals would go (nothing can be placed on a trap). The
-     * intended run must still win.
+     * intended run must still win. {@link #candidate} then keeps the level only if every trap does real work
+     * ({@link TrapLab#trapsDoTheirJob}).
      */
     static Level closeOffWithTraps(Level level, int maxTraps) {
         int added = 0;
@@ -2319,7 +2323,7 @@ public final class ChainBuilder {
         return used;
     }
 
-    private static boolean sameSet(List<Piece> a, List<Piece> b) {
+    static boolean sameSet(List<Piece> a, List<Piece> b) {
         if (a.size() != b.size()) {
             return false;
         }

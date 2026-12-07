@@ -161,9 +161,15 @@ public final class TrapLab {
         return best;
     }
 
+    /** A trap that the intended run doesn't need must stop at least this many other answers. */
+    static final int ANSWERS_STOPPED = 10;
+
     /**
-     * Spring traps are sprung by another animal in the intended run, and every other trap would catch the
-     * mouse in some wrong try (a placement that wins once that trap is gone).
+     * Spring traps are sprung by another animal in the intended run, and every trap does real work: either the
+     * intended run needs it (without it an animal it caught runs on and spoils the chain), or taking it away lets at
+     * least {@link #ANSWERS_STOPPED} other answers win. Matt's play (6 December 2026): the traps that felt like they
+     * mattered or made a level fun were one to spring (875) and ones that stopped 12 or more answers (879, 950); ones
+     * that stopped a few, all far from the real answer, didn't matter (856, and 890 three times).
      */
     static boolean trapsDoTheirJob(Level level, int springCount) {
         SimResult run = Simulator.record(level, level.solution);
@@ -175,22 +181,17 @@ public final class TrapLab {
             return false;
         }
         for (int i = 0; i < level.traps.size(); i++) {
-            int[] t = level.traps.get(i);
-            boolean sprungInRun = false;
-            for (List<Integer> s : run.snaps) {
-                sprungInRun |= s.contains(i);
-            }
-            if (sprungInRun) {
-                continue;
-            }
             Level without = level.withoutTrap(i);
-            boolean catches = false;
-            for (List<Piece> s : LevelChecker.solutions(without, level.inventory, 12)) {
-                for (List<SimResult.Snapshot> f : Simulator.record(without, s).frames) {
-                    catches |= f.get(0).x == t[0] && f.get(0).y == t[1];
+            if (!Simulator.run(without, level.solution).win) {
+                continue;   // the intended run needs this trap
+            }
+            int stopped = 0;
+            for (List<Piece> s : LevelChecker.solutions(without, level.inventory, ANSWERS_STOPPED + 1)) {
+                if (!ChainBuilder.sameSet(s, level.solution) && !Simulator.run(level, s).win) {
+                    stopped++;
                 }
             }
-            if (!catches) {
+            if (stopped < ANSWERS_STOPPED) {
                 return false;
             }
         }
