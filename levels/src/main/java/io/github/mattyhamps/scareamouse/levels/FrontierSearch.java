@@ -19,7 +19,11 @@ import java.util.Map;
  * animal comes next to its square (only touching animals scare, freeze or block each other, and an animal can
  * only step onto a square next to it). So in any run, the first of your animals to be touched is touched at a
  * moment when the board has played out exactly as it would without it, so its square is next to where some
- * animal stood in that shorter run. The same holds for the next one, given the ones before it. The search
+ * animal stood in that shorter run. Only an animal that can act on it counts as touching it: one that is moving
+ * (it may run into it or be stopped by it) or one it fears or that fears it. A neighbour that stands still and has
+ * nothing to do with it changes nothing, so two of your animals that can't scare each other may sit side by side
+ * (level 649 with its dog taken out has a bear beside an elephant: counting that as a touch at the first step
+ * made the search skip the placement in both orders). The same holds for the next one, given the ones before it. The search
  * adds your animals in the order they are first touched, each one on a square that the run so far reaches
  * at or after the previous one's step (animals touched at the same step go in square order, unless one is
  * only reached thanks to the other). The one exception: two of your animals placed side by side, where one
@@ -69,12 +73,13 @@ final class FrontierSearch {
 
     /**
      * Adds the next animal. prevStep and prevSquare: when and where the animal placed last is first touched;
-     * parentFirst: the touch steps before it was placed (to put animals touched at the same step in one order).
+     * parentFirst: the touch steps for each animal before it was placed (to put animals touched at the same step in
+     * one order).
      * partnerOf: if not -1, the animal placed last sits where nothing touches it, so this one has to go next to
      * it and scare it or be scared by it (two of your animals that start each other off).
      */
     private void search(List<Piece> placed, boolean[] used, Map<Animal, Integer> left, int prevStep, int prevSquare,
-                        int[] parentFirst, int partnerOf) {
+                        Map<Animal, int[]> parentFirst, int partnerOf) {
         if (full()) {
             return;
         }
@@ -120,51 +125,40 @@ final class FrontierSearch {
             complete(placed, used, rest, 0, -1);
             return;
         }
-        // The step at which each open square is first next to (or under) an animal in this run.
-        int[] first = new int[open.size()];
-        Arrays.fill(first, Integer.MAX_VALUE);
-        for (int t = 0; t < r.frames.size(); t++) {
-            for (SimResult.Snapshot a : r.frames.get(t)) {
-                if (a.gone) {
-                    continue;
-                }
-                for (int[] d : dirs) {
-                    int x = a.x + d[0];
-                    int y = a.y + d[1];
-                    if (x >= 0 && y >= 0 && x < level.w && y < level.h) {
-                        int i = openIndex[y * level.w + x];
-                        if (i >= 0 && first[i] > t) {
-                            first[i] = t;
-                        }
-                    }
-                }
+        Map<Animal, int[]> first = new LinkedHashMap<>();
+        for (Map.Entry<Animal, Integer> e : left.entrySet()) {
+            if (e.getValue() > 0) {
+                first.put(e.getKey(), firstTouches(r, e.getKey()));
             }
         }
         for (int i = 0; i < open.size() && !full(); i++) {
-            if (used[i] || first[i] == Integer.MAX_VALUE) {
+            if (used[i]) {
                 continue;
             }
-            if (first[i] < prevStep) {
-                continue;   // it would be touched before the animal placed last: that order is tried elsewhere
-            }
-            if (first[i] == prevStep && i < prevSquare && parentFirst != null && parentFirst[i] == prevStep) {
-                continue;   // touched at the same step without the last animal's help: tried in the other order
-            }
             for (Map.Entry<Animal, Integer> e : left.entrySet()) {
-                if (e.getValue() > 0) {
-                    place(placed, used, left, e, i, first[i], i, first, -1);
+                if (e.getValue() == 0) {
+                    continue;
                 }
+                int step = first.get(e.getKey())[i];
+                if (step == Integer.MAX_VALUE || step < prevStep) {
+                    continue;   // never touched, or touched before the animal placed last: that order is tried elsewhere
+                }
+                int[] before = parentFirst == null ? null : parentFirst.get(e.getKey());
+                if (step == prevStep && i < prevSquare && before != null && before[i] == prevStep) {
+                    continue;   // touched at the same step without the last animal's help: tried in the other order
+                }
+                place(placed, used, left, e, i, step, i, first, -1);
             }
         }
         // Two of your animals can start each other off where nothing else touches them: one here, and the
         // next one next to it. Such a pair is touched at the very start, so only before anything touched later.
         if (prevStep <= 0 && PAIRS) {
             for (int i = 0; i < open.size() && !full(); i++) {
-                if (used[i] || first[i] != Integer.MAX_VALUE) {
+                if (used[i]) {
                     continue;
                 }
                 for (Map.Entry<Animal, Integer> e : left.entrySet()) {
-                    if (e.getValue() > 0) {
+                    if (e.getValue() > 0 && first.get(e.getKey())[i] == Integer.MAX_VALUE) {
                         place(placed, used, left, e, i, 0, -1, null, i);
                     }
                 }
@@ -173,7 +167,7 @@ final class FrontierSearch {
     }
 
     private void place(List<Piece> placed, boolean[] used, Map<Animal, Integer> left, Map.Entry<Animal, Integer> e, int i,
-                       int step, int square, int[] first, int partnerOf) {
+                       int step, int square, Map<Animal, int[]> first, int partnerOf) {
         if (full()) {
             return;
         }
@@ -184,6 +178,52 @@ final class FrontierSearch {
         placed.remove(placed.size() - 1);
         e.setValue(e.getValue() + 1);
         used[i] = false;
+    }
+
+    /**
+     * The step at which each open square is first touched, for an animal of this type placed there: next to (or
+     * under) an animal that is moving at that step (it moved into the frame or moves out of it), or next to one this
+     * type fears or that fears it. Integer.MAX_VALUE if never.
+     */
+    private int[] firstTouches(SimResult r, Animal type) {
+        int[] first = new int[open.size()];
+        Arrays.fill(first, Integer.MAX_VALUE);
+        int[][] dirs = {{0, 0}, {0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+        for (int t = 0; t < r.frames.size(); t++) {
+            List<SimResult.Snapshot> frame = r.frames.get(t);
+            for (int k = 0; k < frame.size(); k++) {
+                SimResult.Snapshot a = frame.get(k);
+                if (a.gone) {
+                    continue;
+                }
+                boolean related = a.type == type.predator() || a.type.predator() == type;
+                boolean moving = (t > 0 && moved(r.frames.get(t - 1), a)) || (t + 1 < r.frames.size() && moved(r.frames.get(t + 1), a));
+                if (!related && !moving) {
+                    continue;
+                }
+                for (int d = moving ? 0 : 1; d < dirs.length; d++) {
+                    int x = a.x + dirs[d][0];
+                    int y = a.y + dirs[d][1];
+                    if (x >= 0 && y >= 0 && x < level.w && y < level.h) {
+                        int i = openIndex[y * level.w + x];
+                        if (i >= 0 && first[i] > t) {
+                            first[i] = t;
+                        }
+                    }
+                }
+            }
+        }
+        return first;
+    }
+
+    /** Whether animal a stands somewhere else (or is gone) in the other frame. */
+    private static boolean moved(List<SimResult.Snapshot> other, SimResult.Snapshot a) {
+        for (SimResult.Snapshot b : other) {
+            if (b.id == a.id) {
+                return b.gone || b.x != a.x || b.y != a.y;
+            }
+        }
+        return true;
     }
 
     /** Tries the rest of the hand on every free square (the same way as the full search). */
