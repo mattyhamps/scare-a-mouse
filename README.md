@@ -260,3 +260,7 @@ Play the preview before merging; its progress is stored separately from the live
 
 Both the live site and the previews are folders on the `gh-pages` branch
 (Settings → Pages → Deploy from a branch: `gh-pages`, `/ (root)`).
+
+## License
+
+All rights reserved. The code and art are shared to read and play, not to reuse.
