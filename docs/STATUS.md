@@ -15,6 +15,8 @@ _Last updated: 7 December 2026._
 - The harder, less repetitive castle (`docs/HARDER_CASTLE.md`) is done: every floor from 101 up is rebuilt at 10x10
   with the pattern rules, and the Outside has gentle versions of the patterns (#98).
 - Playtest verdicts on single levels are in `docs/PLAYTESTS.md`.
+- The old art scripts are archived in `tools/art/archive/` (Matt, 7 December 2026): `room-art.json` is the source of
+  the room drawings now, and new room art gets a fresh, clean script.
 - Under way: a cleanup that changes nothing in the game (this trim; then removing the old "rooms" build method,
   two unused methods and the old art scripts).
 
