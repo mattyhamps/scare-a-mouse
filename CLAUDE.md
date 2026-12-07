@@ -6,7 +6,9 @@ into its hole. The levels climb a castle, floor by floor. Owner: Matt (GitHub `m
 
 - Live: https://mattyhamps.github.io/scare-a-mouse/
 - Each pull request gets a preview: https://mattyhamps.github.io/scare-a-mouse/pr-preview/pr-<number>/
-- The README explains the rules, the code layout, how levels are made and the plan for the rest of the castle.
+- The README is the short public overview; `docs/ARCHITECTURE.md` explains the design. Both are written to move to
+  a public showcase repo unchanged, so keep paths inside this repo out of them. The full rules, the code layout and
+  how levels are made are in `docs/DEVELOPING.md`.
 - **Read `docs/STATUS.md` first**: where the project is right now and what's next. Update it in every PR.
 - The game ships to the App Store as **Mouse in Hole**: the plan and Matt's decisions are in `docs/APP_STORE.md`.
 - Before launch the castle is being made harder and less repetitive: the plan is in `docs/HARDER_CASTLE.md`.

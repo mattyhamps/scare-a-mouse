@@ -17,20 +17,28 @@ _Last updated: 7 December 2026._
 - Playtest verdicts on single levels are in `docs/PLAYTESTS.md`.
 - The cleanup that changes nothing in the game is done: the short STATUS page (#99), then the old "rooms" build
   method (`LevelsCli shards` and `repeats`, `merge-shards.js`), two unused methods and 5 unused art scripts are
-  gone. The other old art scripts (`gen.py` to `gen21.py`) stay: each floor's script runs the one before it, so
-  `gen26.py` needs the whole chain.
+  gone.
+- Readability (Matt is applying for jobs): the README is now a short overview with a GIF of level 26, saying the
+  code was written with Claude Code (Matt's call); `docs/ARCHITECTURE.md` explains the design and the interesting
+  problems; the old README's detail is in `docs/DEVELOPING.md`.
+- **Bug found (7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
+  your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
+  taken out: 8 answers found of 10). It was already on main; the fix is its own pull request.
 
 ## Next
 
-1. **The App Store:** ship the castle as **Mouse in Hole**, iPhone first, then Android from the same Capacitor
+1. **Readability first** (Matt is applying for jobs, 7 December 2026), one pull request each, nothing in the game
+   changing: the README and `docs/ARCHITECTURE.md` (done in this pull request); the art scripts in `tools/art`
+   (each loads slices of the one before as text; Matt is choosing between archiving them, the cheap option, and
+   rewriting them as one script); splitting `index.html` into the page, a stylesheet and the game script, before
+   the first Capacitor pull request (Matt), proved with the screenshot set at 360px and 390px; then the long
+   level-maker files (ChainBuilder, Recipe, Techniques, LevelsCli) split into smaller classes, one file per pull
+   request, keeping every random draw in the same order so the saved builder seeds rebuild the same levels. Propose
+   each split to Matt before starting it.
+2. **The App Store:** ship the castle as **Mouse in Hole**, iPhone first, then Android from the same Capacitor
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Next is
    step 2, Capacitor. Matt's to-do: enroll in the Apple Developer Program ($99 a year) and the other items listed
    there.
-2. **Readability** (Matt is applying for jobs), after the cleanup pull requests: the README with a GIF and "how it
-   works", `docs/ARCHITECTURE.md`, splitting `index.html` (after the first Capacitor pull request), and splitting the
-   long level-maker files without changing the order of random draws (the saved builder seeds must rebuild the same
-   levels). Write the README and ARCHITECTURE.md so they can move to the showcase repo unchanged (see Before
-   release): the design and the interesting problems, not paths inside this repo.
 3. **Rework the scores** later (deferred by Matt).
 4. **Beyond the castle (past 1100):** on hold while the app ships. Ideas: the Kingdom (a map of named places) or a
    sky bridge to the Far tower; rooms of 25–30 named levels that keep getting harder. `trap-lab.json` stays (#60).
