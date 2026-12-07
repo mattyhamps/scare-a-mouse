@@ -27,11 +27,6 @@ _Last updated: 7 December 2026._
   `css/game.css` and the game in `js/game.js`. The level tools and tests read ROOMS, ROOM_SCENES, BOARDS and
   STANDOFF_AT from `js/game.js` (`Techniques.GAME_SCRIPT`). The 36 phone screenshots at 360px and 390px, with
   animations frozen, are identical to before.
-- Recipe (1,747 lines) is split: `Recipe` keeps the type and `forLevel`, `RecipeSteps` the simpler-recipe file, and each
-  floor's recipes are in their own file (`OutsideRecipes` ... `TowerRecipes`; Matt: one file per floor). Only moves:
-  `tools/refactor/same_output.sh` shows every level's recipe and the builder's candidates for every kind of recipe
-  are identical to main. The same check, run after #105 merged, showed ChainBuilder's split changed nothing either
-  (the builder test only checks a valid level is still built, not the same one).
 - ChainBuilder (2,362 lines) is split by job into `ChainBuilder` (the search and each level's plan), `Draft`,
   `Step`, `ChainSteps`, `MouseAndHole`, `BlockingTricks`, `HandTricks`, `Decoys` and `ClosingOff`. Only moves:
   every method's text is unchanged apart from class names in front of calls, and the saved seeds rebuild the
@@ -40,6 +35,11 @@ _Last updated: 7 December 2026._
 - Techniques (1,246 lines) is split into `Techniques` (the tags and how they're detected), `Rooms` (rooms and
   floors from the game script), `VarietyRules` (repeat limits, pattern rules, likeness) and `TechniquesReport`.
   Only moves; the `techniques` report and the per-level tags are identical before and after.
+- Recipe (1,747 lines) is split: `Recipe` keeps the type and `forLevel`, `RecipeSteps` the simpler-recipe file, and each
+  floor's recipes are in their own file (`OutsideRecipes` ... `TowerRecipes`; Matt: one file per floor). Only moves:
+  `tools/refactor/same_output.sh` shows every level's recipe and the builder's candidates for every kind of recipe
+  are identical to main. The same check, run after #105 merged, showed ChainBuilder's split changed nothing either
+  (the builder test only checks a valid level is still built, not the same one).
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
