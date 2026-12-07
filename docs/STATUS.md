@@ -32,6 +32,9 @@ _Last updated: 7 December 2026._
   every method's text is unchanged apart from class names in front of calls, and the saved seeds rebuild the
   same levels. CI's builder-test skip list now uses name patterns (`*Recipes.java`, `RecipeSteps.java`,
   `*Command(s).java`), so the coming recipe and command files are covered.
+- Techniques (1,246 lines) is split into `Techniques` (the tags and how they're detected), `Rooms` (rooms and
+  floors from the game script), `VarietyRules` (repeat limits, pattern rules, likeness) and `TechniquesReport`.
+  Only moves; the `techniques` report and the per-level tags are identical before and after.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
@@ -43,7 +46,7 @@ _Last updated: 7 December 2026._
    changing: the README and `docs/ARCHITECTURE.md` (done, #101); the art scripts archived (done); `index.html` split into the page, a stylesheet and the game script
    (done); then the long
    level-maker files split into smaller classes, one file per pull request, in Matt's order (7 December 2026):
-   ChainBuilder (done), then Techniques (`Rooms`, `VarietyRules`, `TechniquesReport`), Recipe (`RecipeSteps` and one
+   ChainBuilder (done), Techniques (done: `Rooms`, `VarietyRules`, `TechniquesReport`), then Recipe (`RecipeSteps` and one
    `*Recipes` file per floor) and LevelsCli (`MakeCommand`, `PlanCommand`, `ReportCommands`, seeds into
    `BuilderSeeds`). Only moves, every random draw in the same order, and each pull request shows the byte-for-byte
    method check (`tools/refactor/check_moves.py`). Then one small pull request for any names that still read unclearly.
