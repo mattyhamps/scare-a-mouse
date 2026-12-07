@@ -114,9 +114,11 @@ _Last updated: 7 December 2026._
   about 1 in 4 (42 slots, never on breathers or cat starts), mousetraps in about 1 in 5, turn tiles in about 1 in 4 (40
   recipes; Matt wanted them closer to the floor below than 1 in 9), no walls until the Tower top (5 wall recipes there),
   chain starts a little over half elephant or lion (41 elephant, 37 lion, 20 bear, 26 dog, 20 cat). Both bosses have 4
-  to place and a trapdoor; 1100 also has walls and a trap to spring. Rooms average 16.0 (Battlements, with the
-  lessons), 19.2 (Aviary), 19.0 (Watchtower), 20.3 (Belfry), 20.0 (Crown vault), 20.5 (Tower top), a little above the
-  Royal floor. 10 flames (957, 979, 988, 1018, 1023, 1052, 1059, 1070, 1078, 1086). The pattern rules and
+  to place and a trapdoor; 1100 also has walls and a trap to spring. Rooms average 16.5 (Battlements, with the
+  lessons), 19.4 (Aviary), 19.6 (Watchtower), 21.5 (Belfry), 20.6 (Crown vault), 20.6 (Tower top), a little above the
+  Royal floor (the Belfry, with 21 of 25 levels at 4 to place, sits highest). 10 flames (957, 979, 1018, 1023, 1038,
+  1052, 1059, 1070, 1078, 1088). The 15 dog breathers have 4 to place (Matt: 1015 with 3 was very easy, too easy
+  this late); they now score 14.0-21.5 instead of about 10. The pattern rules and
   TrapsMatterTest now cover these floors too. Matt played 1031 (a trap to steer around): "amazing".
   - After arranging: 42 levels with a trapdoor, 35 with a turn tile, 28 with a mousetrap (about 1 in 5, as Matt
     wanted), walls in 3 Tower top levels (1080, 1099, 1100; 5 planned). 23 levels came from a simpler recipe
@@ -607,7 +609,9 @@ _Last updated: 7 December 2026._
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
 them, and so are the Second, Third, Fourth, Royal floors and the Towers and Tower top (see Done). Next: about 8 gentle
-Outside levels (one pull request), and Matt's verdicts on the rest of the Towers sample (1009, 1015, 1078, 1100).
+Outside levels (one pull request), and Matt's verdict on a dog breather with 4 to place, then the interface fixes from the Towers playtest: placing an animal
+shouldn't select the next one, the replay label should sit exactly over the tip box, the "room solved except level N"
+message is cut off on a phone, and the Tower top can't be picked from the castle map in developer mode.
 Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
