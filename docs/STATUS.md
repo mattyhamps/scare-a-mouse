@@ -27,6 +27,11 @@ _Last updated: 7 December 2026._
   `css/game.css` and the game in `js/game.js`. The level tools and tests read ROOMS, ROOM_SCENES, BOARDS and
   STANDOFF_AT from `js/game.js` (`Techniques.GAME_SCRIPT`). The 36 phone screenshots at 360px and 390px, with
   animations frozen, are identical to before.
+- ChainBuilder (2,362 lines) is split by job into `ChainBuilder` (the search and each level's plan), `Draft`,
+  `Step`, `ChainSteps`, `MouseAndHole`, `BlockingTricks`, `HandTricks`, `Decoys` and `ClosingOff`. Only moves:
+  every method's text is unchanged apart from class names in front of calls, and the saved seeds rebuild the
+  same levels. CI's builder-test skip list now uses name patterns (`*Recipes.java`, `RecipeSteps.java`,
+  `*Command(s).java`), so the coming recipe and command files are covered.
 - Techniques (1,246 lines) is split into `Techniques` (the tags and how they're detected), `Rooms` (rooms and
   floors from the game script), `VarietyRules` (repeat limits, pattern rules, likeness) and `TechniquesReport`.
   Only moves; the `techniques` report and the per-level tags are identical before and after.
@@ -40,9 +45,11 @@ _Last updated: 7 December 2026._
 1. **Readability first** (Matt is applying for jobs, 7 December 2026), one pull request each, nothing in the game
    changing: the README and `docs/ARCHITECTURE.md` (done, #101); the art scripts archived (done); `index.html` split into the page, a stylesheet and the game script
    (done); then the long
-   level-maker files (ChainBuilder, Recipe, Techniques, LevelsCli) split into smaller classes, one file per pull
-   request, keeping every random draw in the same order so the saved builder seeds rebuild the same levels. Propose
-   each split to Matt before starting it.
+   level-maker files split into smaller classes, one file per pull request, in Matt's order (7 December 2026):
+   ChainBuilder (done), Techniques (done: `Rooms`, `VarietyRules`, `TechniquesReport`), then Recipe (`RecipeSteps` and one
+   `*Recipes` file per floor) and LevelsCli (`MakeCommand`, `PlanCommand`, `ReportCommands`, seeds into
+   `BuilderSeeds`). Only moves, every random draw in the same order, and each pull request shows the byte-for-byte
+   method check (`tools/refactor/check_moves.py`). Then one small pull request for any names that still read unclearly.
 2. **The App Store:** ship the castle as **Mouse in Hole**, iPhone first, then Android from the same Capacitor
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Next is
    step 2, Capacitor. Matt's to-do: enroll in the Apple Developer Program ($99 a year) and the other items listed

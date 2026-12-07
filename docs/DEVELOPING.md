@@ -77,6 +77,13 @@ Every level must pass these checks (`LevelChecker`, numbers per level in `LevelR
   several candidates, keeps those that pass the checker, and picks the most interesting by
   `Interest` (chain length, tricks used, turns, how far your animals are from the mouse).
 
+  The builder is split by job. `ChainBuilder` holds the search (`find`) and the plan of each level (`build`);
+  the rest is in `Draft` (the level under construction and the checks every part shares), `Step` (one planned
+  link), `ChainSteps` (placing each link), `MouseAndHole` (the end of the chain), `BlockingTricks` (lane blocker,
+  stop, pin, standoff), `HandTricks` (sandwich, traffic jam, take off the board), `Decoys` (decoy, red herring)
+  and `ClosingOff` (walls, mousetraps and the springer that make the answer the only one). One random-number
+  source is passed through every call, so the saved seeds rebuild the same levels.
+
 Tricks a recipe can ask for:
 
 | Trick | What happens |

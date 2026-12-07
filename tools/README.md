@@ -10,6 +10,13 @@ New room art gets a fresh, clean script here in `art/`, not another link in the 
 flat shapes, the light half of each object on the left and a darker half on the right, one soft shadow under
 anything that stands on the floor.
 
+## `refactor/`: proving a split only moved code
+
+- `python tools/refactor/check_moves.py main OLD.java NEW.java...`: when a big class is split into smaller ones,
+  checks that every method of the old class (as it is on `main`) is in one of the new files with the same text,
+  apart from a class name in front of a moved call, an opened `private` or indentation, and that the new files
+  add nothing but empty private constructors. Exits with 1 and lists what differs otherwise.
+
 ## `screens/`: look at the game and play it
 
 Node scripts using Playwright (`npm install -g playwright` and `npx playwright install chromium` once).
