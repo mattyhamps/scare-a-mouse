@@ -47,7 +47,8 @@ jobs:
           fetch-depth: 0  # full history, to see which files changed
 
       # The builder test is slow and only matters when the physics or the level builder change: adding or
-      # rebuilding levels (Recipe.java, levels.json), the page and everything else skip it. FrontierSearchTest
+      # rebuilding levels (Recipe.java, any *Recipes.java or RecipeSteps.java, levels.json), the command-line
+      # commands (LevelsCli.java, any *Command.java or *Commands.java), the page and everything else skip it. FrontierSearchTest
       # only matters when the quicker search, the checker it's compared with, or the engine change.
       - name: Decide which slow tests to run
         id: decide
@@ -60,7 +61,7 @@ jobs:
           changed=$(git diff --name-only "$base"...HEAD 2>/dev/null || git diff --name-only HEAD~1)
           echo "$changed"
           builder=false; frontier=false
-          if echo "$changed" | grep -E '^(engine/src/main/|levels/src/main/)' | grep -vE '/(Recipe|LevelsCli|Difficulty|TurnLab|Duplicates|BuilderSeeds)\.java$' | grep -q . \
+          if echo "$changed" | grep -E '^(engine/src/main/|levels/src/main/)' | grep -vE '/(Recipe|LevelsCli|Difficulty|TurnLab|Duplicates|BuilderSeeds|[A-Za-z]*Recipes|RecipeSteps|[A-Za-z]*Commands?)\.java$' | grep -q . \
              || echo "$changed" | grep -qE '/ChainBuilderTest\.java$'; then
             builder=true
           fi

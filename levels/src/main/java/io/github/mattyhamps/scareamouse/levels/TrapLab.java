@@ -187,7 +187,7 @@ public final class TrapLab {
             }
             int stopped = 0;
             for (List<Piece> s : LevelChecker.solutions(without, level.inventory, ANSWERS_STOPPED + 1)) {
-                if (!ChainBuilder.sameSet(s, level.solution) && !Simulator.run(level, s).win) {
+                if (!ClosingOff.sameSet(s, level.solution) && !Simulator.run(level, s).win) {
                     stopped++;
                 }
             }
