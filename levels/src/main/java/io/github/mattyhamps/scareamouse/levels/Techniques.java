@@ -105,10 +105,13 @@ public final class Techniques {
         return t;
     }
 
+    /** Lessons made by hand, with no recipe: the first trapdoor level (951, TrapdoorLab.intro). */
+    static final java.util.Set<Integer> HAND_MADE_LESSONS = java.util.Set.of(951);
+
     /** Level n's tags as the variety rules see them: a lesson's show nothing ({@link Recipe#lesson()}). Changes t. */
     public static Tags forRules(Tags t, int n) {
         Recipe r = Recipe.forLevel(n);
-        if (r != null && r.lesson()) {
+        if (r != null && r.lesson() || HAND_MADE_LESSONS.contains(n)) {
             t.tags.clear();
             t.lesson = true;
         }
@@ -1086,7 +1089,7 @@ public final class Techniques {
      * Floors (index.html areas) built with the pattern rules ({@link #patternProblems}), checked by a test. Floors are
      * added as the castle is rebuilt from the Cellars; the levels built before these rules don't keep them.
      */
-    static final List<Integer> PATTERN_FLOORS = List.of(1, 2, 3, 4, 5, 6);   // the Cellars (2 December 2026, room by room), the First and Second floors (3 December), the Third floor (4 December), the Fourth floor (5 December), the Royal floor (6 December)
+    static final List<Integer> PATTERN_FLOORS = List.of(1, 2, 3, 4, 5, 6, 7, 8);   // the Cellars (2 December 2026, room by room), the First and Second floors (3 December), the Third floor (4 December), the Fourth floor (5 December), the Royal floor (6 December), the Towers and Tower top (7 December)
 
     /** Whether a level shows a puzzle pattern (a rare one, or ping-pong or perfect timing). */
     public static boolean showsPattern(Tags t) {
@@ -1119,7 +1122,7 @@ public final class Techniques {
         for (int i = 0; i < tags.size(); i++) {
             Tags t = tags.get(i);
             int n = from + i;
-            if (!breather.test(n) && !showsPattern(t)) {
+            if (!t.lesson && !breather.test(n) && !showsPattern(t)) {
                 out.add(n + " shows no pattern (and isn't a breather)");
             }
             for (Tag g : t.tags) {
