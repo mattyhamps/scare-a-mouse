@@ -75,12 +75,12 @@ _Last updated: 5 December 2026._
     "slow" in it, pooled 7 and 6 levels in 83 and 124 seconds.
 - The Royal floor (812-950) rebuilt with the pattern rules (6 December 2026), built on GitHub then arranged locally.
   The mousetrap lessons 801-811 are unchanged and marked as lessons (no variety rules on them). The rest are the
-  Fourth floor's recipes one floor up with mousetraps and turn tiles in about 1 in 4 each, some with both (33 levels
-  with a trap, 15 with a turn tile, 5 with both, after the fallbacks). Chain starts (Matt: starting with an elephant or a lion gets
+  Fourth floor's recipes one floor up with mousetraps in about 1 in 4 and turn tiles in about 1 in 9, some with both (33 levels
+  with a trap, 15 with a turn tile, 5 with both, after the fallbacks; 48 recipes ask for a trap). Chain starts (Matt: starting with an elephant or a lion gets
   mundane; any animal can start a chain): 72 elephant or lion, 26 dog (15 of them breathers), 21 bear and 20 cat
-  wrap-arounds where the mouse runs first, many with an animal caught mid-chain. Rooms average 14.7 (Royal chambers,
-  with the lessons), 17.9 (Wardrobe), 18.5 (Sitting room), 19.5 (Tower stairs), 18.6 (Throne room), a little below
-  the Fourth floor (about 20.5); the score barely counts mousetraps. 10 flames (816, 821, 842, 849, 856, 877, 893,
+  wrap-arounds where the mouse runs first, many with an animal caught mid-chain. Rooms average 14.9 (Royal chambers,
+  with the lessons), 18.3 (Wardrobe), 18.8 (Sitting room), 19.3 (Tower stairs), 19.0 (Throne room), a little below
+  the Fourth floor (about 20.5); the score barely counts mousetraps. 10 flames (816, 821, 832, 842, 849, 856, 886,
   899, 917, 922). The boss 950 is the Fourth floor boss's recipe (4 to place, walls, a red herring) with mousetraps
   (score 27.0).
   - Matt played a sample of 8 from the first build (his verdicts are in `docs/PLAYTESTS.md`): the floor felt a step
@@ -89,17 +89,18 @@ _Last updated: 5 December 2026._
     intended run needs it, or it stops a wrong try that wins without it; before, a trap anything ran into counted,
     and only `make` checked; `TrapsMatterTest`), one more to place in the dog breathers, the swerving bears and the
     cat starts (89 of 139 planned with 4 to place, the Fourth floor has 97 of 150), and the boss without mousetraps
-    (with them it only built with everything dropped; it has them again now, see below). 22 levels came from a simpler recipe
+    (with them it only built with everything dropped; it has them again now, see below). 29 levels came from a simpler recipe
     (`data/recipe-steps.txt`), mostly one fewer to place or no mousetraps.
-  - Matt's second sample: 849 was hard, the boss was "not easy but not hard", and 890's trap still didn't matter: it
-    only stopped answers sharing 1 of 3 animals with the solution. So a trap that doesn't change the intended run
-    now has to stop a near miss, the solution with one animal moved (`TrapLab.nearMisses`); in 875, where the trap
-    mattered, it stopped ones with just the lion moved. With the old trap placement only 2 of 8 rebuilt trap slots
-    kept their trap, since the level maker put traps on any other solution's path. Now it aims them only at near
-    misses' paths and drops a candidate whose traps don't all matter (`ChainBuilder.closeOffWithTraps`, `candidate`):
-    33 of 38 trap slots built with a trap. The 8 new trap slots are 829, 852, 860, 879, 893, 936, 948 and the boss;
-    832, 881, 911, 913 and 937 built none and fell back. Earlier floors' trap levels weren't checked against the
-    near-miss rule (TrapsMatterTest covers 812-950).
+  - Matt's second and third samples: 849 was hard; 890's trap still didn't matter, even when it stopped a near miss
+    (the solution with one animal moved: there, only the dog moved to the far side of the board); 879 ("perfect
+    difficulty") and the boss with a mousetrap ("not super difficult, but very fun") had traps that, taken away, let
+    12 or more other answers win. So a mousetrap now counts if the intended run needs it (875's, to spring) or if it
+    stops at least 10 other answers (`TrapLab.ANSWERS_STOPPED`, `trapsDoTheirJob`); the rule matches all of Matt's
+    verdicts. The level maker drops a candidate whose traps don't all count (`ChainBuilder.candidate`). Traps were
+    added to 18 more slots (829, 852, 860, 879, 893, 936, 948, the boss, then 819, 825, 843, 866, 873, 886, 910, 919,
+    927, 942); two GitHub builds gave 35 slots a trap level that counts, and 33 kept one after arranging (840 and 852
+    lost theirs to wrap-around and escort clashes). Earlier floors' trap levels weren't checked against the rule
+    (TrapsMatterTest covers 812-950).
   - What doesn't build: a dog start with a catch or a waiting runner, and a bear start with a waiting runner (nothing
     in 900 seconds). A dog start is short (dog, cat, mouse), so there's no room for a catch.
   - A trap to spring often forces a bodyguard: 863/864 and 929/930 had one in every level, so 864 and 930 have plain
