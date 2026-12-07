@@ -31,6 +31,10 @@ test is marked, with the commit that has the board he played.
 | 879 | 22.0 | Royal floor lion start, freeze and release, waiting runner, mousetrap (third build; without the trap 12 or more other answers win) | Great, perfect difficulty (one hint) |
 | 950 | 27.0 | Royal floor boss with a mousetrap (third build; without the trap 12 or more other answers win) | Not super difficult, but very fun |
 | 886 | 26.0 | Royal floor flame, elephant start, freeze and release, waiting runner, trap to spring (fourth build) | Very hard; the trap mattered |
+| 1009 | 22.0 | Watchtower elephant start, stop, swerve, freeze and release, waiting runner, trapdoor | Fun, the trapdoor mattered, not that hard |
+| 1015 | 10.0 | Watchtower dog breather, 3 to place | Very easy, probably too easy this late in the game |
+| 1078 | 33.5 | Tower top flame, cat wrap-around, turn tile, 4 to place | Awesome and difficult |
+| 1100 | 23.0 | Final boss: 4 to place, walls, a trapdoor and a trap to spring | Very fun, not too hard (fine); the trap and the trapdoor both mattered |
 | 1031 | 24.5 | Belfry cat wrap-around, freeze and release, waiting runner, a mousetrap to steer around (stops 10 or more answers) | Amazing level (the replay label sat off-centre over the tip box) |
 
 What the scores get wrong so far: the top of the range (879 and 899 at 26-27.5 felt middle of the road, 714 at 19.5
