@@ -50,6 +50,15 @@ _Last updated: 7 December 2026._
   (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
   took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
   nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
+- Interface fixes from the Towers playtest (7 December 2026, Matt): placing an animal no longer picks the next one in
+  your tray (you pick each one yourself; tapping the board with nothing picked says "Pick an animal from your tray
+  first", and a square a hint has shown still takes its animal); the "Instant replay" label covers the tip box exactly,
+  its bottom ledge too (the tip box's light ledge peeked out under it); messages on the board wrap instead of running
+  off a phone's screen, stay up longer the more they say (2.5 seconds plus a little per letter, at most 8) and close
+  on a tap anywhere (the tap still does what it would have; a level's pop-up card still shows every time); and the
+  Tower top on the castle map opens once it's reached (always in developer mode): its
+  window lights up, the padlock goes, and it gets a label like the floors (before, it was drawn locked whatever
+  happened).
 - The "Instant replay" label sits over the tip box during a replay, not over the board (6 December 2026; Matt: on a
   phone it hid the board's top row).
 - The Fourth floor (651-800) rebuilt with the pattern rules (5 December 2026), built on GitHub then arranged. Matt: no
@@ -609,9 +618,7 @@ _Last updated: 7 December 2026._
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
 them, and so are the Second, Third, Fourth, Royal floors and the Towers and Tower top (see Done). Next: about 8 gentle
-Outside levels (one pull request), and the interface fixes from the Towers playtest: placing an animal
-shouldn't select the next one, the replay label should sit exactly over the tip box, the "room solved except level N"
-message is cut off on a phone, and the Tower top can't be picked from the castle map in developer mode.
+Outside levels (one pull request).
 Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
