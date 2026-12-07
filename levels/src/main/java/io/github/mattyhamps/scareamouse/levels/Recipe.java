@@ -577,7 +577,7 @@ public final class Recipe {
             case 60: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER); // end of the Stables
             case 61: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.PLAIN); // warm-up on the big board
             case 62: return new Recipe(Animal.LION, 0, false, "", Trick.FREEZE_RELEASE); // first freeze-release
-            case 63: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE);
+            case 63: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withPatterns(Techniques.Tag.MELTING_WALL); // a gentle melting wall (Matt, 7 December 2026: the Outside shows the patterns it was missing)
             case 64: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN); // first freeze on purpose
             case 65: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER); // scared twice
             case 66: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // first standoff (card)
@@ -589,12 +589,12 @@ public final class Recipe {
             case 72: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE);
             case 73: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF);
             case 74: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withBreather();
-            case 75: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.FREEZE_RELEASE).withMoves(Move.SWERVE);
+            case 75: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withPatterns(Techniques.Tag.PASSING); // a gentle passing by (Matt, 7 December 2026)
             case 76: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN); // first 4 to place
             case 77: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF).withHerrings(1, 0);
             case 78: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withWalls(1, 3);
             case 79: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.WAITING_RUNNER).withMoves(Move.STOP);
-            case 80: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE); // end of the Moat bridge
+            case 80: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.JAM); // end of the Moat bridge: a gentle traffic jam (Matt, 7 December 2026)
             case 81: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN); // warm-up
             case 82: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.STOP, Move.CATCH); // clear path
             case 83: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN); // runners meet
@@ -606,7 +606,7 @@ public final class Recipe {
             case 89: return new Recipe(Animal.ELEPHANT, 0, false, "", Trick.FREEZE_RELEASE).withPlaced(Move.PIN).withHerrings(0, 1);
             case 90: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withWalls(2, 4); // parked by a wall
             case 91: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE);
-            case 92: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.PLAIN);
+            case 92: return new Recipe(Animal.ELEPHANT, 1, false, "", Trick.PLAIN).withMoves(Move.SANDWICH); // a gentle sandwich (Matt, 7 December 2026)
             case 93: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE);
             case 94: return new Recipe(Animal.BEAR, 0, false, "", Trick.PLAIN).withBreather();
             case 95: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.PLAIN).withMouseTurns(2).withWalls(1, 3);
@@ -688,7 +688,7 @@ public final class Recipe {
             case 164: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withPlaced(Move.STANDOFF); // 4 to place
             case 165: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3).withPatterns(Techniques.Tag.PARKED);
             case 166: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.WAITING_RUNNER).withPatterns(Techniques.Tag.WRONG_END); // 4 to place
-            case 167: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1).withPatterns(Techniques.Tag.MELTING_WALL);
+            case 167: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withHerrings(0, 1).withPatterns(Techniques.Tag.MELTING_WALL); // a gentle melting wall (Matt, 7 December 2026: the Outside shows the patterns it was missing)
             case 168: return new Recipe(Animal.ELEPHANT, 3, false, "", Trick.FREEZE_RELEASE); // 4 to place
             case 169: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.WAITING_RUNNER).withWalls(1, 3); // no standoff: the room's perfect timing is used up
             case 170: return new Recipe(Animal.ELEPHANT, 2, false, "", Trick.FREEZE_RELEASE).withCatches(1); // 4 to place

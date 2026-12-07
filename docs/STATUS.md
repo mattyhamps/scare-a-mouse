@@ -50,6 +50,13 @@ _Last updated: 7 December 2026._
   (219, 229, 236, 273, 279, 302, 321, 325, 329, 333). Levels keep their slot's name and tip. Pool size: the arranger
   took a pool's 1st level 77 times and its 5th-7th 17 times; cut to 4 per slot the floor can't be arranged (266 has
   nothing that fits), cut to 5 the solver finds nothing in 2 minutes, so 6 per slot stays.
+- Gentle patterns in the Outside (7 December 2026, Matt): the plan was about 8 Outside levels remade as gentle versions
+  of the new patterns, but the Outside already showed 9 of the 13 by itself (ping-pong in 7 levels, wrong end first in
+  14 before 61, twins, conga line, the long way home, perfect timing, the bodyguard, escort, parked by a wall). So only
+  the 4 it never showed were made, each keeping its slot and name: 63 Lily Pads (a melting wall, 2 to place, 12.0),
+  75 Mossy Pilings (passing by, 2 to place, 7.0), 80 Over the Moat (a traffic jam, 3 to place, 17.0; the end of the
+  Moat bridge, not the warm-up at 81, which a jam would have taken from 7.0 to 17.0) and 92 Crossed Spears (a
+  sandwich, 3 to place, 17.5). The flames are unchanged (80 and 92 stay among the Outside's hardest).
 - Interface fixes from the Towers playtest (7 December 2026, Matt): placing an animal no longer picks the next one in
   your tray (you pick each one yourself; tapping the board with nothing picked says "Pick an animal from your tray
   first", and a square a hint has shown still takes its animal); the "Instant replay" label covers the tip box exactly,
@@ -617,8 +624,8 @@ _Last updated: 7 December 2026._
 
 **Distinct levels (Matt, 30 November - 2 December 2026):** new kinds of puzzle with today's rules, the pattern rules,
 and the level maker preferring boards unlike the 8 before are done, and the Cellars and First floor are rebuilt with
-them, and so are the Second, Third, Fourth, Royal floors and the Towers and Tower top (see Done). Next: about 8 gentle
-Outside levels (one pull request).
+them, and so are the Second, Third, Fourth, Royal floors and the Towers and Tower top, and the Outside has gentle
+versions of the patterns it lacked (see Done). The plan is finished.
 Keep 6 per slot, longer timeouts for 4-animal slots, and
 boss recipes to 4 to place with one trick. Before pooling a floor, avoid recipes that make the same pattern every time
 (an elephant with a stop, a waiting runner with a standoff, a cat with wrap-around and a catch) close together or too
