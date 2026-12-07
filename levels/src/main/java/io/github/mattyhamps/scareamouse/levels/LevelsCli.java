@@ -53,76 +53,21 @@ public final class LevelsCli {
             case "make":
                 make(levels, file, args);
                 break;
-            case "techniques": {   // docs/HARDER_CASTLE.md step 1: which techniques each room uses
-                List<Rooms.Room> rooms = Rooms.rooms(Rooms.GAME_SCRIPT, levels.size());
-                if (args.length > 1 && args[1].matches("[0-9]+")) {   // one level
-                    System.out.println(args[1] + ": " + Techniques.of(levels.get(Integer.parseInt(args[1]) - 1)));
-                    break;
-                }
-                int from = Integer.parseInt(option(args, "--from", "1"));
-                System.out.print(TechniquesReport.report(levels, rooms, from));
-                System.out.println();
-                System.out.print(TechniquesReport.stopsAndCatches(levels, rooms, from));
-                if (contains(args, "--limits")) {   // where each room breaks the repeat limits
-                    for (Rooms.Room room : rooms) {
-                        if (room.end >= from) {
-                            List<String> problems = VarietyRules.limitProblems(levels, room.start, room.end);
-                            System.out.println(room.name + ": " + (problems.isEmpty() ? "keeps the limits" : problems.size() + " problems: " + problems));
-                        }
-                    }
-                }
-                String csv = option(args, "--csv", null);
-                if (csv != null) {
-                    Files.write(Paths.get(csv), TechniquesReport.perLevel(levels, rooms).getBytes(StandardCharsets.UTF_8));
-                    System.out.println("Saved every level's tags to " + csv);
-                }
+            case "techniques":   // docs/HARDER_CASTLE.md step 1: which techniques each room uses
+                techniques(levels, args);
                 break;
-            }
             case "trial":   // docs/HARDER_CASTLE.md step 2: try new kinds of puzzle, save nothing
-                DryRun.run(Long.parseLong(option(args, "--timeout", "60")), option(args, "--only", null));
-                System.exit(0);   // don't wait for checks still running past the time limit
+                trial(args);
                 break;
             case "plan":   // estimate how hard each room will be from its recipes, before building
                 plan(levels, Integer.parseInt(args[1]), Integer.parseInt(args[2]), contains(args, "--each"));
                 break;
-            case "pool": {   // build then arrange, step 1: several levels for each slot FROM..TO, each built on its own
-                // --making A-B: all the levels being made, when this is a share of them (default FROM-TO)
-                String[] making = option(args, "--making", args[1] + "-" + args[2]).split("-");
-                Pool.build(levels, Integer.parseInt(args[1]), Integer.parseInt(args[2]),
-                        Integer.parseInt(making[0]), Integer.parseInt(making[1]),
-                        Integer.parseInt(option(args, "--per", "6")), Long.parseLong(option(args, "--timeout", "900")),
-                        Paths.get(option(args, "--dir", "pool")));
-                System.exit(0);
+            case "pool":   // build then arrange, step 1: several levels for each slot FROM..TO, each built on its own
+                pool(levels, args);
                 break;
-            }
-            case "arrange": {   // build then arrange, step 2: one level per slot so every rule holds
-                int from = Integer.parseInt(args[1]);
-                int to = Integer.parseInt(args[2]);
-                Pool.Arranged a = Pool.arrange(levels, from, to, Paths.get(option(args, "--dir", "pool")),
-                        Double.parseDouble(option(args, "--seconds", "600")), seedsFile(file), contains(args, "--write"));
-                if (a.problem != null) {
-                    System.out.println("Not arranged: " + a.problem);
-                    System.exit(2);
-                }
-                for (int n = from; n <= to; n++) {
-                    Level l = a.levels.get(n - from);
-                    System.out.println(n + " " + l.name + ": " + Techniques.of(l));
-                    if (n <= levels.size()) {
-                        levels.set(n - 1, l);
-                    } else {
-                        levels.add(l);
-                    }
-                }
-                if (!a.simpler.isEmpty()) {
-                    System.out.println(a.simpler.size() + " level(s) from a simpler recipe than planned (" + RecipeSteps.STEPS_FILE
-                            + "): " + String.join(", ", a.simpler));
-                }
-                if (contains(args, "--write")) {
-                    Files.write(file, Level.listToJson(levels).getBytes(StandardCharsets.UTF_8));
-                    System.out.println("Saved to " + file);
-                }
+            case "arrange":   // build then arrange, step 2: one level per slot so every rule holds
+                arrange(levels, file, args);
                 break;
-            }
             case "seeds":   // builder-test seeds for recipes that have none (see BuilderSeeds)
                 seeds(file, args);
                 break;
@@ -142,6 +87,74 @@ public final class LevelsCli {
             }
             default:
                 usage();
+        }
+    }
+
+    private static void techniques(List<Level> levels, String[] args) throws IOException {
+        List<Rooms.Room> rooms = Rooms.rooms(Rooms.GAME_SCRIPT, levels.size());
+        if (args.length > 1 && args[1].matches("[0-9]+")) {   // one level
+            System.out.println(args[1] + ": " + Techniques.of(levels.get(Integer.parseInt(args[1]) - 1)));
+            return;
+        }
+        int from = Integer.parseInt(option(args, "--from", "1"));
+        System.out.print(TechniquesReport.report(levels, rooms, from));
+        System.out.println();
+        System.out.print(TechniquesReport.stopsAndCatches(levels, rooms, from));
+        if (contains(args, "--limits")) {   // where each room breaks the repeat limits
+            for (Rooms.Room room : rooms) {
+                if (room.end >= from) {
+                    List<String> problems = VarietyRules.limitProblems(levels, room.start, room.end);
+                    System.out.println(room.name + ": " + (problems.isEmpty() ? "keeps the limits" : problems.size() + " problems: " + problems));
+                }
+            }
+        }
+        String csv = option(args, "--csv", null);
+        if (csv != null) {
+            Files.write(Paths.get(csv), TechniquesReport.perLevel(levels, rooms).getBytes(StandardCharsets.UTF_8));
+            System.out.println("Saved every level's tags to " + csv);
+        }
+    }
+
+    private static void trial(String[] args) throws Exception {
+        DryRun.run(Long.parseLong(option(args, "--timeout", "60")), option(args, "--only", null));
+        System.exit(0);   // don't wait for checks still running past the time limit
+    }
+
+    private static void pool(List<Level> levels, String[] args) throws Exception {
+        // --making A-B: all the levels being made, when this is a share of them (default FROM-TO)
+        String[] making = option(args, "--making", args[1] + "-" + args[2]).split("-");
+        Pool.build(levels, Integer.parseInt(args[1]), Integer.parseInt(args[2]),
+                Integer.parseInt(making[0]), Integer.parseInt(making[1]),
+                Integer.parseInt(option(args, "--per", "6")), Long.parseLong(option(args, "--timeout", "900")),
+                Paths.get(option(args, "--dir", "pool")));
+        System.exit(0);
+    }
+
+    private static void arrange(List<Level> levels, Path file, String[] args) throws Exception {
+        int from = Integer.parseInt(args[1]);
+        int to = Integer.parseInt(args[2]);
+        Pool.Arranged a = Pool.arrange(levels, from, to, Paths.get(option(args, "--dir", "pool")),
+                Double.parseDouble(option(args, "--seconds", "600")), seedsFile(file), contains(args, "--write"));
+        if (a.problem != null) {
+            System.out.println("Not arranged: " + a.problem);
+            System.exit(2);
+        }
+        for (int n = from; n <= to; n++) {
+            Level l = a.levels.get(n - from);
+            System.out.println(n + " " + l.name + ": " + Techniques.of(l));
+            if (n <= levels.size()) {
+                levels.set(n - 1, l);
+            } else {
+                levels.add(l);
+            }
+        }
+        if (!a.simpler.isEmpty()) {
+            System.out.println(a.simpler.size() + " level(s) from a simpler recipe than planned (" + RecipeSteps.STEPS_FILE
+                    + "): " + String.join(", ", a.simpler));
+        }
+        if (contains(args, "--write")) {
+            Files.write(file, Level.listToJson(levels).getBytes(StandardCharsets.UTF_8));
+            System.out.println("Saved to " + file);
         }
     }
 
