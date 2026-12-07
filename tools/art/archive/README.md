@@ -18,7 +18,8 @@ file as text, cuts out a slice at known strings, and runs that slice. So `gen26.
 whole chain back to `gen.py`:
 
 - `gen.py` to `gen11.py`: the first drawings, where the style and palette were worked out. `gen.py`, `gen2.py`
-  and `gen3.py` read each other; the rest each read one or two of the scripts before them.
+  and `gen3.py` read each other; the rest each read one or two of the scripts before them. Five
+  scripts that nothing read (`gen8.py`, `gen10.py`, `gen11.py`, `gen13.py` and `gen_bright.py`) were removed.
 - `gen12.py` to `gen21.py`: one script per round of drawings, each running the one before it (`gen12.py` takes
   slices of `gen4.py` to `gen9.py`). The floors up to the Second floor were exported from these:
   `export_outside.py` and `export_cellars.py` use `gen19.py` (and `gen14.py`), `export_upper.py` uses `gen21.py`.

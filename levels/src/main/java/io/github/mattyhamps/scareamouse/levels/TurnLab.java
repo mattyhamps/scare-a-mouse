@@ -90,20 +90,4 @@ public final class TurnLab {
         }
         return false;
     }
-
-    static boolean sameAs(List<Piece> a, List<Piece> b) {
-        if (a.size() != b.size()) {
-            return false;
-        }
-        for (Piece p : a) {
-            boolean hit = false;
-            for (Piece q : b) {
-                hit |= p.type == q.type && p.x == q.x && p.y == q.y;
-            }
-            if (!hit) {
-                return false;
-            }
-        }
-        return true;
-    }
 }

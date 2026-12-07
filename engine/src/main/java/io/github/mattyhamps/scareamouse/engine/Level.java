@@ -168,10 +168,6 @@ public final class Level {
         return new Level(name, tip, w, h, holeX, holeY, walls, fixed, inventory, solution, ts, traps, trapdoors);
     }
 
-    public Level withTurns(List<int[]> newTurns) {
-        return new Level(name, tip, w, h, holeX, holeY, walls, fixed, inventory, solution, newTurns, traps, trapdoors);
-    }
-
     public Level withTraps(List<int[]> newTraps) {
         return new Level(name, tip, w, h, holeX, holeY, walls, fixed, inventory, solution, turns, newTraps, trapdoors);
     }

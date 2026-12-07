@@ -15,13 +15,18 @@ _Last updated: 7 December 2026._
 - The harder, less repetitive castle (`docs/HARDER_CASTLE.md`) is done: every floor from 101 up is rebuilt at 10x10
   with the pattern rules, and the Outside has gentle versions of the patterns (#98).
 - Playtest verdicts on single levels are in `docs/PLAYTESTS.md`.
+- The cleanup that changes nothing in the game is done: the short STATUS page (#99), then the old "rooms" build
+  method (`LevelsCli shards` and `repeats`, `merge-shards.js`), two unused methods and 5 unused art scripts are
+  gone.
 - The old art scripts are archived in `tools/art/archive/` (Matt, 7 December 2026): `room-art.json` is the source of
   the room drawings now, and new room art gets a fresh, clean script.
 - Readability (Matt is applying for jobs): the README is now a short overview with a GIF of level 26, saying the
   code was written with Claude Code (Matt's call); `docs/ARCHITECTURE.md` explains the design and the interesting
   problems; the old README's detail is in `docs/DEVELOPING.md`.
-- Under way: a cleanup that changes nothing in the game (this trim; then removing the old "rooms" build method,
-  two unused methods and the old art scripts).
+- **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
+  your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
+  taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
+  touch; every level still passes, so no level changed.
 
 ## Next
 

@@ -77,7 +77,7 @@ tests on or off. Leave the full runs to CI.
    holds, picked by a solver). A slot whose recipe is slow falls back to simpler versions of it (`Recipe.simpler`:
    no decoys, no turn tile, no walls, one fewer to place) and arrange lists the levels it took from a simpler recipe
    (`data/recipe-steps.txt`, which `Recipe.forLevel` applies, so commit it with the levels). If arrange says a level
-   can't be filled or a stretch can't be arranged, change a recipe there or pool those slots again (locally: `pool N N --dir DIR`, then `arrange FROM TO --dir DIR --write`). `-f method=rooms` is the older room-by-room way. A few levels at a time, build the levels with `tools/levels/build.sh FROM TO` (from the repo root, in Git Bash on Windows)
+   can't be filled or a stretch can't be arranged, change a recipe there or pool those slots again (locally: `pool N N --dir DIR`, then `arrange FROM TO --dir DIR --write`). A few levels at a time, build the levels with `tools/levels/build.sh FROM TO` (from the repo root, in Git Bash on Windows)
    after `mvn -q -pl levels -am package -DskipTests`. It first does a quick dry run (`LevelsCli probe`)
    and stops if any recipe is slow, so change that recipe first (a turn tile on a recipe that is already
    hard, like a moving board with a waiting runner, can take forever). Then it builds each level in

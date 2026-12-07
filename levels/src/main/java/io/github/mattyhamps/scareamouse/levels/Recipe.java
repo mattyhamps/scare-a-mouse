@@ -1394,7 +1394,7 @@ public final class Recipe {
      * hard levels, with traps in about 1 level in 5 and walls (footstools) in about 1 in 5 in the Royal chambers.
      * The Wardrobe has no walls (Matt's call).
      * 861-920: the Sitting room (861-890) and Tower stairs (891-920), the same mix with the new puzzle types in
-     * docs/STATUS.md worked in (two blockers and a waiting runner, moving levels with blockers, wrap-around chains
+     * docs/HISTORY.md worked in (two blockers and a waiting runner, moving levels with blockers, wrap-around chains
      * with traps, two traps to spring, turn tiles with traps), traps in 6 levels and walls (tea chests, stone
      * blocks) in 6 levels per room, and a few easy dog chains as breathers.
      * 921-950: the Throne room, the same mix with marble columns for walls. 950 is the floor's boss: like 800,

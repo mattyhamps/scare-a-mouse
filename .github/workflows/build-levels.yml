@@ -5,8 +5,7 @@ name: Build levels
 # nothing in the repository: the result is an artifact ("levels") with data/levels.json, data/builder-seeds.txt,
 # data/hard-levels.json and data/recipe-steps.txt, to download (gh run download RUN -n levels -D data) and commit on that branch.
 #
-# Two methods:
-# - pool (build then arrange, Matt, 2 December 2026; the default): every machine builds several finished levels for
+# It builds then arranges (Matt, 2 December 2026): every machine builds several finished levels for
 #   its share of the slots, each on its own (LevelsCli pool), so any number of machines can work at once and nothing
 #   waits on the level before. Then one machine picks a level for each slot so every rule holds (LevelsCli arrange):
 #   the room repeat limits, the style rule, the pattern rules (per floor from the First floor) and no repeated
@@ -14,9 +13,6 @@ name: Build levels
 #   hardest to fill: build more levels for it (a higher "per", or that range again). A slot whose recipe is slow falls
 #   back to simpler versions of it (no decoys, then no turn tile, then no walls, then one fewer to place) instead of
 #   staying empty; the arrange log lists the levels picked from a simpler recipe (data/recipe-steps.txt).
-# - rooms (the older way): each machine builds whole rooms in order (LevelsCli shards, then tools/levels/build.sh),
-#   each level against the ones before it, so at most one machine per room. A machine stops on a level after two
-#   failed tries; the others' levels are still merged, and any level that repeats another is built again.
 # From the command line: gh workflow run build-levels.yml --ref BRANCH -f from=201 -f to=350
 
 on:
@@ -28,25 +24,20 @@ on:
       to:
         description: 'Last level to build'
         required: true
-      method:
-        description: 'pool (build several per slot, then arrange) or rooms (each room in order)'
-        type: choice
-        options: [pool, rooms]
-        default: pool
       machines:
-        description: 'How many machines (at most 20; with rooms, at most one per room)'
+        description: 'How many machines (at most 20)'
         default: '20'
       per:
-        description: 'pool: levels to build for each slot'
+        description: 'Levels to build for each slot'
         default: '6'
       timeout:
-        description: 'Seconds per slot (pool: it keeps what it found by then) or per try at a level (rooms)'
+        description: 'Seconds per slot (it keeps what it found by then)'
         default: '900'
       making:
-        description: 'pool: all the levels being rebuilt, as FROM-TO, when this run re-pools only some of them (default: from-to)'
+        description: 'All the levels being rebuilt, as FROM-TO, when this run re-pools only some of them (default: from-to)'
         default: ''
       arrange:
-        description: 'pool: arrange the levels at the end (off when re-pooling a few slots, to add to an earlier run)'
+        description: 'Arrange the levels at the end (off when re-pooling a few slots, to add to an earlier run)'
         type: boolean
         default: true
 
@@ -65,18 +56,12 @@ jobs:
       - uses: ./.github/actions/maven
         with:
           download: 'true'
-      - run: mvn -B -q -o -pl levels -am package -DskipTests
-        if: inputs.method == 'rooms'
       - name: Split the levels between the machines
         id: split
         run: |
           m=${{ inputs.machines }}; [ "$m" -gt 20 ] && m=20
-          if [ "${{ inputs.method }}" = rooms ]; then   # whole rooms each
-            shards=$(java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
-              shards ${{ inputs.from }} ${{ inputs.to }} "$m")
-          else   # slots don't depend on each other: an even split
-            shards=$(python3 tools/levels/split.py ${{ inputs.from }} ${{ inputs.to }} "$m")
-          fi
+          # slots don't depend on each other: an even split
+          shards=$(python3 tools/levels/split.py ${{ inputs.from }} ${{ inputs.to }} "$m")
           echo "$shards"
           echo "shards=$shards" >> "$GITHUB_OUTPUT"
 
@@ -93,26 +78,11 @@ jobs:
       - uses: ./.github/actions/maven
       - run: mvn -B -q -o -pl levels -am package -DskipTests
       - name: Pool for levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
-        if: inputs.method == 'pool'
         timeout-minutes: 335   # stops in time to save the slots already pooled
         run: |
           java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
             pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --making ${{ inputs.making || format('{0}-{1}', inputs.from, inputs.to) }} \
             --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
-      - name: Build levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
-        if: inputs.method == 'rooms'
-        timeout-minutes: 335   # stops in time for the steps below to save what was built
-        run: SKIP_PROBE=1 TIMEOUT=${{ inputs.timeout }} bash tools/levels/build.sh ${{ matrix.shard.from }} ${{ matrix.shard.to }}
-      - name: Collect
-        if: always() && inputs.method == 'rooms'
-        run: |
-          mkdir -p out
-          # only the levels this machine built (it may have stopped on one, or run out of time)
-          last=$(grep -o 'Built level [0-9]*' tools/levels/build.log 2>/dev/null | tail -1 | grep -o '[0-9]*$' || true)
-          [ -n "$last" ] && echo "${{ matrix.shard.from }} $last" > out/range.txt
-          cp data/levels.json out/
-          cp data/builder-seeds.txt out/ 2>/dev/null || true
-          cp tools/levels/build.log out/ 2>/dev/null || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -121,52 +91,25 @@ jobs:
 
   merge:
     needs: build
-    if: always() && needs.build.result != 'cancelled' && (inputs.method == 'rooms' || inputs.arrange)   # merge what was built even if a machine stopped
+    if: always() && needs.build.result != 'cancelled' && inputs.arrange   # arrange what was pooled even if a machine stopped
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/maven
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
       - run: mvn -B -q -o -pl levels -am package -DskipTests
       - uses: actions/download-artifact@v8
         with:
           path: shards
           pattern: shard-*
-          merge-multiple: ${{ inputs.method == 'pool' }}   # pool: every slot's files in one folder
+          merge-multiple: true   # every slot's files in one folder
       - name: Arrange the pooled levels
-        if: inputs.method == 'pool'
         run: |
           set -o pipefail   # fail when arrange does, not just when tee does
           java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
             arrange ${{ inputs.from }} ${{ inputs.to }} --dir shards --write | tee data/build.log
-      - name: Merge the machines' levels
-        if: inputs.method == 'rooms'
-        run: node tools/levels/merge-shards.js data/levels.json shards
-      - name: Build again any level that repeats another
-        if: inputs.method == 'rooms'
-        run: |
-          cli() { java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli "$@"; }
-          for round in 1 2 3; do
-            repeats=$(cli repeats ${{ inputs.from }} ${{ inputs.to }})
-            [ -z "$repeats" ] && break
-            echo "Repeats: $repeats"
-            for n in $repeats; do
-              cli make "$n" --candidates 3 --balance 10 --seed $(( n * 1000 + round * 104729 )) \
-                --timeout ${{ inputs.timeout }} --strict --write || true
-            done
-          done
-          repeats=$(cli repeats ${{ inputs.from }} ${{ inputs.to }})
-          [ -n "$repeats" ] && { echo "Still repeating: $repeats"; exit 1; } || true
       - name: Flames
         run: java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli hard --write
-      - name: Logs
-        if: always() && inputs.method == 'rooms'
-        run: |
-          cat shards/*/build.log > data/build.log 2>/dev/null || true
-          if grep STOPPED data/build.log; then echo "::warning::Some levels weren't built (see above): change their recipes and build them again"; fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
