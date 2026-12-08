@@ -62,6 +62,11 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   keys keep the old name, so nobody loses progress.
 - `tools/screens/names.js` works again: it used level 937 for the flame icon, which lost its flame when the castle
   was rebuilt. It now takes the first flame level from `hard-levels.json`, so it can't go stale.
+- **Privacy checklist** (Matt, 8 December 2026): `docs/APP_STORE.md` has a "Privacy checklist" for the launch
+  steps: developer mode left out of the app build, Apple's privacy manifest, the privacy labels and Google's Data
+  safety form, 13+ in both stores with non-personalized ads, Google's consent screen for the EU and UK, the privacy
+  policy and support pages (Matt sees the policy text first), and a history check for secrets before the repo goes
+  private. Docs only; nothing is built yet.
 - **Fonts bundled** (8 December 2026): Fredoka (500-700, one variable file) and Almendra 700 are woff2 files in the
   site's `fonts/` folder, loaded with `@font-face` instead of Google Fonts: the game works offline (the Capacitor app),
   looks the same everywhere and sends nothing to Google. Both are under the SIL Open Font License 1.1, which allows
