@@ -60,6 +60,8 @@ _Last updated: 8 December 2026._
   store, "Pipsqueak" in the header, the app name and the demo's thank-you card. The mouse is Pip. The name is in one
   place, the head of `index.html`, and `js/game.js` fills the header and cards from it. The repo and the saved-progress
   keys keep the old name, so nobody loses progress.
+- `tools/screens/names.js` works again: it used level 937 for the flame icon, which lost its flame when the castle
+  was rebuilt. It now takes the first flame level from `hard-levels.json`, so it can't go stale.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a

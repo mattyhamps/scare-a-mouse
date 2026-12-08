@@ -10,12 +10,15 @@ const fs = require('fs'), path = require('path'), { serve, browser, openLevel, r
   const levels = JSON.parse(fs.readFileSync(path.join(root, 'levels.json'), 'utf8'));
   const hard = new Set(JSON.parse(fs.readFileSync(path.join(root, 'hard-levels.json'), 'utf8')));
   const BOSSES = [100, 200, 350, 500, 650, 800, 950, 1075, 1100];
+  const flameLevel = [...hard].sort((x, y) => x - y).find(n => !BOSSES.includes(n));
+  if (!flameLevel) throw new Error('hard-levels.json lists no flame level');
   let bad = 0;
   for (const W of widths.length ? widths : [360, 390]) {
     const p = await b.newPage({ viewport: { width: W, height: 800 } });
-    // the crown and the flame icons, taken from the game itself (a boss and a flame level)
+    // the crown and the flame icons, taken from the game itself: a boss, and the first flame level in hard-levels.json
+    // (read from the file, so a rebuilt castle can't leave it pointing at a level that lost its flame)
     await openLevel(p, base, 950); const crown = await p.$eval('#lvlName svg', e => e.outerHTML);
-    await openLevel(p, base, 937); const flame = await p.$eval('#lvlName svg', e => e.outerHTML);
+    await openLevel(p, base, flameLevel); const flame = await p.$eval('#lvlName svg', e => e.outerHTML);
     const res = await p.evaluate(({ levels, hard, bosses, crown, flame }) => {
       const name = document.getElementById('lvlName'), btn = document.getElementById('lvlBtn'), cheese = document.getElementById('cheese');
       const header = btn.closest('header'), vw = document.documentElement.clientWidth;
