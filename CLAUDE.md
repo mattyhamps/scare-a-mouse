@@ -89,7 +89,8 @@ tests on or off. Leave the full runs to CI.
    number. `make` refuses a level that repeats another one. `make --write` also saves a seed for the builder
    test (`data/builder-seeds.txt`, see `BuilderSeeds`), so ChainBuilderTest starts from it instead of searching (the test checks each recipe still builds a valid level, not
    the same one: `tools/refactor/same_output.sh` is the check that a change builds the same levels);
-   commit that file with the levels. For levels built before that, `LevelsCli seeds FROM TO` finds them.
+   commit that file with the levels. For levels built before that, `LevelsCli seeds FROM TO` finds them;
+   `seeds N N --replace --rounds 8` swaps a slow seed for a quicker one (the builder test warns about any recipe over two minutes).
 3. Give each new level a name that fits its room (every name in the game is different, 20 characters at most so it
    fits on a phone; `node tools/screens/names.js` checks the real header at 360px and 390px).
 4. `LevelsCli hard --write` updates `data/hard-levels.json` (the flame marks), then run the tests.
