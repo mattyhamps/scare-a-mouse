@@ -62,6 +62,20 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   keys keep the old name, so nobody loses progress.
 - `tools/screens/names.js` works again: it used level 937 for the flame icon, which lost its flame when the castle
   was rebuilt. It now takes the first flame level from `hard-levels.json`, so it can't go stale.
+- **The story and the room bar** (Matt approved the art and wording, 8 December 2026):
+  - **Opening cards:** three cards about Pip's dream ("This is Pip. Pip is small, but Pip has a big dream." and two
+    more, `STORY` in `js/game.js`) come before the how-to-play cards at level 1, every time level 1 opens (one deck of
+    7; Skip closes it). The castle on them is drawn like the castle map.
+  - **A line per floor** (`FLOOR_LINES`) on its first level (101, 201, 351, 501, 651, 801, 951, 1076), with Pip and
+    the floor's first-room drawing; where the level also has a card (cheese, turn tiles, mousetraps, trapdoors) the
+    floor line comes first.
+  - **Pip everywhere:** every card, the win text, the toasts, the default tip and the tips of levels 1-3 say Pip, not
+    "the mouse". Pip is "they" (Matt). The finale is a festive night on the tower top: fireworks, bunting, and Pip
+    crowned above the kingdom.
+  - **The room bar:** a slim row under the header, one notch per level in the room, filled up to your place in it (not
+    levels solved), with a crown at the end of the 9 boss rooms and a door on the others. "Boss next!" on the level
+    before a boss; clearing a room fills it with a shine. The board gave up about 12px for it; everything still fits
+    at 360px and 390px.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
@@ -103,26 +117,6 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   - **The store:** cheese (15 for $0.99, 40 for $1.99), three kits with held hints (one step each), checks and sweeps plus the
     Daily pass, and the pass alone ($1.99, unlimited daily runs; it doesn't remove ads). It replaces the old
     cheese packs and the starter offer.
-- **Story cards and the countdown bar** (decided by Matt, not built yet). Show Matt screenshots of the cards, the
-  bar and the wording before building, and get his OK on all the story text (plain, friendly words for all ages).
-  All art is drawn, no emoji.
-  - **Pip everywhere at once** (Matt, 8 December 2026): until then every card says "the mouse". The story-cards
-    pull request switches every card (how-to-play, win text, finale) to "Pip" at the same time, so the name
-    arrives everywhere at once.
-  - **Story: a dream of the view.** The mouse is called Pip: "Pip has always dreamed of seeing the world from the
-    top of the tower...", and every hole takes Pip a bit further. The finale card fits as it is (it can say Pip
-    once the opening cards introduce the name), and "Beyond the castle" becomes Pip spotting the wider kingdom from
-    the top.
-  - **Opening cards:** 2-3 short cards (one or two sentences each, with drawn art such as Pip looking up at
-    the castle) before the how-to-play cards. Like other cards, they come back when level 1 is reopened, and the
-    demo shows them.
-  - **One line per floor:** a one-sentence story beat when entering each of the 9 floors. At 101 it leads into the
-    cheese card (for example "The castle gate! It smells like cheese in here...").
-  - **Countdown bar:** a thin bar (about 4px) under the header, one segment per level in the room and a small drawn
-    crest for the boss at the end, filling as you go. It takes no width on a 360px phone. It shows your place in
-    the room (level 7 of 20), not levels solved, since dev mode can skip around.
-  - **"Boss next!"** on the level just before each boss. Clearing a room fills the bar with a small moment;
-    entering a new floor shows its story line.
 - **The public face is a small showcase repo, made at launch** (Matt, 7 December 2026). Until then this repo stays
   public. At launch: check that no secret was ever committed, make this repo private, create a public showcase repo
   (README, GIFs, the write-ups, a few chosen code files such as the simulator and a test), and publish the built

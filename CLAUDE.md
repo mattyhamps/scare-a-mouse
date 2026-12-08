@@ -27,7 +27,7 @@ into its hole. The levels climb a castle, floor by floor. Owner: Matt (GitHub `m
   same PR (push to the same branch, after checking it isn't merged), then update the PR description.
 - Ask before building when there are real choices to make. Show anything visual (room drawings, new
   board pieces, cards, map changes) as screenshots and get Matt's OK before building big changes on it.
-- Plain, friendly game text for all ages. After level 10, a level's tip only announces something new
+- Plain, friendly game text for all ages. The mouse is Pip, and Pip is "they". After level 10, a level's tip only announces something new
   ("New: ..."), never how to solve it.
 - No emoji anywhere in the game: everything is drawn (`ART`, `ICONS`, room-art.json). A test enforces it.
 - Walls work the same whatever they look like, so a room's new wall drawing gets no tip and no card.
