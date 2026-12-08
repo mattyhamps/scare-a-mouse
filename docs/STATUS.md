@@ -62,6 +62,17 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   keys keep the old name, so nobody loses progress.
 - `tools/screens/names.js` works again: it used level 937 for the flame icon, which lost its flame when the castle
   was rebuilt. It now takes the first flame level from `hard-levels.json`, so it can't go stale.
+- **Fonts bundled** (8 December 2026): Fredoka (500-700, one variable file) and Almendra 700 are woff2 files in the
+  site's `fonts/` folder, loaded with `@font-face` instead of Google Fonts: the game works offline (the Capacitor app),
+  looks the same everywhere and sends nothing to Google. Both are under the SIL Open Font License 1.1, which allows
+  bundling; the license files are next to them. Without them the fallback font made the food-chain caption too wide
+  at 360px.
+- **Nothing from other websites:** a test (`LevelsTest.theSiteLoadsNothingFromOtherWebsites`) fails if any
+  html, css, js or json file of the site has an http(s) or `//` address, apart from the SVG namespace (a name, never
+  fetched), so no outside request can slip in later. The fonts' license texts aren't checked.
+- **fit.js runs in CI** (the `screens` job) on pull requests that change `web/` or `tools/screens/`, so a clipped tile
+  or word fails the build; the screenshots are kept when it fails.
+- **The app needs iOS 16 or later** (the map tiles use CSS container queries), noted in `docs/APP_STORE.md` step 2.
 - **Map tiles, Skip and the board** (8 December 2026):
   - On small phones the shortest room tiles on the floor maps cut off their count and their icon (the Gate, Moat
     bridge, Gallery, Secret passage, Trophy room and Guest bedrooms). A tile now measures itself: a bit short, its

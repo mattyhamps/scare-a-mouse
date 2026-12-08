@@ -139,6 +139,9 @@ Check: before and after screenshots at both sizes (level screen, floor map, a ca
    bundled inside the app, and nothing is loaded from the website, so it works offline. Apple rejects
    apps that feel like a repackaged website (guideline 4.2). Use a neutral bundle ID, not tied to the game's
    name (Matt), so a later rename never needs a new app.
+   - **Minimum iOS version: 16 or later.** The floor-map tiles use CSS container queries (Safari 16+) to fit their
+     icon, name and count; on older iOS the short tiles would cut off again.
+   - The fonts (Fredoka and Almendra) are bundled in the site's `fonts/` folder, so nothing loads from Google.
 2. **Saved progress moves to native storage** (Capacitor Preferences): solved levels, hints and cheese.
    Browser storage can be wiped by iOS, and players will pay for cheese. On first launch, copy anything
    already in browser storage across.

@@ -14,6 +14,8 @@ name: Build, test and publish
 #            checked again (see levels/.../Fingerprints.java); a push to main checks every level.
 #   builder  can every kind of recipe still be built? Only when the physics or the level builder change.
 #   frontier does the quicker 4/5-animal search agree with trying every square? Only when it or the engine changes.
+#   screens  tools/screens/fit.js on the built site: nothing needs scrolling and no text or icon is clipped, on every
+#            level screen, card and map at five phone sizes. Pull requests that change web/ or tools/screens/.
 #   live     publishes the live site from main, only after every test passed.
 # A pull request shows red if any job fails.
 
@@ -41,6 +43,7 @@ jobs:
       builder: ${{ steps.decide.outputs.builder }}
       frontier: ${{ steps.decide.outputs.frontier }}
       full: ${{ steps.decide.outputs.full }}
+      screens: ${{ steps.decide.outputs.screens }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -74,10 +77,13 @@ jobs:
           esac
           full=false
           if [ "${{ github.event_name }}" = "push" ]; then full=true; fi
+          screens=false
+          if [ "${{ github.event_name }}" = "pull_request" ] && echo "$changed" | grep -qE '^(web/|tools/screens/)'; then screens=true; fi
+          echo "screens=$screens" >> "$GITHUB_OUTPUT"
           echo "builder=$builder" >> "$GITHUB_OUTPUT"
           echo "frontier=$frontier" >> "$GITHUB_OUTPUT"
           echo "full=$full" >> "$GITHUB_OUTPUT"
-          echo "Builder test: $builder. Frontier test: $frontier. Every level checked: $full."
+          echo "Builder test: $builder. Frontier test: $frontier. Every level checked: $full. Screens: $screens."
 
   # Fills this repository's cache of Maven libraries if a pom.xml changed (see .github/actions/maven), so the jobs
   # below run offline and never ask Maven Central, which refuses when many machines ask at once.
@@ -138,6 +144,33 @@ jobs:
         with:
           path: .cache
           key: level-fingerprints-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # The phone screens: fit.js plays through the built site in Chromium and fails if anything needs scrolling or a
+  # word or icon is clipped (a map tile's count, a card's text). The screenshots are kept when it fails.
+  screens:
+    needs: [changes, site]
+    if: needs.changes.outputs.screens == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: web/target/site
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.65.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check the phone screens (fit.js)
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tools/screens/fit.js
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screens
+          path: tools/screens/out
 
   builder:
     needs: [changes, deps]

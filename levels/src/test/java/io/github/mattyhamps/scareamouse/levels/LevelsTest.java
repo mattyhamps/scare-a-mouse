@@ -222,6 +222,33 @@ class LevelsTest {
         }
     }
 
+    /**
+     * The site loads nothing from another website: no http(s) address, and no address starting with "//", in the page,
+     * its stylesheet, its script or its data files. The only one allowed is the SVG namespace (a name, never fetched).
+     * The fonts are bundled (fonts/); their license texts and the font files themselves aren't read. So the app works
+     * offline and no player's IP address reaches anyone else.
+     */
+    @Test
+    void theSiteLoadsNothingFromOtherWebsites() throws IOException {
+        java.util.regex.Pattern web = java.util.regex.Pattern.compile("(?i)https?://[^\\s\"'()<>%]+|(?<=[\"'(=])//[a-z0-9-]+\\.[a-z][^\\s\"'()<>%]*");
+        List<Path> files;
+        try (java.util.stream.Stream<Path> walk = Files.walk(Paths.get("../web/src/main/webapp"))) {
+            files = walk.filter(Files::isRegularFile).filter(p -> p.toString().matches(".*\\.(html|css|js|json)$")).sorted().toList();
+        }
+        assertTrue(files.size() >= 3, "expected the page, its stylesheet and its script, found " + files);
+        List<String> found = new java.util.ArrayList<>();
+        for (Path f : files) {
+            String[] lines = read(f.toString()).split("\n", -1);
+            for (int i = 0; i < lines.length; i++) {
+                java.util.regex.Matcher m = web.matcher(lines[i]);
+                while (m.find()) {
+                    if (!m.group().equalsIgnoreCase("http://www.w3.org/2000/svg")) found.add(f + " line " + (i + 1) + ": " + m.group());
+                }
+            }
+        }
+        assertTrue(found.isEmpty(), "the site would load from another website (bundle it instead): " + found);
+    }
+
     private static String read(String path) throws IOException {
         return new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
     }
