@@ -18,6 +18,14 @@ import org.junit.jupiter.params.provider.MethodSource;
 @org.junit.jupiter.api.Tag("builder")
 class ChainBuilderTest {
     private static final long TIME_PER_RECIPE_MS = 180_000;
+    /**
+     * A recipe that takes more CPU time than this gets a warning in the log (and on GitHub's run page): its saved seed
+     * wants replacing. CPU time, not the clock, because the recipes run side by side and wait for each other; even so
+     * a recipe takes about twice as long with every core busy, so the slowest healthy ones reach about 70s here. The
+     * seeds this was made for took 400s on their own.
+     */
+    private static final long SLOW_RECIPE_MS = 120_000;
+    private static final java.lang.management.ThreadMXBean CPU = java.lang.management.ManagementFactory.getThreadMXBean();
     private static final int ATTEMPTS_PER_SEED = 2_000;
     /**
      * Rare recipes and a seed that is known to build them (found by searching offline), tried first so the
@@ -126,6 +134,7 @@ class ChainBuilderTest {
         String print = SKIPPED.containsKey(n) ? fingerprint(recipe) : null;
         org.junit.jupiter.api.Assumptions.assumeFalse(print != null && print.equals(SKIPPED.get(n)),
                 "recipe " + n + " is skipped (see SKIPPED): the mechanics haven't changed since");
+        long started = CPU.getCurrentThreadCpuTime();
         Level found = null;
         // The level maker saves a seed for each kind of recipe it builds (data/builder-seeds.txt) and how many
         // candidates that seed takes. Building is the same every time from the same seed, so replaying it finds
@@ -152,6 +161,13 @@ class ChainBuilderTest {
                     found = candidate;
                 }
             }
+        }
+        long took = (CPU.getCurrentThreadCpuTime() - started) / 1_000_000;
+        if (found != null && took > SLOW_RECIPE_MS) {
+            // "::warning" lines show on GitHub's run page; locally it's just a line in the output
+            System.out.println("::warning title=Slow builder test seed::The recipe for level " + n + " took " + took / 1000
+                    + "s of CPU time. A quicker seed fixes it: LevelsCli seeds " + n + " " + n + " --replace --rounds 8, then commit "
+                    + BuilderSeeds.FILE);
         }
         assertNotNull(found, "no valid level built for recipe " + n + (print == null ? ""
                 : ". It was skipped, but the mechanics or the recipe changed since (fingerprint now " + print

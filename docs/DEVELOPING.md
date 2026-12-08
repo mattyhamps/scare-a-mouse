@@ -84,7 +84,10 @@ Every level must pass these checks (`LevelChecker`, numbers per level in `LevelR
   and `ClosingOff` (walls, mousetraps and the springer that make the answer the only one). One random-number
   source (`Rng`) is passed through every call, so the same seed always gives the same levels. The builder test
   (`ChainBuilderTest`) checks each kind of recipe still builds a valid level, starting from its saved seed;
-  `tools/refactor/same_output.sh` checks that a change builds the same levels as main, byte for byte.
+  `tools/refactor/same_output.sh` checks that a change builds the same levels as main, byte for byte. A saved seed
+  that takes thousands of candidates makes its recipe slow in the test (minutes, and CI's builder jobs uneven). The
+  test warns about any recipe over two minutes of CPU time, naming it, and `LevelsCli seeds N N --replace --rounds 8`
+  swaps in a quicker seed (it keeps whichever takes the fewest candidates).
 
 Tricks a recipe can ask for:
 

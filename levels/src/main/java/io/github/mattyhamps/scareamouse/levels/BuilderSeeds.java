@@ -88,12 +88,18 @@ public final class BuilderSeeds {
     /**
      * seeds FROM TO: finds a builder-test seed for each kind of recipe in FROM..TO that has none yet (for levels made
      * before the level maker saved them). Uses every core and stops at the first level that passes the checker.
+     * With --replace it also searches again for recipes that have a seed, and with --rounds R it searches R times from
+     * different starting seeds; a new seed is saved only if it takes fewer candidates than the one saved (see
+     * {@link #record}). That is how a seed that takes thousands of candidates, and so minutes in the builder test, is
+     * swapped for a quick one: {@code seeds 423 423 --replace --rounds 8}.
      */
     static void seeds(Path levelsFile, String[] args) throws IOException, InterruptedException {
         int from = Integer.parseInt(args[1]);
         int to = Integer.parseInt(args[2]);
         long timeout = Long.parseLong(LevelsCli.option(args, "--timeout", "600"));
         int threads = Integer.parseInt(LevelsCli.option(args, "--threads", String.valueOf(Runtime.getRuntime().availableProcessors())));
+        boolean replace = LevelsCli.contains(args, "--replace");
+        int rounds = Integer.parseInt(LevelsCli.option(args, "--rounds", "1"));
         Path file = seedsFile(levelsFile);
         java.util.Set<String> seen = new java.util.HashSet<>();
         int missing = 0;
@@ -102,19 +108,28 @@ public final class BuilderSeeds {
             if (RoyalFloorRecipes.TRAP_INTRO.containsKey(n)) {   // made by MousetrapLevels, not the builder
                 continue;
             }
-            if (!seen.add(recipe.key()) || n < from || load(file).containsKey(recipe.key())) {
+            Seed old = load(file).get(recipe.key());
+            if (!seen.add(recipe.key()) || n < from || (old != null && !replace)) {
                 continue;
             }
-            long start = System.currentTimeMillis();
-            ChainBuilder.Built built = ChainBuilder.find(recipe, "test", n * 1000L, threads, 1, timeout);
-            if (built == null) {
-                System.out.println(n + ": no level in " + timeout + "s");
+            boolean any = false;
+            for (int round = 0; round < rounds; round++) {
+                long start = System.currentTimeMillis();
+                // round 0 starts where it always has; later rounds start far from it and from each other
+                ChainBuilder.Built built = ChainBuilder.find(recipe, "test", n * 1000L + round * 1_000_000_007L, threads, 1, timeout);
+                if (built == null) {
+                    System.out.println(n + ": no level in " + timeout + "s");
+                    continue;
+                }
+                any = true;
+                boolean saved = record(file, recipe, built.replaySeed, built.replayTries);
+                System.out.printf("%d: seed %d, %d tries (%.1fs)%s%n", n, built.replaySeed, built.replayTries,
+                        (System.currentTimeMillis() - start) / 1000.0, saved ? "" : ", kept the saved seed ("
+                        + load(file).get(recipe.key()).tries + " tries)");
+            }
+            if (!any && old == null) {
                 missing++;
-                continue;
             }
-            record(file, recipe, built.replaySeed, built.replayTries);
-            System.out.printf("%d: seed %d, %d tries (%.1fs)%n", n, built.replaySeed, built.replayTries,
-                    (System.currentTimeMillis() - start) / 1000.0);
         }
         System.exit(missing == 0 ? 0 : 1);
     }

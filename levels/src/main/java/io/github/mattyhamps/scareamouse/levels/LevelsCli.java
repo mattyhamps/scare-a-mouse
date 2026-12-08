@@ -26,8 +26,10 @@ import java.util.List;
  *                                  nothing, and list the ones that are slow; run it before a big build
  *   plan FROM TO [--each]          estimate each room's difficulty in FROM..TO from its recipes, before
  *                                  building: from the levels already built with the same kind of recipe
- *   seeds FROM TO [--timeout SEC]  find builder-test seeds (data/builder-seeds.txt) for recipes that have none;
- *                                  make --write saves one for each level it builds
+ *   seeds FROM TO [--timeout SEC] [--replace] [--rounds R]
+ *                                  find builder-test seeds (data/builder-seeds.txt) for recipes that have none;
+ *                                  make --write saves one for each level it builds. --replace also looks again
+ *                                  where a seed is saved, R times, and keeps whichever takes the fewest candidates
  *   --file PATH                    levels file (default data/levels.json)
  * </pre>
  * This class reads the options and runs audit, check and hard; the other commands are in {@link MakeCommand}
@@ -147,6 +149,6 @@ public final class LevelsCli {
     }
 
     private static void usage() {
-        System.out.println("Usage: audit | check N | hard [--write] | techniques [N] [--from N] [--csv PATH] | probe FROM TO [--timeout SEC] | seeds FROM TO [--timeout SEC] | make N [--seed S] [--threads T] [--timeout SEC] [--name NAME] [--tip TIP] [--write]  [--file PATH]");
+        System.out.println("Usage: audit | check N | hard [--write] | techniques [N] [--from N] [--csv PATH] | probe FROM TO [--timeout SEC] | seeds FROM TO [--timeout SEC] [--replace] [--rounds R] | make N [--seed S] [--threads T] [--timeout SEC] [--name NAME] [--tip TIP] [--write]  [--file PATH]");
     }
 }

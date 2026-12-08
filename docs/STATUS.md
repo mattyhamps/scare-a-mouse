@@ -52,6 +52,10 @@ _Last updated: 7 December 2026._
   which `MousetrapLevels` makes) instead of failing on an empty list, and `seeds` skips them. The docs no longer say
   the builder test rebuilds identical levels: it checks each recipe still builds a valid level, and `same_output.sh`
   is the check that a change builds the same ones.
+- The builder test's slowest CI job is fixed: four saved seeds (levels 423, 372, 200, 440) took thousands of candidates,
+  and three of them landed on the same machine, so it ran 11m40s against about 2m40s for the other two. New seeds take
+  16, 60, 1 and 4 candidates (`LevelsCli seeds N N --replace --rounds 8`, new), and the test now warns about any recipe
+  over two minutes of CPU time so the next slow seed shows up on the run page.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
