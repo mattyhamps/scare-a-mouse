@@ -1,6 +1,6 @@
 # Architecture
 
-Mouse in Hole is a puzzle game with 1100 hand-picked but machine-made levels. This page explains how it fits
+Pipsqueak is a puzzle game with 1100 hand-picked but machine-made levels. This page explains how it fits
 together and the problems that were interesting to solve.
 
 ## The pieces

@@ -1,4 +1,4 @@
-// Mouse in Hole: the game. The page is index.html and its look css/game.css; the physics is js/engine.js
+// Pipsqueak: the game. The page is index.html and its look css/game.css; the physics is js/engine.js
 // (the Java engine, compiled by TeaVM). Everything below waits for the levels, then runs inside one function.
 Promise.all([
   fetch('levels.json').then(r => { if (!r.ok) throw new Error('levels.json: ' + r.status); return r.json(); }),
@@ -30,6 +30,10 @@ Promise.all([
   document.querySelector('.brand .crest').innerHTML = art('mouse', 28);
   const NAME = { mouse:'mouse', cat:'cat', dog:'dog', bear:'bear', lion:'lion', elephant:'elephant' };
   const $ = id => document.getElementById(id);
+  // The game's name lives in index.html's head (the title and the app title): the short one goes wherever space is tight
+  const GAME_NAME = document.querySelector('meta[name="apple-mobile-web-app-title"]').content;
+  $('gameName').textContent = GAME_NAME;
+  document.querySelectorAll('.game-name').forEach(e => e.textContent = GAME_NAME);
   // Pull request previews live at /pr-preview/pr-N/ on the same site: keep their progress separate
   // so testing never marks levels solved in the real game.
   const PREVIEW = /\/pr-preview\/pr-(\d+)\//.exec(location.pathname);
@@ -121,7 +125,7 @@ Promise.all([
     const b=document.createElement('div'); b.className='preview-banner';
     b.textContent=`Preview of pull request #${PREVIEW[1]} · progress here is separate`;
     document.querySelector('.app').prepend(b);
-    document.title = `Preview #${PREVIEW[1]} · Mouse in Hole`;
+    document.title = `Preview #${PREVIEW[1]} · ${GAME_NAME}`;
   }
 
   // Food-chain legend
