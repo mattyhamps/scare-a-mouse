@@ -29,8 +29,7 @@ _Last updated: 7 December 2026._
   animations frozen, are identical to before.
 - ChainBuilder (2,362 lines) is split by job into `ChainBuilder` (the search and each level's plan), `Draft`,
   `Step`, `ChainSteps`, `MouseAndHole`, `BlockingTricks`, `HandTricks`, `Decoys` and `ClosingOff`. Only moves:
-  every method's text is unchanged apart from class names in front of calls, and the saved seeds rebuild the
-  same levels. CI's builder-test skip list now uses name patterns (`*Recipes.java`, `RecipeSteps.java`,
+  every method's text is unchanged apart from class names in front of calls. CI's builder-test skip list now uses name patterns (`*Recipes.java`, `RecipeSteps.java`,
   `*Command(s).java`), so the coming recipe and command files are covered.
 - Techniques (1,246 lines) is split into `Techniques` (the tags and how they're detected), `Rooms` (rooms and
   floors from the game script), `VarietyRules` (repeat limits, pattern rules, likeness) and `TechniquesReport`.
@@ -46,6 +45,13 @@ _Last updated: 7 December 2026._
   that isn't a move: same code, one indent less, `break` became `return`), then only moves. The read-only commands
   (`hard`, `plan`, `techniques`, `check`, `seeds`, `audit` and the usage) print the same as on main, and
   `same_output.sh` shows the same levels and candidates.
+- Clearer names (Matt's list, 7 December 2026): `TrapLab` and `TrapdoorLab` are `MousetrapLevels` and `TrapdoorLevels`
+  (they make real levels, 801-802 and 951), `DryRun` is `TrialCommand`, the random source `LevelGenerator.Rng` is its
+  own class `Rng`, and `MakeCommand.t` is `tags`. `TurnLab`, the turn-tile prototype, is gone (`turn-lab.json` and
+  `?lab` stay). The builder now gives up cleanly on a recipe with no chain animals (the mouse-and-cats levels 801-802,
+  which `MousetrapLevels` makes) instead of failing on an empty list, and `seeds` skips them. The docs no longer say
+  the builder test rebuilds identical levels: it checks each recipe still builds a valid level, and `same_output.sh`
+  is the check that a change builds the same ones.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
@@ -59,12 +65,7 @@ _Last updated: 7 December 2026._
    level-maker files split into smaller classes, one file per pull request, in Matt's order (7 December 2026):
    ChainBuilder, Techniques, Recipe and LevelsCli (all done). Only moves, every random draw in the same order, and
    each pull request shows the byte-for-byte method check (`tools/refactor/check_moves.py`) and the same-output check
-   (`tools/refactor/same_output.sh`). Next, one small pull request for names that still read unclearly, which also
-   (Matt, 7 December 2026): looks into the 10 candidates that throw in `same_output.sh` (levels 801 and 802: their
-   mousetrap-intro recipes are built by `TrapLab`, and `ChainBuilder.build` fails on them with an empty list) and
-   makes them give up cleanly, or says why not, explaining the changed output; and corrects the docs that still say
-   the builder test rebuilds identical levels from the saved seeds (it checks each recipe still builds a valid
-   level; `same_output.sh` is the identical-output proof).
+   (`tools/refactor/same_output.sh`). Then the renames pull request (done).
 2. **The App Store:** ship the castle as **Mouse in Hole**, iPhone first, then Android from the same Capacitor
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Next is
    step 2, Capacitor. Matt's to-do: enroll in the Apple Developer Program ($99 a year) and the other items listed
@@ -118,7 +119,7 @@ The steps are in CLAUDE.md ("Making levels"). What we learned building 101–110
   one per slot so every room rule holds. Pattern caps per floor can be raised a little if they block arranging.
 - **Fall back to simpler recipes** when a slot is slow (`Recipe.simpler`: no decoys, no turn tile, no walls, one
   fewer to place). Arrange records it in `data/recipe-steps.txt`; commit that with the levels.
-- **Every trap does real work.** A mousetrap must stop at least 10 other answers (`TrapLab.ANSWERS_STOPPED`,
+- **Every trap does real work.** A mousetrap must stop at least 10 other answers (`MousetrapLevels.ANSWERS_STOPPED`,
   `TrapsMatterTest`). Most 10x10 boards have only a few answers, so use spring traps (they always count) when a
   slot keeps failing.
 - **Bosses keep to one trick**, with 4 to place. Breathers stay easy (about 1 in 8–10), but late breathers can have

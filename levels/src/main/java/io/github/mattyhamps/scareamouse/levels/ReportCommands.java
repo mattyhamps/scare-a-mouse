@@ -38,7 +38,7 @@ final class ReportCommands {
     }
 
     static void trial(String[] args) throws Exception {
-        DryRun.run(Long.parseLong(LevelsCli.option(args, "--timeout", "60")), LevelsCli.option(args, "--only", null));
+        TrialCommand.run(Long.parseLong(LevelsCli.option(args, "--timeout", "60")), LevelsCli.option(args, "--only", null));
         System.exit(0);   // don't wait for checks still running past the time limit
     }
 }

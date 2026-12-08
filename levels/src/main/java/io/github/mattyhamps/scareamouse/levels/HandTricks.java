@@ -23,7 +23,7 @@ final class HandTricks {
      * starts frozen; the runner before is scared away by its own predator passing, so only one fear is left and the
      * frozen animal bolts and carries the chain on.
      */
-    static boolean sandwichOffBoard(Draft d, LevelGenerator.Rng rng) {
+    static boolean sandwichOffBoard(Draft d, Rng rng) {
         List<int[]> options = new ArrayList<>();   // {holder that runs off, guard, frozen chain animal}
         for (int y : d.chain) {
             Piece yp = d.fixed.get(y);
@@ -118,7 +118,7 @@ final class HandTricks {
      * onto the way where the next link waits, and R carries on the way it was heading. Without the jam O would run
      * past before Z gets there; and O can't simply wait there, since R passing would send it back the way it came.
      */
-    static boolean jamThenStep(Draft d, Step step, LevelGenerator.Rng rng) {
+    static boolean jamThenStep(Draft d, Step step, Rng rng) {
         int runner = d.chain.get(d.chain.size() - 1);
         Animal rt = d.fixed.get(runner).type;
         if (rt.predator() == Animal.MOUSE || step.runner.predator() != rt) {
@@ -304,7 +304,7 @@ final class HandTricks {
     }
 
     /** CATCH: takes one chain animal (not the first) off the board; you put it back where the chain needs it. */
-    static boolean takeOffBoard(Draft d, LevelGenerator.Rng rng) {
+    static boolean takeOffBoard(Draft d, Rng rng) {
         List<Integer> options = new ArrayList<>(d.chain.subList(1, d.chain.size()));
         Collections.shuffle(options, new java.util.Random((long) (rng.next() * Long.MAX_VALUE)));
         for (int idx : options) {

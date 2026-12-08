@@ -15,7 +15,7 @@ final class ChainSteps {
     }
 
     /** An attached waiting runner: beside the released animal's run, held up until it leaves. */
-    static boolean attachWaiting(Draft d, Step step, LevelGenerator.Rng rng) {
+    static boolean attachWaiting(Draft d, Step step, Rng rng) {
         int last = d.chain.get(d.chain.size() - 1);
         List<int[]> path = Draft.path(d, last);
         if (path == null || path.size() < 2) {
@@ -25,7 +25,7 @@ final class ChainSteps {
         return addTrickAnimals(d, step, d.fixed.get(last), q, rng);
     }
 
-    static boolean applyTrickAtFirst(Draft d, Step step, LevelGenerator.Rng rng) {
+    static boolean applyTrickAtFirst(Draft d, Step step, Rng rng) {
         if (step.trick == Recipe.Trick.PLAIN) {
             return Draft.valid(d);
         }
@@ -36,7 +36,7 @@ final class ChainSteps {
     }
 
     /** Places one step's animals beside the newest runner's path, retrying until the simulator agrees. */
-    static boolean applyStep(Draft d, Step step, LevelGenerator.Rng rng, boolean wrapFinal, boolean swerve) {
+    static boolean applyStep(Draft d, Step step, Rng rng, boolean wrapFinal, boolean swerve) {
         if (swerve) {
             return swerveThenStep(d, step, rng, wrapFinal);
         }
@@ -47,7 +47,7 @@ final class ChainSteps {
      * SWERVE: you place an animal the runner fears beside its path, so it turns when it gets there. The
      * next link then goes beside the new stretch of path, which the runner only takes because of you.
      */
-    private static boolean swerveThenStep(Draft d, Step step, LevelGenerator.Rng rng, boolean wrapFinal) {
+    private static boolean swerveThenStep(Draft d, Step step, Rng rng, boolean wrapFinal) {
         int runner = d.chain.get(d.chain.size() - 1);
         Animal type = d.fixed.get(runner).type;
         List<int[]> path = Draft.path(d, runner);
@@ -90,7 +90,7 @@ final class ChainSteps {
      * TURN TILE: a tile on the runner's path (or on the square where it stops) turns it 90 degrees. The
      * next link then goes beside the new stretch of path, which the runner only takes because of the tile.
      */
-    static boolean turnThenStep(Draft d, Step step, LevelGenerator.Rng rng, boolean wrapFinal) {
+    static boolean turnThenStep(Draft d, Step step, Rng rng, boolean wrapFinal) {
         int runner = d.chain.get(d.chain.size() - 1);
         List<int[]> path = Draft.path(d, runner);
         if (path == null || path.size() < 2) {
@@ -134,7 +134,7 @@ final class ChainSteps {
      * Puts a trapdoor on the runner's path and its partner somewhere with room to run on, then places the
      * step's animal (or, with mouseNext, the mouse and the hole) along the stretch after the partner.
      */
-    static boolean dropThenStep(Draft d, Step step, LevelGenerator.Rng rng, boolean wrapFinal, boolean mouseNext) {
+    static boolean dropThenStep(Draft d, Step step, Rng rng, boolean wrapFinal, boolean mouseNext) {
         int runner = d.chain.get(d.chain.size() - 1);
         List<int[]> path = Draft.path(d, runner);
         if (path == null || path.size() < 2 || !d.doors.isEmpty()) {
@@ -178,7 +178,7 @@ final class ChainSteps {
     }
 
     /** Places the step's animal beside the runner's path, from path index {@code from} on. */
-    private static boolean placeStep(Draft d, Step step, LevelGenerator.Rng rng, boolean wrapFinal, int from) {
+    private static boolean placeStep(Draft d, Step step, Rng rng, boolean wrapFinal, int from) {
         int runner = d.chain.get(d.chain.size() - 1);
         List<int[]> path = Draft.path(d, runner);
         if (path == null) {
@@ -228,7 +228,7 @@ final class ChainSteps {
      * FREEZE_RELEASE: "next" sits beside y and a guard pins it from another side; when y runs off, next bolts.
      * WAITING_RUNNER: "next" is already scared by a guard behind it but y blocks its way; when y moves, next goes.
      */
-    private static boolean addTrickAnimals(Draft d, Step step, Piece y, int[] q, LevelGenerator.Rng rng) {
+    private static boolean addTrickAnimals(Draft d, Step step, Piece y, int[] q, Rng rng) {
         List<int[][]> options = new ArrayList<>(); // {{zx, zy}, {gx, gy}}
         for (int[] r : Draft.DIRS) {
             if (r[0] * q[0] + r[1] * q[1] != 0) {

@@ -31,10 +31,10 @@ public final class ChainBuilder {
     }
 
     /** Builds one candidate level for the recipe, or returns null if this attempt got stuck. */
-    static Level build(Recipe recipe, LevelGenerator.Rng rng, String name) {
+    static Level build(Recipe recipe, Rng rng, String name) {
         List<Step> plan = plan(recipe, rng);
-        if (plan == null) {
-            return null;
+        if (plan == null || plan.isEmpty()) {
+            return null;   // empty: a recipe with no chain animals (the mouse-and-cats levels 801-802, which MousetrapLevels makes)
         }
         Draft d = new Draft(recipe.size);
         boolean wrap = recipe.wrapAround;
@@ -225,7 +225,7 @@ public final class ChainBuilder {
     }
 
     /** Turns the recipe into steps: which chain animals appear and where the tricks go. */
-    private static List<Step> plan(Recipe recipe, LevelGenerator.Rng rng) {
+    private static List<Step> plan(Recipe recipe, Rng rng) {
         List<Animal> types = new ArrayList<>();
         Animal t = Draft.prey(recipe.trigger);
         if (recipe.wrapAround) {
@@ -298,7 +298,7 @@ public final class ChainBuilder {
      * chain has 4 links; the two need 5): the animal the freeze releases is also the blocker the waiting runner
      * is stuck behind, so they share a link. Only for recipes with exactly these two tricks.
      */
-    private static List<Step> attachedPlan(Recipe recipe, List<Animal> types, LevelGenerator.Rng rng) {
+    private static List<Step> attachedPlan(Recipe recipe, List<Animal> types, Rng rng) {
         boolean free = recipe.has(Recipe.Trick.FREEZE_RELEASE);
         boolean wait = recipe.has(Recipe.Trick.WAITING_RUNNER);
         int tricks = 0;
@@ -435,7 +435,7 @@ public final class ChainBuilder {
         for (int t = 0; t < threads; t++) {
             final long seed = baseSeed + t;
             pool.submit(() -> {
-                LevelGenerator.Rng rng = new LevelGenerator.Rng(seed);
+                Rng rng = new Rng(seed);
                 int tries = 0;
                 boolean passed = false;
                 while (found.size() < want && !Thread.currentThread().isInterrupted()) {
@@ -491,7 +491,7 @@ public final class ChainBuilder {
      * recipes with walls, other solutions are closed off with walls on the squares they use. Returns null
      * if the trap or wall count is out of range. The caller still runs {@link LevelChecker}.
      */
-    static Level candidate(Recipe recipe, LevelGenerator.Rng rng, String name) {
+    static Level candidate(Recipe recipe, Rng rng, String name) {
         Level level = build(recipe, rng, name);
         for (int t = 0; t < recipe.springTraps && level != null; t++) {
             level = ClosingOff.addSpringer(level, rng);
@@ -510,7 +510,7 @@ public final class ChainBuilder {
             }
         }
         // a wall can take over a trap's job, so the traps are checked once the walls are in
-        if (level != null && !level.traps.isEmpty() && !TrapLab.trapsDoTheirJob(level, recipe.springTraps)) {
+        if (level != null && !level.traps.isEmpty() && !MousetrapLevels.trapsDoTheirJob(level, recipe.springTraps)) {
             return null;
         }
         return level;

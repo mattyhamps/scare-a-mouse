@@ -82,7 +82,9 @@ Every level must pass these checks (`LevelChecker`, numbers per level in `LevelR
   link), `ChainSteps` (placing each link), `MouseAndHole` (the end of the chain), `BlockingTricks` (lane blocker,
   stop, pin, standoff), `HandTricks` (sandwich, traffic jam, take off the board), `Decoys` (decoy, red herring)
   and `ClosingOff` (walls, mousetraps and the springer that make the answer the only one). One random-number
-  source is passed through every call, so the saved seeds rebuild the same levels.
+  source (`Rng`) is passed through every call, so the same seed always gives the same levels. The builder test
+  (`ChainBuilderTest`) checks each kind of recipe still builds a valid level, starting from its saved seed;
+  `tools/refactor/same_output.sh` checks that a change builds the same levels as main, byte for byte.
 
 Tricks a recipe can ask for:
 
@@ -112,7 +114,7 @@ Each castle room also tints the board (floor, stone and wall look) so it fits th
 Kitchens the walls are drawn as counters, in the Library and Study as bookshelves, in the Great hall as banquet
 tables, in the Ballroom as marble pillars and in the Gallery as statues, in the Chapel as pews, in the Secret passage as rock, in the Map room as map tables and in the Armory as weapon racks (from the Library on, only about 1 level
 in 5 has walls). The Second floor (351–500, the first 10×10 boards) eases in with the Chapel, has rock walls in most Secret passage levels, then gets harder through the Map room and Armory to its boss at 500. The First floor gets harder room by room: the Great hall is about as hard as the Study, the
-Ballroom and Gallery use more two-animal moves and more blockers, and level 350 is its boss. The Third floor (501–650: Guard room, Toy room, Hall of mirrors, Bathhouse, Trophy room) brings in turn tiles: 501–515 ramp up slowly (one animal and a short chain through one turn, then a second animal, then a trick), then each level reuses the recipe of the level 150 before it, so the floor is about as hard as the Second floor, with a turn tile in about 1 level in 6 or 7 (`Recipe.THIRD_FLOOR_TURNS`). Walls behave the same whatever they look like, so a room's new wall drawing (crates, toy blocks, potted palms, wash tubs, trophy stands) gets no tip or card. The Fourth floor (651–800: Treasury, Music room, Sewing room, Guest bedrooms, Clock tower) has nothing new to learn: each level reuses the Second floor's recipe from 300 levels before, so it's about as hard again, with a turn tile in about 1 level in 6 or 7 in other places than the Third floor's (`Recipe.FOURTH_FLOOR_TURNS`). Its walls are treasure chests, drums, thread spools, travelling trunks and gears. **No two levels may be the same puzzle**, counting mirror images and turned boards: the level maker refuses to save a repeat (`Duplicates`) and `LevelsTest` checks the whole set.
+Ballroom and Gallery use more two-animal moves and more blockers, and level 350 is its boss. The Third floor (501–650: Guard room, Toy room, Hall of mirrors, Bathhouse, Trophy room) brings in turn tiles: 501–515 ramp up slowly (one animal and a short chain through one turn, then a second animal, then a trick), then each level reuses the recipe of the level 150 before it, so the floor is about as hard as the Second floor, with a turn tile in about 1 level in 6 or 7. Walls behave the same whatever they look like, so a room's new wall drawing (crates, toy blocks, potted palms, wash tubs, trophy stands) gets no tip or card. The Fourth floor (651–800: Treasury, Music room, Sewing room, Guest bedrooms, Clock tower) has nothing new to learn: each level reuses the Second floor's recipe from 300 levels before, so it's about as hard again, with a turn tile in about 1 level in 6 or 7 in other places than the Third floor's. Its walls are treasure chests, drums, thread spools, travelling trunks and gears. **No two levels may be the same puzzle**, counting mirror images and turned boards: the level maker refuses to save a repeat (`Duplicates`) and `LevelsTest` checks the whole set.
 
 Recipes are mixed through each batch of ten rather than grouped.
 
@@ -141,9 +143,9 @@ that button opens the level.
 stretch, so the tile is always needed (`LevelChecker` also treats an unneeded tile as clutter). On the
 board they are drawn as a blue painted space with chevrons, which flashes when it turns an animal.
 Levels only carry a `turns` list (`[x, y, dir]`, dir 0 up, 1 right, 2 down, 3 left) when they have
-tiles, so older levels are unchanged. For trying them out before they're in real levels, `TurnLab` builds
-test levels into `web/src/main/webapp/turn-lab.json`; adding `?lab` to the game's address swaps those in
-over the levels with the same numbers (each is named "Test <number>").
+tiles, so older levels are unchanged. Adding `?lab` to the game's address swaps in the test levels
+in `web/src/main/webapp/turn-lab.json` over the levels with the same numbers (each is named "Test <number>"); the
+prototype that made them is gone now that turn tiles are in the real levels.
 
 **Mousetraps** (Royal floor, from 801): levels carry a `traps` list (`[x, y]`) only when they have
 traps. The engine reports which traps were sprung on each step (`snaps`) and whether the mouse was
@@ -153,7 +155,7 @@ around them (this needs a recipe that has a few other solutions to close off, li
 one CATCH or STOP, or a lane blocker). `withSpringTraps(n)`: a trap goes on the intended mouse's way and
 you get one more animal, which has to go where the chain scares it across the trap first. On the board a
 trap is a snap trap with a big wedge of cheese; when it springs it snaps with stars, and a sprung one is
-faded with no cheese. A caught mouse gets the bar on its tail and "The mouse got caught!". `TrapLab`
+faded with no cheese. A caught mouse gets the bar on its tail and "The mouse got caught!". `MousetrapLevels`
 builds twelve test levels (801–812: two with only the mouse and cats, then steer-around, then spring) into `web/src/main/webapp/trap-lab.json`; add `?lab=trap-lab` to the
 address to play them.
 
@@ -166,9 +168,9 @@ grows back out of the other. On the board a trapdoor is an open wooden hatch wit
 A recipe asks for one with `withTrapdoors(1)`: the first trapdoor goes on a runner's path and its partner
 somewhere with room to run on, and the next link (or the mouse) waits along the stretch after it; the level
 maker throws away any level that wins without the trapdoors. Level 951 is made by hand like level 1
-(`TrapdoorLab.intro`, through `LevelsCli make 951`): one cat, and the trapdoors take the mouse under a
+(`TrapdoorLevels.intro`, through `LevelsCli make 951`): one cat, and the trapdoors take the mouse under a
 mousetrap. The checker skips its clutter rule for it (`LevelRules.teaching`), since the trap is there to show
-the idea. `TrapdoorLab` builds eleven test levels (951–961) into `web/src/main/webapp/trapdoor-lab.json`; add
+the idea. `TrapdoorLevels` builds eleven test levels (951–961) into `web/src/main/webapp/trapdoor-lab.json`; add
 `?lab=trapdoor-lab` to the address to play them.
 
 **Techniques for the harder castle** (`docs/HARDER_CASTLE.md`). Recipes can also ask for:

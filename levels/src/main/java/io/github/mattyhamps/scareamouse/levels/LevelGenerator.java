@@ -23,28 +23,6 @@ public final class LevelGenerator {
     private LevelGenerator() {
     }
 
-    /** Same simple generator the original JavaScript tools used (a 32-bit linear congruential RNG). */
-    static final class Rng {
-        private long state;
-
-        Rng(long seed) {
-            state = seed & 0xFFFFFFFFL;
-        }
-
-        double next() {
-            state = (state * 1664525L + 1013904223L) & 0xFFFFFFFFL;
-            return state / 4294967296.0;
-        }
-
-        int between(int lo, int hi) {
-            return lo + (int) Math.floor(next() * (hi - lo + 1));
-        }
-
-        <T> T pick(List<T> list) {
-            return list.get((int) Math.floor(next() * list.size()));
-        }
-    }
-
     /** Result of a search. */
     public static final class Found {
         public final Level level;

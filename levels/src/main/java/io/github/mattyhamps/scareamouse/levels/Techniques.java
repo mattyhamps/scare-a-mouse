@@ -96,7 +96,7 @@ public final class Techniques {
         return t;
     }
 
-    /** Lessons made by hand, with no recipe: the first trapdoor level (951, TrapdoorLab.intro). */
+    /** Lessons made by hand, with no recipe: the first trapdoor level (951, TrapdoorLevels.intro). */
     static final java.util.Set<Integer> HAND_MADE_LESSONS = java.util.Set.of(951);
 
     /** Level n's tags as the variety rules see them: a lesson's show nothing ({@link Recipe#lesson()}). Changes t. */

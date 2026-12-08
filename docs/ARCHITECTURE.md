@@ -28,7 +28,7 @@ flowchart LR
 - **The level maker** is a command-line tool around the engine. It builds levels from recipes, checks them, scores
   how hard they are and arranges them into rooms. It writes the level data and never runs in the game.
 - **The level data** is plain JSON: every level's board, the animals you place and its solution, the list of the
-  hardest levels (marked with a flame), and the seed that rebuilds each level.
+  hardest levels (marked with a flame), and for each kind of recipe a seed known to build a valid level quickly.
 - **The game page** is a single web page. TeaVM compiles the engine to JavaScript, so the page runs the very code
   that proved the levels. The page draws the board, the castle map and the rooms (all drawn, no emoji), animates
   the run step by step, and keeps the player's progress, hints and cheese.
@@ -64,8 +64,12 @@ builder grows the board forward from your first animal, one link at a time, and 
 placement to confirm the new link gets scared at the right moment. Walls and traps go where they close off other,
 easier solutions.
 
-Building is random, so each saved level keeps the **seed** that built it. The builder test replays those seeds and
-must get the same levels back, which also proves that a refactor didn't change the game.
+Building is random but repeatable: one seeded random-number source is passed through every step, so the same
+**seed** always gives the same level. The builder test checks that every kind of recipe still builds a valid level,
+starting from a saved seed known to work so it doesn't have to search. That the level is the *same* one is proven
+separately: a same-output check builds every level's recipe and the first few candidates of every kind of recipe from
+fixed seeds, before and after a change, and compares them byte for byte. That is how the refactors that split the
+level maker into smaller classes showed they changed nothing.
 
 ### A difficulty score that matches a player
 

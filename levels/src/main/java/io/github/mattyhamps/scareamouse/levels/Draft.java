@@ -196,7 +196,7 @@ final class Draft {
         return true;
     }
 
-    static <T> void shuffle(List<T> list, LevelGenerator.Rng rng) {
+    static <T> void shuffle(List<T> list, Rng rng) {
         for (int i = list.size() - 1; i > 0; i--) {
             int j = (int) (rng.next() * (i + 1));
             T t = list.get(i);

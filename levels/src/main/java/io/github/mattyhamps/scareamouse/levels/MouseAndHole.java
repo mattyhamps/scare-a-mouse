@@ -17,7 +17,7 @@ final class MouseAndHole {
     }
 
     /** Ends a normal chain: the mouse goes beside the last runner's path, the hole straight ahead of it. */
-    static boolean placeMouseAndHole(Draft d, LevelGenerator.Rng rng, int from) {
+    static boolean placeMouseAndHole(Draft d, Rng rng, int from) {
         int runner = d.chain.get(d.chain.size() - 1);
         List<int[]> path = Draft.path(d, runner);
         if (path == null) {
@@ -121,7 +121,7 @@ final class MouseAndHole {
      * A wrap-around chain whose mouse turns: a board animal (one the mouse neither scares nor fears) stands on the
      * mouse's first run, so it stops short of the edge and the cat that turns it back later has room beside it.
      */
-    static boolean stopMouseShort(Draft d, LevelGenerator.Rng rng) {
+    static boolean stopMouseShort(Draft d, Rng rng) {
         int mouse = d.chain.get(0);
         List<int[]> path = Draft.path(d, mouse);
         if (path == null || path.size() < 4) {
@@ -259,7 +259,7 @@ final class MouseAndHole {
      * THE MOUSE TURNS: the mouse goes beside the last runner's path as usual, but its run passes cats on the
      * board; each time it comes up beside one it turns away from it (rule 5). The hole is on the last stretch.
      */
-    private static boolean placeTurningMouse(Draft d, LevelGenerator.Rng rng, List<int[]> path) {
+    private static boolean placeTurningMouse(Draft d, Rng rng, List<int[]> path) {
         for (int tries = 0; tries < Draft.TRIES_PER_STEP * 2; tries++) {
             int[] p = path.get((int) (rng.next() * path.size()));
             int[] s = Draft.DIRS[(int) (rng.next() * 4)];

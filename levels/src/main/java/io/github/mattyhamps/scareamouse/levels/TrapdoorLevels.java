@@ -14,13 +14,13 @@ import java.util.List;
 
 /**
  * Test levels for trapdoors, to try in the game with ?lab=trapdoor-lab before the real levels are made.
- * Usage: TrapdoorLab out.json firstSlot secondsPerLevel
+ * Usage: TrapdoorLevels out.json firstSlot secondsPerLevel
  * The first is built by hand, like level 1: one cat to place, the hole straight ahead of the mouse and a mousetrap
  * in the way, with a trapdoor just before the trap and its partner just after it, so the mouse goes under the trap.
  * Then chains through a trapdoor, slowly longer; then a second animal to place; then trapdoors with tricks.
  */
-public final class TrapdoorLab {
-    private TrapdoorLab() {
+public final class TrapdoorLevels {
+    private TrapdoorLevels() {
     }
 
     /**
@@ -71,7 +71,7 @@ public final class TrapdoorLab {
             ChainBuilder.Built best = null;
             for (int seed = 1; seed <= 4 && best == null; seed++) {
                 ChainBuilder.Built b = ChainBuilder.find(r, name, 733L * (k + 1) * seed, 2, 3, secs);
-                if (b != null && (b.level.traps.isEmpty() || TrapLab.trapsDoTheirJob(b.level, r.springTraps))) {
+                if (b != null && (b.level.traps.isEmpty() || MousetrapLevels.trapsDoTheirJob(b.level, r.springTraps))) {
                     best = b;
                 }
             }
@@ -79,7 +79,7 @@ public final class TrapdoorLab {
                 System.out.println(name + ": none (" + r.key() + ")");
                 continue;
             }
-            System.out.println(name + ": trapdoors " + TrapLab.str(best.level.trapdoors) + " hand " + best.level.inventory
+            System.out.println(name + ": trapdoors " + MousetrapLevels.str(best.level.trapdoors) + " hand " + best.level.inventory
                     + " depth " + best.verdict.depth + " " + Interest.breakdown(best.level));
             out.add(best.level);
             Files.write(Paths.get(outPath), Level.listToJson(out).getBytes(StandardCharsets.UTF_8));
