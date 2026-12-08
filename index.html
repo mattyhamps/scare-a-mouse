@@ -6,9 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mouse in Hole">
 <meta name="theme-color" content="#4a3328">
-<title>Mouse in Hole</title>
+<!-- The game's name, in one place: the title is the full name and the app title the short one, which fits
+     under a phone icon. js/game.js fills the header and the cards from these two. -->
+<title>Pipsqueak: Puzzle Game</title>
+<meta name="apple-mobile-web-app-title" content="Pipsqueak">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Almendra:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/game.css">
@@ -16,7 +18,7 @@
 <body>
 <div class="app">
   <header>
-    <div class="brand"><span class="crest"></span>Mouse in Hole</div>
+    <div class="brand"><span class="crest"></span><span id="gameName"></span></div>
     <div class="hdr-right"><button class="soundbtn" id="soundBtn" aria-label="Sound on"></button>
     <button class="lvlbtn" id="lvlBtn"></button></div>
   </header>
@@ -50,7 +52,7 @@
   <button class="btn danger" id="resetProgress">Reset progress (testing)</button>
 </div></div>
 <div class="overlay" id="demoEnd"><div class="card">
-  <div class="big" id="demoArt"></div><h3>You cleared the Meadow!</h3><p>Thanks for testing Mouse in Hole. More rooms are on the way.</p>
+  <div class="big" id="demoArt"></div><h3>You cleared the Meadow!</h3><p>Thanks for testing <span class="game-name"></span>. More rooms are on the way.</p>
   <button class="btn go" id="demoAgain">Play again</button>
 </div></div>
 <div class="overlay" id="win"><div class="card">
