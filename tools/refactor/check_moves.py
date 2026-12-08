@@ -5,8 +5,10 @@ with the same text. The only differences allowed are:
   - a class name in front of a call to a member that now lives in another class (Draft.path(...));
   - 'private' dropped where a member is now used from another class;
   - indentation, where a nested class became a file of its own;
-  - javadoc links that now name the moved member's class.
-And the new files may add nothing but empty private constructors.
+  - javadoc links that now name the moved member's class;
+  - a class name dropped in front of a call, where the member moved into that class.
+And the new files may add nothing but empty private constructors. A file that already existed at the ref (a class
+that members moved into) must keep everything it had, unchanged.
 
 Usage, from the repo root:
   python tools/refactor/check_moves.py main levels/src/.../ChainBuilder.java levels/src/.../ChainBuilder.java \
@@ -112,10 +114,12 @@ def signature(m, classes=()):
     return re.sub(r'\s+', ' ', decl.split('{')[0].split('=')[0]).strip()
 
 
-def normalize(text, names, classes):
+def normalize(text, names, classes, own=None):
     names = '|'.join(sorted(names, key=len, reverse=True))
     classes = '|'.join(classes)
     text = re.sub(r'\b(?:' + classes + r')\.(?=(?:' + names + r')\b)', '', text)
+    if own:   # a call into the class the member now lives in, which may drop the class name
+        text = re.sub(r'\b' + own + r'\.(?=\w)', '', text)
     text = re.sub(r'\{@link (?:' + classes + r')#', '{@link #', text)
     text = re.sub(r'^(\s*)private static ', r'\1static ', text, flags=re.M)
     return '\n'.join(l.strip() for l in text.split('\n') if l.strip())
@@ -140,6 +144,21 @@ def main():
     names = {n for m in old_members for n in m['names']}
     exact = same = 0
     problems, where, nested = [], {}, {}
+    for p in new_paths:   # a class that existed before: what it had must still be there, unchanged
+        name = os.path.basename(p)[:-5]
+        before = subprocess.run(['git', 'show', ref + ':' + p.replace(os.sep, '/')], capture_output=True,
+                                encoding='utf-8')
+        if name == old_name or before.returncode != 0:
+            continue
+        kept = 0
+        for m in class_members(before.stdout):
+            match = [n for n in new_members.get(signature(m, classes), []) if n['file'] == name and n['text'] == m['text']]
+            if match:
+                new_members[signature(m, classes)].remove(match[0])
+                kept += 1
+            else:
+                problems.append(f'{name}: {m["decl"]} changed or went missing')
+        print(f'{name} already existed: its {kept} members are unchanged.')
     for m in old_members:
         if m['name'] in classes and m['name'] != old_name and re.search(r'\bclass\b', m['decl']):
             # a nested class that became a file of its own: every line of its body must be in that file
@@ -161,7 +180,8 @@ def main():
         n = found.pop(0)
         if n['text'] == m['text']:
             exact += 1
-        elif normalize(n['text'], names, classes) == normalize(m['text'], names, classes):
+        elif (normalize(n['text'], names, classes, n['file'])
+              == normalize(m['text'], names, classes, n['file'])):
             same += 1
         else:
             problems.append(f'{signature(m, classes)}: the text differs in {n["file"]}')

@@ -194,6 +194,10 @@ them by `TechniquesTest`. `Techniques` tags each level; `VarietyRules` holds the
 and how alike two levels look; `Rooms` reads the rooms and floors from the game script; `TechniquesReport` is the
 `techniques` report.
 
+The command line, `LevelsCli`, reads the options and runs `audit`, `check` and `hard` itself; the other commands are
+in `MakeCommand` (`make`, `probe`, `pool`, `arrange`), `PlanCommand` (`plan`), `ReportCommands` (`techniques`,
+`trial`) and `BuilderSeeds` (`seeds`, next to the seeds file it writes).
+
 **The plan for the rest of the castle** (all 10×10, each floor about as hard as the one before, with a mix
 of easier and harder levels, flames on the toughest and a boss at the end):
 
