@@ -96,6 +96,8 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   - **Daily puzzle** from level 101: the same full 10x10 puzzle for everyone, easiest Monday and hardest Sunday,
     made in advance by the level maker and never a castle repeat. 3 runs (the score is runs used), extra runs by
     ad, cheese for solving, a streak and a streak saver to buy, and a short text result to share.
+  - **Ads ship in 1.0** with the store (AdMob, the consent screen, the privacy labels), so help by ad is there from
+    the first version. In `docs/APP_STORE.md` the ads step is now step 5 and the launch step 6.
   - **The store:** cheese (15 for $0.99, 40 for $1.99), three kits with held hints (one step each), checks and sweeps plus the
     Daily pass, and the pass alone ($1.99, unlimited daily runs; it doesn't remove ads). It replaces the old
     cheese packs and the starter offer.
@@ -129,7 +131,7 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   different" and the style rule look 8 levels back). It only nudges the choice; left as is.
 - **Before release** (from Matt's legal and App Store checklist): keep "CastleMouse" and "Castle Mouse" out of the
   name, listing, keywords and icon; nothing important drawn with emoji (a test enforces it); the rest (listing, privacy policy, privacy labels, EU contact
-  details) is step 5 of `docs/APP_STORE.md`.
+  details) is step 6 of `docs/APP_STORE.md`.
 
 ## How to build a new floor
 

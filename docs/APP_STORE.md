@@ -56,7 +56,8 @@ show screenshots of visual changes first, as usual.
   - **Maybe later, not at launch:** "Big appetite", a one-time purchase (about $2.99) where clean solves
     pay 2 cheese instead of 1. Also cosmetics bought with cheese (hats for the mouse, a golden hole), to
     give strong players' cheese piles a use.
-  - **Version 1.0 ships with the store.** Rewarded ads come in 1.1, soon after.
+  - **Version 1.0 ships with the store and rewarded ads** (Matt, 8 December 2026), so help by ad is there
+    from the first version. AdMob, the consent screen and the ads in the privacy labels are part of the launch.
 - **Daily puzzle** (Matt, 8 December 2026; not built yet, after the Capacitor step):
   - One puzzle a day, the same for everyone. It opens after the Outside (from level 101).
   - Full 10x10 levels that can use any trick or piece. The first time a daily uses a piece the player hasn't met
@@ -92,12 +93,12 @@ and the level stats.
 1. **Enroll in the Apple Developer Program as an individual** ($99/year): legal name, two-factor sign-in
    on the Apple Account, and a real street address (P.O. boxes aren't accepted at enrollment).
 2. **Reserve the name** "Pipsqueak: Puzzle Game" in App Store Connect once approved (create the app record).
-3. **Decide about the EU** before step 5. Selling there (purchases or ads) means Apple shows a contact
+3. **Decide about the EU** before step 6 (the launch). Selling there (purchases or ads) means Apple shows a contact
    address, phone and email on the EU store. A PO box is fine for the address. Otherwise, leave the EU
    out at launch.
 4. **At step 4:** a RevenueCat account (free at this size) and the Paid Apps agreement, tax (W-9) and bank
    details in App Store Connect.
-5. **At step 6:** a Google AdMob account (one account covers both phones).
+5. **At step 5:** a Google AdMob account (one account covers both phones).
 6. **An LLC isn't needed now.** If the game takes off, Matt can form one (Pennsylvania: $125, then $7 a
    year) and convert the Apple account to an organization, keeping the app.
 7. **For Android:** a Google Play developer account ($25 once) and 12 testers for the closed test (see
@@ -188,23 +189,10 @@ changes first (their own pull requests, after the Capacitor step).
 Check: buy each product in the sandbox (TestFlight), with the cheese and items added once and only once, and
 restore the pass on a second device.
 
-## Step 5: launch 1.0
+## Step 5: rewarded ads (part of 1.0)
 
-1. **App Store listing:**
-   - screenshots at the required iPhone sizes, taken with `tools/screens`;
-   - a short description, keywords and an age rating;
-   - a support URL and a privacy policy page (GitHub Pages is fine). The policy says what's collected:
-     purchases, level stats and, from 1.1, ads.
-2. **App privacy labels** in App Store Connect to match.
-3. **The EU:** decide with Matt whether to sell there at launch. If so, Apple shows a contact address
-   (a PO box is fine), phone and email on the EU store.
-4. **Submit for review.**
-5. **Before launch, from the checklist:** check that no secret was ever committed, make this repo private, and
-   create the public showcase repo (README, GIFs, the write-ups, a few chosen code files such as the simulator and
-   a test), with the built site published on its GitHub Pages so the play link stays free (Matt, 7 December 2026).
-   The README says "All rights reserved".
-
-## Step 6 (update 1.1): rewarded ads
+Ads ship in 1.0 with the store, not in a later update (Matt, 8 December 2026), so "help by ad is always there"
+holds from the first version.
 
 1. **AdMob rewarded ads,** non-personalized, wired into the place left in step 1: "Watch an ad for this
    hint" (and for a check, and the daily's extra runs). The ad gives that one hint step, check or run. If no ad
@@ -212,6 +200,22 @@ restore the pass on a second device.
 2. **Google's consent screen** for EU and UK players (AdMob's UMP SDK).
 3. **An `app-ads.txt` file** on Matt's website.
 4. **Update the privacy policy and Apple's privacy labels** for the ads.
+
+## Step 6: launch 1.0
+
+1. **App Store listing:**
+   - screenshots at the required iPhone sizes, taken with `tools/screens`;
+   - a short description, keywords and an age rating;
+   - a support URL and a privacy policy page (GitHub Pages is fine). The policy says what's collected:
+     purchases, level stats and ads.
+2. **App privacy labels** in App Store Connect to match, ads included.
+3. **The EU:** decide with Matt whether to sell there at launch. If so, Apple shows a contact address
+   (a PO box is fine), phone and email on the EU store.
+4. **Submit for review.**
+5. **Before launch, from the checklist:** check that no secret was ever committed, make this repo private, and
+   create the public showcase repo (README, GIFs, the write-ups, a few chosen code files such as the simulator and
+   a test), with the built site published on its GitHub Pages so the play link stays free (Matt, 7 December 2026).
+   The README says "All rights reserved".
 
 ## Android (after the iPhone)
 
@@ -268,12 +272,12 @@ in Play Console when each part starts, since they change from time to time.
   same names and prices. RevenueCat keeps one list of products for both stores, so the cheese shop code is the
   same. Test with Play's license testers (purchases that aren't charged). Google takes 15% of the first $1M
   a year (Apple's Small Business Program is also 15%, but Matt has to sign up for it).
-- **Step 5 (launch):** the Play listing (short and long description, feature graphic, phone screenshots from
+- **Step 5 (ads, part of 1.0):** **AdMob** rewarded ads on Android too, from the same AdMob account (a separate Android
+  app and ad unit in AdMob), wired into the same "Watch an ad" places. The same UMP consent
+  screen for the EU and UK, non-personalized ads, and the same `app-ads.txt`. Android has no tracking
+  pop-up like Apple's, but the Data safety form must say the app uses ads.
+- **Step 6 (launch):** the Play listing (short and long description, feature graphic, phone screenshots from
   `tools/screens`), the **content rating questionnaire** (IARC), the **target audience** (pick the 13+ age
   groups, so the game isn't in Google's Families programme, the same as staying out of Apple's Kids
   category), the **Data safety form** (Google's privacy label, matching the privacy policy), and the same
   privacy policy page. Then the closed test, production access, and release.
-- **Step 6 (ads):** **AdMob** rewarded ads on Android too, from the same AdMob account (a separate Android
-  app and ad unit in AdMob), wired into the same "Watch an ad" places. The same UMP consent
-  screen for the EU and UK, non-personalized ads, and the same `app-ads.txt`. Android has no tracking
-  pop-up like Apple's, but the Data safety form must say the app uses ads.
