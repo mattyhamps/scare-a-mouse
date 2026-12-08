@@ -609,3 +609,18 @@ svg.art{display:block;overflow:visible}
 .stairs svg.icon,.nav-castle svg.icon{vertical-align:-3px}
 .room-head .ic{line-height:0}
 .plan-room .crown{line-height:0}
+
+/* The room bar: its own slim row under the header. One rounded bar, notched per level, with the room's end marker */
+.roombar{display:flex;align-items:center;gap:8px;height:16px;margin:-4px 2px -4px}
+.roombar .rb-track{flex:1;display:flex;gap:1px;height:6px;border-radius:3px;overflow:hidden;background:rgba(43,29,20,.55)}
+.roombar .rb-track b{flex:1;background:rgba(241,227,194,.18)}
+.roombar .rb-track b.on{background:var(--gold)}
+.roombar .rb-track b.cur{background:var(--paper)}
+.roombar .rb-end{flex:none;line-height:0;color:var(--paper)}
+.roombar .rb-end svg{display:block}
+.roombar .rb-next{flex:none;font:600 12px var(--font-body);color:var(--gold);white-space:nowrap}
+.roombar.full .rb-track b{animation:rbShine .9s ease-out both}
+.roombar.full .rb-end{animation:rbPop .6s .5s ease-out both}
+@keyframes rbShine{0%{background:var(--paper)}100%{background:var(--gold)}}
+@keyframes rbPop{0%{transform:scale(1)}50%{transform:scale(1.6)}100%{transform:scale(1)}}
+.guide-art svg.scene{display:block;max-width:100%;height:auto}
