@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 8 December 2026._
+_Last updated: 8 December 2026 (help, daily puzzle and store decided)._
 
 ## Now
 
@@ -88,9 +88,27 @@ _Last updated: 8 December 2026._
 
 - **Free hints in the Outside** (agreed, not built): "free while you learn". A free hint unlocks after one failed
   run or 30 seconds on a level. No ads before 101.
+- **More help, a daily puzzle and the store** (Matt, 8 December 2026; not built yet, after the Capacitor step).
+  The details are in `docs/APP_STORE.md` ("How the game earns"); every number is a starting point to tune once
+  testers have played.
+  - **Help in the castle:** hints as now (per animal, 3 cheese for its 3x3 patch, 3 more for its square). New:
+    **Check** (how many placed animals are on the right square, not which; 1 cheese or an ad) and **Sweep** (greys
+    out about half the empty squares no animal goes on; 3 cheese, once per level). A watched ad pays one step. No
+    skipping levels.
+  - **Daily puzzle** from level 101: the same full 10x10 puzzle for everyone, easiest Monday and hardest Sunday,
+    made in advance by the level maker and never a castle repeat. 3 runs (the score is runs used), extra runs by
+    ad, cheese for solving, a streak and a streak saver to buy, and a short text result to share.
+  - **Ads ship in 1.0** with the store (AdMob, the consent screen, the privacy labels), so help by ad is there from
+    the first version. In `docs/APP_STORE.md` the ads step is now step 5 and the launch step 6.
+  - **The store:** cheese (15 for $0.99, 40 for $1.99), three kits with held hints (one step each), checks and sweeps plus the
+    Daily pass, and the pass alone ($1.99, unlimited daily runs; it doesn't remove ads). It replaces the old
+    cheese packs and the starter offer.
 - **Story cards and the countdown bar** (decided by Matt, not built yet). Show Matt screenshots of the cards, the
   bar and the wording before building, and get his OK on all the story text (plain, friendly words for all ages).
   All art is drawn, no emoji.
+  - **Pip everywhere at once** (Matt, 8 December 2026): until then every card says "the mouse". The story-cards
+    pull request switches every card (how-to-play, win text, finale) to "Pip" at the same time, so the name
+    arrives everywhere at once.
   - **Story: a dream of the view.** The mouse is called Pip: "Pip has always dreamed of seeing the world from the
     top of the tower...", and every hole takes Pip a bit further. The finale card fits as it is (it can say Pip
     once the opening cards introduce the name), and "Beyond the castle" becomes Pip spotting the wider kingdom from
@@ -115,7 +133,7 @@ _Last updated: 8 December 2026._
   different" and the style rule look 8 levels back). It only nudges the choice; left as is.
 - **Before release** (from Matt's legal and App Store checklist): keep "CastleMouse" and "Castle Mouse" out of the
   name, listing, keywords and icon; nothing important drawn with emoji (a test enforces it); the rest (listing, privacy policy, privacy labels, EU contact
-  details) is step 5 of `docs/APP_STORE.md`.
+  details) is step 6 of `docs/APP_STORE.md`.
 
 ## How to build a new floor
 
@@ -146,8 +164,9 @@ The steps are in CLAUDE.md ("Making levels"). What we learned building 101–110
   For puzzle fans aged about 15–45, with plain, friendly text. Matt publishes as an individual.
 - Cheese and hints start at 101, with a gift of 6 (new players start with 0). A hint costs 3 cheese for the
   shaded area and 3 more for the exact square. Every level pays 1 cheese, flames too; bosses pay 3.
-- A hint by ad is always available, rewarded ads only. Cheese packs are how players skip ads. No "remove ads"
-  purchase and no unlimited hints, so cheese keeps its value. Details in `docs/APP_STORE.md`.
+- Help by ad is always available (one hint step or check per ad), rewarded ads only, always the player's choice.
+  The store (cheese, kits and the Daily pass) is how players skip ads. No "remove ads" purchase, no unlimited
+  hints and no skipping levels, so cheese keeps its value. Details in `docs/APP_STORE.md`.
 - Never show the total number of levels: just "Level N".
 
 **Difficulty**
