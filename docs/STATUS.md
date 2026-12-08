@@ -40,6 +40,12 @@ _Last updated: 7 December 2026._
   `tools/refactor/same_output.sh` shows every level's recipe and the builder's candidates for every kind of recipe
   are identical to main. The same check, run after #105 merged, showed ChainBuilder's split changed nothing either
   (the builder test only checks a valid level is still built, not the same one).
+- LevelsCli (692 lines) is split: `LevelsCli` reads the options and runs `audit`, `check` and `hard`; `MakeCommand`
+  has `make`, `probe`, `pool` and `arrange`, `PlanCommand` has `plan`, `ReportCommands` has `techniques` and `trial`,
+  and the `seeds` command moved into `BuilderSeeds`. First the long cases in `main` became methods (the one change
+  that isn't a move: same code, one indent less, `break` became `return`), then only moves. The read-only commands
+  (`hard`, `plan`, `techniques`, `check`, `seeds`, `audit` and the usage) print the same as on main, and
+  `same_output.sh` shows the same levels and candidates.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
@@ -51,10 +57,14 @@ _Last updated: 7 December 2026._
    changing: the README and `docs/ARCHITECTURE.md` (done, #101); the art scripts archived (done); `index.html` split into the page, a stylesheet and the game script
    (done); then the long
    level-maker files split into smaller classes, one file per pull request, in Matt's order (7 December 2026):
-   ChainBuilder (done), Techniques (done), Recipe (done: `RecipeSteps` and one `*Recipes` file per floor), then
-   LevelsCli (`MakeCommand`, `PlanCommand`, `ReportCommands`, seeds into `BuilderSeeds`). Only moves, every random
-   draw in the same order, and each pull request shows the byte-for-byte method check (`tools/refactor/check_moves.py`)
-   and the same-output check (`tools/refactor/same_output.sh`). Then one small pull request for any names that still read unclearly.
+   ChainBuilder, Techniques, Recipe and LevelsCli (all done). Only moves, every random draw in the same order, and
+   each pull request shows the byte-for-byte method check (`tools/refactor/check_moves.py`) and the same-output check
+   (`tools/refactor/same_output.sh`). Next, one small pull request for names that still read unclearly, which also
+   (Matt, 7 December 2026): looks into the 10 candidates that throw in `same_output.sh` (levels 801 and 802: their
+   mousetrap-intro recipes are built by `TrapLab`, and `ChainBuilder.build` fails on them with an empty list) and
+   makes them give up cleanly, or says why not, explaining the changed output; and corrects the docs that still say
+   the builder test rebuilds identical levels from the saved seeds (it checks each recipe still builds a valid
+   level; `same_output.sh` is the identical-output proof).
 2. **The App Store:** ship the castle as **Mouse in Hole**, iPhone first, then Android from the same Capacitor
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Next is
    step 2, Capacitor. Matt's to-do: enroll in the Apple Developer Program ($99 a year) and the other items listed
