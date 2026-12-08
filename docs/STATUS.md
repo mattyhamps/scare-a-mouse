@@ -63,8 +63,10 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
 - `tools/screens/names.js` works again: it used level 937 for the flame icon, which lost its flame when the castle
   was rebuilt. It now takes the first flame level from `hard-levels.json`, so it can't go stale.
 - **Privacy checklist** (Matt, 8 December 2026): `docs/APP_STORE.md` has a "Privacy checklist" for the launch
-  steps: developer mode left out of the app build, Apple's privacy manifest, the privacy labels and Google's Data
-  safety form, 13+ in both stores with non-personalized ads, Google's consent screen for the EU and UK, the privacy
+  steps: developer mode left out of the store builds (kept in test builds by a build flag, which are never
+  promoted to release), Apple's privacy manifest, the privacy labels and Google's Data
+  safety form, 13+ in both stores with non-personalized ads (and a listing that looks like a puzzle game for teens and adults, in
+  case Google decides the cartoon look appeals to children), Google's consent screen for the EU and UK, the privacy
   policy and support pages (Matt sees the policy text first), and a history check for secrets before the repo goes
   private. Docs only; nothing is built yet.
 - **Fonts bundled** (8 December 2026): Fredoka (500-700, one variable file) and Almendra 700 are woff2 files in the
