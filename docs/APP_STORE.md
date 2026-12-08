@@ -49,8 +49,9 @@ show screenshots of visual changes first, as usual.
     - **Big Bundle** $5.99: 20 hints, 20 checks, 8 sweeps, 60 cheese, plus the Daily pass ($4.99 without).
     - **Daily pass** alone $1.99: unlimited daily runs, forever. It doesn't remove ads: ads are only ever the
       player's choice, and "no ads" would mean free hints.
-    - **Held items:** bundled hints, checks and sweeps are kept until used. The buttons show the count ("Hint x5"),
-      and a held item is used before cheese. Sweep stays once per level.
+    - **Held items:** bundled hints, checks and sweeps are kept until used. A held hint is one hint step (worth
+      3 cheese), the same as one ad pays for, so "Hint x5" means five steps. The buttons show the count, and a
+      held item is used before cheese. Sweep stays once per level.
   - **No "remove ads" purchase and no unlimited hints:** either would make cheese worthless.
   - **Maybe later, not at launch:** "Big appetite", a one-time purchase (about $2.99) where clean solves
     pay 2 cheese instead of 1. Also cosmetics bought with cheese (hats for the mouse, a golden hole), to

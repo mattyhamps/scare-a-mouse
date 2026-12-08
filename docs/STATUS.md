@@ -96,7 +96,7 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   - **Daily puzzle** from level 101: the same full 10x10 puzzle for everyone, easiest Monday and hardest Sunday,
     made in advance by the level maker and never a castle repeat. 3 runs (the score is runs used), extra runs by
     ad, cheese for solving, a streak and a streak saver to buy, and a short text result to share.
-  - **The store:** cheese (15 for $0.99, 40 for $1.99), three kits with held hints, checks and sweeps plus the
+  - **The store:** cheese (15 for $0.99, 40 for $1.99), three kits with held hints (one step each), checks and sweeps plus the
     Daily pass, and the pass alone ($1.99, unlimited daily runs; it doesn't remove ads). It replaces the old
     cheese packs and the starter offer.
 - **Story cards and the countdown bar** (decided by Matt, not built yet). Show Matt screenshots of the cards, the
