@@ -178,7 +178,7 @@ Promise.all([
     {end:320, area:2, name:'Ballroom',       bg:'#5b3a5c', plan:[44,46,52,24]},
     {end:350, area:2, name:'Gallery',        bg:'#5a4048', plan:[44,76,52,18]},
     {end:390, area:3, name:'Chapel',         bg:'#4d4a63', plan:[6,58,40,34]},
-    {end:420, area:3, name:'Secret passage', bg:'#2a2833', plan:[52,72,42,14]},
+    {end:420, area:3, name:'Secret passage', bg:'#2a2833', plan:[52,66,42,24]},
     {end:460, area:3, name:'Map room',       bg:'#4a4a36', plan:[52,24,42,36]},
     {end:500, area:3, name:'Armory',         bg:'#45484f', plan:[6,6,40,40]},
     // 501-650: the Third floor (turn tiles come in at 501)
@@ -186,7 +186,7 @@ Promise.all([
     {end:560, area:4, name:'Toy room',       bg:'#5a3f48', plan:[54,70,40,24]},
     {end:590, area:4, name:'Hall of mirrors',bg:'#2f4a52', plan:[54,34,40,30]},
     {end:620, area:4, name:'Bathhouse',      bg:'#3f6466', plan:[6,30,40,28]},
-    {end:650, area:4, name:'Trophy room',    bg:'#2f4a30', plan:[24,4,52,20]},
+    {end:650, area:4, name:'Trophy room',    bg:'#2f4a30', plan:[20,4,60,20]},
     // 651-800: the Fourth floor
     {end:680, area:5, name:'Treasury',       bg:'#2f4a44', plan:[6,62,40,30]},
     {end:710, area:5, name:'Music room',     bg:'#4a3a52', plan:[54,66,40,26]},
@@ -430,7 +430,7 @@ Promise.all([
         const boss = rm.end === areaEnd(a) ? `<span class="crown">${icon('crown',18)}</span>` : '';
         const [rc, rcd] = PLAN_COLORS[(k + a * 2) % PLAN_COLORS.length];
         blocks += `<button class="plan-room${outside?' place':''}${done?' done':''}${here?' here':''}${fresh}" data-r="${r}" style="${pos};--rc:${outside ? '#3f6b3a' : rc};--rcd:${outside ? '#2f5530' : rcd}">
-          <span class="pr-ic">${icon(rm.name,26)}</span><b>${rm.name}</b><small>${done ? '✓ ' : ''}${s}/${n}</small>${boss}
+          <span class="pr-head"><span class="pr-ic">${icon(rm.name,26)}</span><b>${rm.name}</b></span><small>${done ? '✓ ' : ''}${s}/${n}</small>${boss}
           ${here ? `<span class="pr-mouse">${art('mouse',20)}</span>` : ''}${lift}</button>`;
       } else if (r === firstMissing) {
         blocks += `<div class="plan-room next fogged${w < 20 ? ' narrow' : ''}" style="${pos}"><span class="fog"></span><span class="fog-q">${roomExists(r) ? '?' : `<small>coming${w < 20 ? ' ' : '<br>'}soon</small>`}</span></div>`;
@@ -1306,7 +1306,8 @@ Promise.all([
     // (tools/screens/fit.js checks 390x664 and 360x640). The text keeps its size; the board shrinks.
     const app = b.closest('.app'), cs = getComputedStyle(app), wrap = b.parentElement;
     const rows = [...app.children].filter(e => e !== wrap && e.getClientRects().length);
-    const others = rows.reduce((n, e) => n + e.offsetHeight, 0) + parseFloat(cs.rowGap) * rows.length + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const outer = e => { const m = getComputedStyle(e); return e.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); };   // margins count (the room bar tucks into the spacing on short screens)
+    const others = rows.reduce((n, e) => n + outer(e), 0) + parseFloat(cs.rowGap) * rows.length + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const maxH = Math.max(200, window.innerHeight - others - 4);
     const ef = (L.w>7||L.h>7) ? 0.3 : 1;
     cell = Math.floor(Math.min(maxW/(L.w+2*ef), maxH/(L.h+2*ef)));
