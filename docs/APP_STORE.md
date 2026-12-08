@@ -142,6 +142,8 @@ Check: before and after screenshots at both sizes (level screen, floor map, a ca
    - **Minimum iOS version: 16 or later.** The floor-map tiles use CSS container queries (Safari 16+) to fit their
      icon, name and count; on older iOS the short tiles would cut off again.
    - The fonts (Fredoka and Almendra) are bundled in the site's `fonts/` folder, so nothing loads from Google.
+   - A build flag keeps developer mode in test builds and strips it from release builds, and the iOS project has
+     its privacy manifest ("Privacy checklist" below, items 1 and 2).
 2. **Saved progress moves to native storage** (Capacitor Preferences): solved levels, hints and cheese.
    Browser storage can be wiped by iOS, and players will pay for cheese. On first launch, copy anything
    already in browser storage across.
@@ -202,7 +204,7 @@ holds from the first version.
    loads, give it anyway.
 2. **Google's consent screen** for EU and UK players (AdMob's UMP SDK).
 3. **An `app-ads.txt` file** on Matt's website.
-4. **Update the privacy policy and Apple's privacy labels** for the ads.
+4. **Update the privacy policy and Apple's privacy labels** for the ads (see "Privacy checklist" below).
 
 ## Step 6: launch 1.0
 
@@ -210,8 +212,9 @@ holds from the first version.
    - screenshots at the required iPhone sizes, taken with `tools/screens`;
    - a short description, keywords and an age rating;
    - a support URL and a privacy policy page (GitHub Pages is fine). The policy says what's collected:
-     purchases, level stats and ads.
-2. **App privacy labels** in App Store Connect to match, ads included.
+     purchases, level stats and ads (see "Privacy checklist" below).
+2. **App privacy labels** in App Store Connect to match, ads included. Go through the whole "Privacy checklist"
+   below before submitting.
 3. **The EU:** decide with Matt whether to sell there at launch. If so, Apple shows a contact address
    (a PO box is fine), phone and email on the EU store.
 4. **Submit for review.**
@@ -219,6 +222,85 @@ holds from the first version.
    create the public showcase repo (README, GIFs, the write-ups, a few chosen code files such as the simulator and
    a test), with the built site published on its GitHub Pages so the play link stays free (Matt, 7 December 2026).
    The README says "All rights reserved".
+
+## Privacy checklist (for the launch steps)
+
+What the app collects, and what the stores and the policy say about it, have to match. Work through this list
+in steps 2, 5 and 6, and again before submitting each store build. The labels and forms are filled in by hand in App
+Store Connect and Play Console, so check them against the app each time an SDK is added or updated.
+
+**What the app collects, and nothing else:**
+
+| What | Data | Why |
+| --- | --- | --- |
+| AdMob (Google) | device information, IP address, ad interactions; non-personalized ads only | rewarded ads |
+| RevenueCat | purchases, an anonymous app user ID | the store, restoring the Daily pass |
+| Level stats (step 3) | anonymous: which level, hints used, where players stop; never anything that identifies a player | finding too-hard levels |
+| Game Center (step 3) | handled by Apple, under Apple's policy | achievements |
+
+Progress, cheese and held items stay on the phone (Capacitor Preferences). There are no accounts, no sign-in and no
+email address asked for.
+
+1. **The store builds leave developer mode out entirely,** not just the passphrase: the `#dev=` handler, the
+   passphrase fingerprint, the "Test" buttons on the floor maps and "Reset progress (testing)". Developer mode opens
+   every level and gives hints without cheese, so in a store build it would undo the store. The website keeps it.
+   - **A build flag** chooses: test builds (TestFlight, Google's internal and closed tests) keep developer mode, still
+     behind the passphrase, so Matt can jump to any level on his phone. Release builds (the App Store and Google Play)
+     strip it when the app's copy of the site is built.
+   - **A test build must never be promoted to release.** Both stores let a build that was tested go straight out:
+     a TestFlight build is the one submitted to the App Store, and a Play test track's build can be promoted to
+     production. So each release is its own build with the flag off, with its own build number, and it goes through
+     TestFlight and Play's internal test once more before it's submitted or promoted. The cloud build workflows
+     make the release build only from a release job, and that job fails if the built `game.js` has any trace of
+     developer mode (a test, like the no-outside-websites one).
+   - The 12 testers in Google's closed test get a test build too; without the passphrase it plays like the release.
+2. **Apple privacy manifest (`PrivacyInfo.xcprivacy`)** in the iOS project:
+   - Declare the required-reason APIs the app itself uses. Capacitor Preferences stores progress in `UserDefaults`:
+     declare `NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1` (only this app reads it). Check
+     Capacitor's current docs for any other API its core or plugins expect the app to declare (file timestamps,
+     disk space, system boot time).
+   - `NSPrivacyTracking` is false and `NSPrivacyTrackingDomains` is empty (non-personalized ads, no tracking).
+   - Check that AdMob (Google Mobile Ads and UMP), RevenueCat and the stats SDK each ship their own manifest in the
+     versions used. Xcode's "Generate Privacy Report" on the archive shows the combined result; keep it with the
+     release notes.
+3. **Apple's privacy labels and Google's Data safety form,** kept in step with the table above:
+   - **AdMob:** fill in from Google's current "AdMob data disclosure" guides for each store (they list the data types:
+     device or other IDs, coarse location from the IP address, advertising data, product interaction, diagnostics).
+     Used for third-party advertising; not used for tracking (Apple) and not sold.
+   - **RevenueCat:** purchase history and an anonymous user ID, for app functionality, from RevenueCat's own guide.
+   - **Level stats:** product interaction, for analytics, not linked to the player and not used for tracking.
+   - **Game Center:** Apple's, nothing to declare for it.
+   - Data is encrypted in transit (Google asks), and nothing else is collected. Progress stays on the device.
+4. **Age: 13 or older in both stores** (the game is for 15-45), and no marketing to children (no Kids category, no
+   "for kids" wording or art in the listing). Then the stricter children's rules (COPPA, Google's Families policy)
+   don't apply.
+   - Google: the target audience is the 13-15, 16-17 and 18+ groups only, and "Does your app appeal to children?" is No.
+   - **Google can still decide the game appeals to children,** because of its cartoon look, whatever the target
+     audience says. So the listing looks like a puzzle game for teens and adults: puzzle-focused wording (chain
+     reactions, logic, 1,100 levels that get hard) and screenshots of harder levels (10x10 boards, turn tiles,
+     traps), not the first easy ones or the story cards alone. If Google disagrees anyway, the Families policy
+     applies: ad requests marked child-directed (`tagForChildDirectedTreatment`, and a G-rated ad content limit),
+     only Families-certified ad providers (AdMob is one, with its certified settings), and the Families rules for
+     the listing and the data safety form. Plan for that answer rather than arguing with it; the game works the
+     same either way.
+   - Apple has no target-age setting outside the Kids category: answer the age rating questions honestly (the
+     rating may come out low, which is fine) and stay out of the Kids category.
+   - Ads stay non-personalized (`npa=1` on every request), so there's no App Tracking Transparency prompt.
+5. **Google's consent screen (UMP) for EU and UK players,** shown and answered before any ad is requested. Set the
+   message up in AdMob's "Privacy & messaging". If AdMob also asks for a US state privacy message, add it there.
+6. **A privacy policy page and a support page** on GitHub Pages:
+   - The policy lists exactly the table above, says progress stays on the phone, names Google, RevenueCat, the stats
+     service and Apple with links to their policies, gives a contact address, and says the website's host (GitHub)
+     sees visitors' IP addresses. The website itself has no ads, store or stats.
+   - The support page: how to play, restoring purchases, and a contact address.
+   - Both go on the public showcase repo's Pages (a private repo can't serve free Pages), at stable addresses, since
+     both stores link to them.
+   - **Show Matt the policy text before it's published.**
+7. **Before making this repo private, check its history for secrets and personal data:** run a secret scanner (for
+   example `gitleaks detect` over the whole history), and search for the developer passphrase, email addresses,
+   real names and street addresses. This repo is public now, so anything found is already out: change the secret
+   (a new passphrase, a revoked key) rather than relying on rewriting history. The showcase repo starts with fresh
+   history, so nothing old moves with it.
 
 ## Android (after the iPhone)
 
