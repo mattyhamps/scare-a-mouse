@@ -60,7 +60,8 @@ add it to `Fingerprints.CODE`.
 CI (`.github/workflows/ci.yml`) publishes a pull request's preview as soon as the site builds and the physics
 tests and `check-engine.js` pass. The slow tests run alongside in their own jobs, and the pull request shows red
 if any fail: the levels split over 4 jobs (a push to main checks every level), the builder test only when the
-physics or the level builder change, and FrontierSearchTest only when it, `LevelChecker` or the engine change.
+physics or the level builder change, FrontierSearchTest only when it, `LevelChecker` or the engine change, and
+`tools/screens/fit.js` (nothing scrolls or is clipped on a phone) when a pull request changes `web/` or `tools/screens/`.
 The live site publishes from main only after every test passed. Running Actions by hand can force the slow
 tests on or off. Leave the full runs to CI.
 
