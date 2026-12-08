@@ -67,6 +67,9 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   looks the same everywhere and sends nothing to Google. Both are under the SIL Open Font License 1.1, which allows
   bundling; the license files are next to them. Without them the fallback font made the food-chain caption too wide
   at 360px.
+- **Nothing from other websites:** a test (`LevelsTest.theSiteLoadsNothingFromOtherWebsites`) fails if any
+  html, css, js or json file of the site has an http(s) or `//` address, apart from the SVG namespace (a name, never
+  fetched), so no outside request can slip in later. The fonts' license texts aren't checked.
 - **fit.js runs in CI** (the `screens` job) on pull requests that change `web/` or `tools/screens/`, so a clipped tile
   or word fails the build; the screenshots are kept when it fails.
 - **The app needs iOS 16 or later** (the map tiles use CSS container queries), noted in `docs/APP_STORE.md` step 2.
