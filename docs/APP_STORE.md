@@ -23,25 +23,49 @@ show screenshots of visual changes first, as usual.
   it early).
 - **Builds:** Matt has only occasional time on a Mac. iOS builds run on a cloud Mac (GitHub Actions macOS
   runners or Codemagic) and upload to TestFlight. Matt tests on his iPhone.
-- **How the game earns:**
-  - **Hints cost cheese:** 3 for the shaded area, 3 more for the exact square (one animal fully shown = 6).
+- **How the game earns** (help, daily puzzle and store: Matt, 8 December 2026). **All numbers here are starting
+  points,** to be tuned once testers have played. Nothing new below is built yet: it comes after the Capacitor step.
+  - **Hints cost cheese, per animal:** 3 shades its 3x3 patch, 3 more shows its exact square (one animal fully
+    shown = 6). A watched ad pays for one step.
+  - **Check (new):** tells how many of your placed animals are on the right square, not which ones. 1 cheese or
+    an ad.
+  - **Sweep (new):** greys out about half of the empty squares that no animal goes on. 3 cheese, once per level.
+  - **No skipping levels.**
+  - **Free hints in the Outside** are still planned (see `docs/STATUS.md`).
   - **Cheese starts at the castle (level 101):** no cheese or hints in the Outside (1-100), then a gift of 6
     on level 101's "Cheese!" card (Matt, 28 November 2026).
   - **Earning (from 101):** 1 per first solve with no hints, 3 on a boss, and 2 for clearing a room. Flame levels
     still show that they're extra hard (the flame on the map, by the level number and in the tip) but pay
     the same 1 cheese as any other level (Matt). Using any hint on a level means that level earns nothing.
-  - **A hint by ad is always there.** When a player can't afford a hint, the hint button offers "Watch an ad
-    for this hint". The ad gives that one hint, never cheese. If no ad can load (offline, or no ad to show),
-    give the hint anyway.
-  - **Rewarded ads only:** never a forced ad between levels.
-  - **Cheese packs** (consumable in-app purchases) are how players skip the ads: Wedge (30 cheese, $0.99),
-    Wheel (110, $2.99), Cheese cellar (250, $4.99).
-  - **A one-time starter offer** the first time a player runs short: 60 cheese for $0.99, shown once.
+  - **Help by ad is always there.** When a player can't afford a hint step or a check, the button offers "Watch
+    an ad" for it. The ad gives that one hint step or check, never cheese. If no ad can load (offline, or no ad to
+    show), give it anyway.
+  - **Rewarded ads only:** never a forced ad between levels. Ads are only ever chosen by the player.
+  - **The store** (it replaces the old Wedge, Wheel and Cheese cellar packs and the starter offer). Keep it small:
+    - Cheese: 15 for $0.99, 40 for $1.99.
+    - **Puzzle Kit** $2.99: 8 hints, 8 checks, 3 sweeps, 15 cheese, plus the Daily pass ($1.99 if you already
+      own the pass).
+    - **Explorer Kit** $3.99: 15 hints, 15 checks, 5 sweeps, 30 cheese, plus the Daily pass ($2.99 without).
+    - **Big Bundle** $5.99: 20 hints, 20 checks, 8 sweeps, 60 cheese, plus the Daily pass ($4.99 without).
+    - **Daily pass** alone $1.99: unlimited daily runs, forever. It doesn't remove ads: ads are only ever the
+      player's choice, and "no ads" would mean free hints.
+    - **Held items:** bundled hints, checks and sweeps are kept until used. The buttons show the count ("Hint x5"),
+      and a held item is used before cheese. Sweep stays once per level.
   - **No "remove ads" purchase and no unlimited hints:** either would make cheese worthless.
   - **Maybe later, not at launch:** "Big appetite", a one-time purchase (about $2.99) where clean solves
     pay 2 cheese instead of 1. Also cosmetics bought with cheese (hats for the mouse, a golden hole), to
     give strong players' cheese piles a use.
-  - **Version 1.0 ships with cheese packs.** Rewarded ads come in 1.1, soon after.
+  - **Version 1.0 ships with the store.** Rewarded ads come in 1.1, soon after.
+- **Daily puzzle** (Matt, 8 December 2026; not built yet, after the Capacitor step):
+  - One puzzle a day, the same for everyone. It opens after the Outside (from level 101).
+  - Full 10x10 levels that can use any trick or piece. The first time a daily uses a piece the player hasn't met
+    yet, that piece's pop-up card shows (the same card the castle uses).
+  - Easiest on Monday, hardest on Sunday.
+  - 3 runs; the score is the runs used. Extra runs only by watching an ad (or unlimited with the Daily pass).
+  - Cheese for solving, a streak counter, and a streak saver to buy.
+  - Sharing: a short text result to paste, for example "Pipsqueak Daily #45: solved in 1 run, streak 12" (no
+    emoji).
+  - Made in advance by the level maker, never repeating a castle level (the same repeat check as the castle).
 - **Ads:** non-personalized at launch, so there's no tracking pop-up. Google's consent screen is shown to
   EU and UK players.
 - **Difficulty:** the castle is made harder and more varied before launch (`docs/HARDER_CASTLE.md`). After
@@ -55,7 +79,8 @@ A simulation of three kinds of player through all 1,100 levels (the hint rates w
 - **New prices (3 + 3, start with 0):** puzzle fans still never run short. Average players start feeling
   it around the Second floor, about 85 times over the castle. Casual players run short often, from about
   level 25–50.
-- **Ad hints and packs** are the way through, so nobody is ever truly stuck.
+- **Ad hints and the store** are the way through, so nobody is ever truly stuck. These simulations used the old
+  hint-only help; check, sweep and held items change the picture, which is one reason to tune with testers.
 
 Rewarded video pays very roughly 0.5–1.5 cents per ad watched. Matt doesn't expect real money from this,
 so the aim is a fair, friendly economy, not squeezing players. Check the balance with TestFlight players
@@ -140,17 +165,27 @@ restarting the phone, and the web version is unchanged.
 3. **Simple, privacy-friendly level stats** (for example TelemetryDeck): which level players stop on and
    where they use hints, with no personal data. This is how too-hard levels get found after launch.
 
-## Step 4: cheese packs (in-app purchases)
+## Step 4: the store (in-app purchases)
 
-1. **RevenueCat** (or StoreKit directly) for the three cheese packs and the starter offer. The packs are
-   consumables.
-2. **A small cheese shop:** opened from the cheese count and from the "not enough cheese" message. Show
-   Matt a mockup first.
-3. **Bought cheese goes straight into native storage,** and a purchase is never lost if the app closes
-   mid-way.
+The products are in "How the game earns" above. Check and sweep, held items and the Daily pass need the game
+changes first (their own pull requests, after the Capacitor step).
+
+1. **RevenueCat** (or StoreKit directly) for the two cheese packs, the three kits and the Daily pass.
+   - The cheese packs are consumables. The Daily pass is a non-consumable, so "Restore purchases" brings it back
+     on a new phone.
+   - A store can't change a product's price for one player, so each kit is two products: with the pass and
+     without (the cheaper one). The shop shows the one that fits.
+   - A pass that comes in a kit must restore like the pass alone (Apple requires it). So a kit with the pass is
+     a non-consumable, or grants the pass as a RevenueCat entitlement; either way restoring gives back the pass,
+     never the kit's items again.
+2. **A small shop:** opened from the cheese count and from the "not enough cheese" message. Show Matt a mockup
+   first.
+3. **Bought cheese and held items go straight into native storage,** and a purchase is never lost if the app
+   closes mid-way.
 4. **Store details:** the products in App Store Connect, with names and descriptions.
 
-Check: buy each pack in the sandbox (TestFlight), with the cheese added once and only once.
+Check: buy each product in the sandbox (TestFlight), with the cheese and items added once and only once, and
+restore the pass on a second device.
 
 ## Step 5: launch 1.0
 
@@ -171,7 +206,8 @@ Check: buy each pack in the sandbox (TestFlight), with the cheese added once and
 ## Step 6 (update 1.1): rewarded ads
 
 1. **AdMob rewarded ads,** non-personalized, wired into the place left in step 1: "Watch an ad for this
-   hint". The ad gives that one hint. If no ad loads, give the hint anyway.
+   hint" (and for a check, and the daily's extra runs). The ad gives that one hint step, check or run. If no ad
+   loads, give it anyway.
 2. **Google's consent screen** for EU and UK players (AdMob's UMP SDK).
 3. **An `app-ads.txt` file** on Matt's website.
 4. **Update the privacy policy and Apple's privacy labels** for the ads.
@@ -198,7 +234,7 @@ in Play Console when each part starts, since they change from time to time.
    - Ask testers to actually play and leave feedback; Google looks at whether the test was real.
 3. **An Android phone to test on** (borrowed is fine), or the Android emulator for a first look. Matt tests
    on his iPhone; a few real Android checks before launch are still worth it.
-4. **Payments profile** in Play Console (tax and bank details) before cheese packs can be sold.
+4. **Payments profile** in Play Console (tax and bank details) before anything can be sold.
 
 ### What changes in each step
 
@@ -226,9 +262,9 @@ in Play Console when each part starts, since they change from time to time.
     August). Use the level Play Console asks for.
 - **Step 3 (native touches):** Google Play Games achievements are optional; skip them at first unless Matt
   wants them. Capacitor's Haptics plugin works on Android too. The same privacy-friendly level stats.
-- **Step 4 (cheese packs):** **Google Play Billing, through RevenueCat**, the same as StoreKit on the
-  iPhone: the same three packs and the starter offer as consumable products in Play Console, with the same
-  names and prices. RevenueCat keeps one list of products for both stores, so the cheese shop code is the
+- **Step 4 (the store):** **Google Play Billing, through RevenueCat**, the same as StoreKit on the
+  iPhone: the same products in Play Console (consumable cheese packs, the Daily pass and the kits), with the
+  same names and prices. RevenueCat keeps one list of products for both stores, so the cheese shop code is the
   same. Test with Play's license testers (purchases that aren't charged). Google takes 15% of the first $1M
   a year (Apple's Small Business Program is also 15%, but Matt has to sign up for it).
 - **Step 5 (launch):** the Play listing (short and long description, feature graphic, phone screenshots from
@@ -237,6 +273,6 @@ in Play Console when each part starts, since they change from time to time.
   category), the **Data safety form** (Google's privacy label, matching the privacy policy), and the same
   privacy policy page. Then the closed test, production access, and release.
 - **Step 6 (ads):** **AdMob** rewarded ads on Android too, from the same AdMob account (a separate Android
-  app and ad unit in AdMob), wired into the same "Watch an ad for this hint" place. The same UMP consent
+  app and ad unit in AdMob), wired into the same "Watch an ad" places. The same UMP consent
   screen for the EU and UK, non-personalized ads, and the same `app-ads.txt`. Android has no tracking
   pop-up like Apple's, but the Data safety form must say the app uses ads.
