@@ -32,6 +32,7 @@ async function openLevel(p, base, n, { showCards = false } = {}) {
     localStorage.setItem('cm_level', String(n - 1)); },
     { n, showCards, src: levelKey.toString() });
   await p.goto(base); await p.waitForTimeout(1200);
-  if (!showCards && await p.$('#guide.show')) { await p.click('#guideNext'); await p.waitForTimeout(300); }   // levels with something new show a card every time
+  // levels with something new show their cards every time (a floor's first level can show two, level 1 the story and how to play)
+  for (let k = 0; !showCards && k < 12 && await p.$('#guide.show'); k++) { await p.click('#guideNext'); await p.waitForTimeout(300); }
 }
 module.exports = { serve, browser, openLevel, root, levelKey };

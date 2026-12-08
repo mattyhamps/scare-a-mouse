@@ -1135,9 +1135,75 @@ Promise.all([
   // How-to-play cards. INTRO runs before level 1 (and from "How to play" in the level picker);
   // NEW_CARDS show once, the first time you open the level where something new appears.
   const scares = (a, b) => `<span>${art(a,44)}</span><i>scares</i><span>${art(b,44)}</span>`;
+  // The story (Matt, 8 December 2026): Pip, a little mouse with a big dream. STORY runs before the how-to-play cards at
+  // level 1, and FLOOR_LINES gives each floor a line as you step onto its first level. All drawn, no emoji.
+  // The castle as it looks on the castle map: a wide stone keep, red-roofed corner turrets with gold pennants, and the
+  // squat top tower up in the clouds (Matt: match the map, and no lone narrow spire)
+  const CASTLE_SCENE = `<svg class="scene" viewBox="0 0 160 110" width="200" height="138" aria-hidden="true">
+    <circle cx="136" cy="16" r="8" fill="#f1e3c2"/><circle cx="140" cy="13" r="7" fill="#2e4f8e"/>
+    <g fill="#d9a43a"><path d="M22 20 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 Z"/><path d="M118 38 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1 Z"/></g>
+    <ellipse cx="80" cy="110" rx="86" ry="10" fill="#55703f"/>
+    <rect x="62" y="14" width="36" height="30" fill="#aaa194"/>
+    <path d="M57 15 L80 0 L103 15 Z" fill="#a8353a"/><path d="M80 0 L103 15 L80 15 Z" fill="#842629"/>
+    <rect x="75" y="22" width="10" height="13" rx="5" fill="#2b3f6b"/>
+    <path d="M44 44 h72 v-5 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-6 Z" fill="#aaa194"/>
+    <rect x="44" y="44" width="72" height="64" fill="#aaa194"/>
+    <g fill="#9b9285"><rect x="54" y="52" width="7" height="3" rx="1"/><rect x="66" y="60" width="7" height="3" rx="1"/><rect x="96" y="56" width="7" height="3" rx="1"/><rect x="58" y="76" width="7" height="3" rx="1"/><rect x="90" y="82" width="7" height="3" rx="1"/><rect x="72" y="92" width="7" height="3" rx="1"/><rect x="100" y="70" width="7" height="3" rx="1"/><rect x="56" y="94" width="7" height="3" rx="1"/><rect x="80" y="70" width="7" height="3" rx="1"/><rect x="74" y="48" width="7" height="3" rx="1"/></g>
+    <g fill="#2b3f6b"><rect x="54" y="56" width="7" height="11" rx="3.5"/><rect x="99" y="56" width="7" height="11" rx="3.5"/><rect x="54" y="78" width="7" height="11" rx="3.5"/><rect x="99" y="78" width="7" height="11" rx="3.5"/></g>
+    <path d="M70 108 L70 92 Q80 82 90 92 L90 108 Z" fill="#2b1d14"/>
+    <rect x="32" y="52" width="16" height="56" fill="#aaa194"/><rect x="112" y="52" width="16" height="56" fill="#9b9285"/>
+    <path d="M29 53 L40 34 L51 53 Z" fill="#a8353a"/><path d="M40 34 L51 53 L40 53 Z" fill="#842629"/>
+    <path d="M109 53 L120 34 L131 53 Z" fill="#a8353a"/><path d="M120 34 L131 53 L120 53 Z" fill="#842629"/>
+    <path d="M40 34 v-8 l8 3 -8 3" fill="#d9a43a" stroke="#d9a43a" stroke-width="1"/><path d="M120 34 v-8 l8 3 -8 3" fill="#d9a43a" stroke="#d9a43a" stroke-width="1"/>
+    <rect x="37" y="66" width="6" height="10" rx="3" fill="#2b3f6b"/><rect x="117" y="66" width="6" height="10" rx="3" fill="#2b3f6b"/>
+    <g fill="#f1e3c2"><ellipse cx="54" cy="30" rx="15" ry="5"/><ellipse cx="64" cy="27" rx="8" ry="5"/><ellipse cx="106" cy="22" rx="14" ry="5"/><ellipse cx="97" cy="25" rx="8" ry="4"/><ellipse cx="18" cy="44" rx="11" ry="4"/></g>
+  </svg>`;
+  const DREAM_BUBBLE = `<svg class="scene" viewBox="0 0 70 70" width="70" height="70" aria-hidden="true">
+    <circle cx="6" cy="64" r="3" fill="#f1e3c2"/><circle cx="14" cy="54" r="5" fill="#f1e3c2"/>
+    <ellipse cx="42" cy="30" rx="27" ry="26" fill="#f1e3c2"/>
+    <rect x="38" y="14" width="8" height="30" fill="#9d968a"/><path d="M35 15 L42 5 L49 15 Z" fill="#a8353a"/>
+    <rect x="28" y="38" width="28" height="10" fill="#b9b2a6"/><path d="M28 38 v-3 h4 v3 h4 v-3 h4 v3 h8 v-3 h4 v3 h4 v-3 h0 v3 Z" fill="#b9b2a6"/>
+  </svg>`;
+  // The finale: Pip on the tower top at night (the Tower top is a night room), fireworks over the kingdom below
+  const KINGDOM_SCENE = `<svg class="scene" viewBox="0 0 160 100" width="200" height="125" aria-hidden="true">
+    <rect x="0" y="0" width="160" height="100" rx="8" fill="#1e2a48"/>
+    <circle cx="140" cy="16" r="8" fill="#f1e3c2"/><circle cx="144" cy="13" r="7" fill="#1e2a48"/>
+    <g fill="#d9a43a"><path d="M8 10 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1 Z"/><path d="M76 6 l1 2.5 2.5 1 -2.5 1 -1 2.5 -1 -2.5 -2.5 -1 2.5 -1 Z"/><path d="M152 36 l1 2.5 2.5 1 -2.5 1 -1 2.5 -1 -2.5 -2.5 -1 2.5 -1 Z"/><circle cx="58" cy="6" r=".9"/><circle cx="96" cy="10" r=".9"/><circle cx="122" cy="30" r=".9"/><circle cx="6" cy="34" r=".9"/></g>
+    <g stroke="#d9a43a" stroke-width="1.6" stroke-linecap="round"><line x1="33.9" y1="24.0" x2="41.0" y2="24.0"/><line x1="33.3" y1="25.9" x2="39.5" y2="29.5"/><line x1="31.9" y1="27.3" x2="35.5" y2="33.5"/><line x1="30.0" y1="27.9" x2="30.0" y2="35.0"/><line x1="28.1" y1="27.3" x2="24.5" y2="33.5"/><line x1="26.7" y1="25.9" x2="20.5" y2="29.5"/><line x1="26.1" y1="24.0" x2="19.0" y2="24.0"/><line x1="26.7" y1="22.1" x2="20.5" y2="18.5"/><line x1="28.1" y1="20.7" x2="24.5" y2="14.5"/><line x1="30.0" y1="20.1" x2="30.0" y2="13.0"/><line x1="31.9" y1="20.7" x2="35.5" y2="14.5"/><line x1="33.3" y1="22.1" x2="39.5" y2="18.5"/></g><g fill="#d9a43a"><circle cx="42.2" cy="27.3" r="1.1"/><circle cx="38.9" cy="32.9" r="1.1"/><circle cx="33.3" cy="36.2" r="1.1"/><circle cx="26.7" cy="36.2" r="1.1"/><circle cx="21.1" cy="32.9" r="1.1"/><circle cx="17.8" cy="27.3" r="1.1"/><circle cx="17.8" cy="20.7" r="1.1"/><circle cx="21.1" cy="15.1" r="1.1"/><circle cx="26.7" cy="11.8" r="1.1"/><circle cx="33.3" cy="11.8" r="1.1"/><circle cx="38.9" cy="15.1" r="1.1"/><circle cx="42.2" cy="20.7" r="1.1"/></g><g stroke="#d4917f" stroke-width="1.6" stroke-linecap="round"><line x1="115.2" y1="22.0" x2="121.0" y2="22.0"/><line x1="114.7" y1="23.6" x2="119.8" y2="26.5"/><line x1="113.6" y1="24.7" x2="116.5" y2="29.8"/><line x1="112.0" y1="25.1" x2="112.0" y2="31.0"/><line x1="110.4" y1="24.7" x2="107.5" y2="29.8"/><line x1="109.3" y1="23.6" x2="104.2" y2="26.5"/><line x1="108.8" y1="22.0" x2="103.0" y2="22.0"/><line x1="109.3" y1="20.4" x2="104.2" y2="17.5"/><line x1="110.4" y1="19.3" x2="107.5" y2="14.2"/><line x1="112.0" y1="18.9" x2="112.0" y2="13.0"/><line x1="113.6" y1="19.3" x2="116.5" y2="14.2"/><line x1="114.7" y1="20.4" x2="119.8" y2="17.5"/></g><g fill="#d4917f"><circle cx="122.0" cy="24.7" r="1.1"/><circle cx="119.3" cy="29.3" r="1.1"/><circle cx="114.7" cy="32.0" r="1.1"/><circle cx="109.3" cy="32.0" r="1.1"/><circle cx="104.7" cy="29.3" r="1.1"/><circle cx="102.0" cy="24.7" r="1.1"/><circle cx="102.0" cy="19.3" r="1.1"/><circle cx="104.7" cy="14.7" r="1.1"/><circle cx="109.3" cy="12.0" r="1.1"/><circle cx="114.7" cy="12.0" r="1.1"/><circle cx="119.3" cy="14.7" r="1.1"/><circle cx="122.0" cy="19.3" r="1.1"/></g><g stroke="#f1e3c2" stroke-width="1.6" stroke-linecap="round"><line x1="66.5" y1="30.0" x2="71.0" y2="30.0"/><line x1="66.1" y1="31.2" x2="70.1" y2="33.5"/><line x1="65.2" y1="32.1" x2="67.5" y2="36.1"/><line x1="64.0" y1="32.5" x2="64.0" y2="37.0"/><line x1="62.8" y1="32.1" x2="60.5" y2="36.1"/><line x1="61.9" y1="31.2" x2="57.9" y2="33.5"/><line x1="61.5" y1="30.0" x2="57.0" y2="30.0"/><line x1="61.9" y1="28.8" x2="57.9" y2="26.5"/><line x1="62.8" y1="27.9" x2="60.5" y2="23.9"/><line x1="64.0" y1="27.6" x2="64.0" y2="23.0"/><line x1="65.2" y1="27.9" x2="67.5" y2="23.9"/><line x1="66.1" y1="28.8" x2="70.1" y2="26.5"/></g><g fill="#f1e3c2"><circle cx="71.8" cy="32.1" r="1.1"/><circle cx="69.7" cy="35.7" r="1.1"/><circle cx="66.1" cy="37.8" r="1.1"/><circle cx="61.9" cy="37.8" r="1.1"/><circle cx="58.3" cy="35.7" r="1.1"/><circle cx="56.2" cy="32.1" r="1.1"/><circle cx="56.2" cy="27.9" r="1.1"/><circle cx="58.3" cy="24.3" r="1.1"/><circle cx="61.9" cy="22.2" r="1.1"/><circle cx="66.1" cy="22.2" r="1.1"/><circle cx="69.7" cy="24.3" r="1.1"/><circle cx="71.8" cy="27.9" r="1.1"/></g>
+    <path d="M0 58 Q24 48 48 56 Q76 46 104 55 Q132 46 160 54 L160 100 L0 100 Z" fill="#2f4a3a"/>
+    <path d="M0 70 Q30 62 64 68 Q100 60 160 66 L160 100 L0 100 Z" fill="#243b2e"/>
+    <path d="M150 100 Q132 84 140 74 Q146 66 128 60" stroke="#6f86b8" stroke-width="3" fill="none"/>
+    <g fill="#f2c45a"><rect x="16" y="58" width="2" height="2"/><rect x="28" y="52" width="2" height="2"/><rect x="40" y="56" width="2" height="2"/><rect x="54" y="50" width="2" height="2"/><rect x="64" y="57" width="2" height="2"/><rect x="98" y="55" width="2" height="2"/><rect x="110" y="50" width="2" height="2"/><rect x="124" y="56" width="2" height="2"/><rect x="136" y="52" width="2" height="2"/><rect x="148" y="57" width="2" height="2"/></g>
+    <rect x="40" y="70" width="80" height="30" fill="#aaa194"/><rect x="80" y="70" width="40" height="30" fill="#9b9285"/>
+    <path d="M40 70 v-6 h8 v6 h8 v-6 h8 v6 h32 v-6 h8 v6 h8 v-6 h8 v6 Z" fill="#aaa194"/>
+    <path d="M42 66 Q80 74 118 66" stroke="#7d5030" stroke-width=".8" fill="none"/><path d="M42 67 L48 67 L45 72 Z" fill="#a8353a"/><path d="M50 67 L56 67 L53 72 Z" fill="#d9a43a"/><path d="M58 69 L64 69 L61 74 Z" fill="#f1e3c2"/><path d="M66 69 L72 69 L69 74 Z" fill="#a8353a"/><path d="M74 69 L80 69 L77 74 Z" fill="#d9a43a"/><path d="M82 69 L88 69 L85 74 Z" fill="#f1e3c2"/><path d="M90 69 L96 69 L93 74 Z" fill="#a8353a"/><path d="M98 69 L104 69 L101 74 Z" fill="#d9a43a"/><path d="M106 69 L112 69 L109 74 Z" fill="#f1e3c2"/><path d="M114 67 L120 67 L117 72 Z" fill="#a8353a"/>
+    <g transform="translate(64 34) scale(.32)">${ART.mouse}</g>
+    <path d="M73 47 L74.5 40 L80 44 L85.5 40 L87 47 Z" fill="#d9a43a"/>
+  </svg>`;
+  const STORY = [
+    { art: `<span>${art('mouse',72)}</span>${DREAM_BUBBLE}`, title: 'Meet Pip',
+      text: 'This is Pip. Pip is small, but Pip has a big dream.' },
+    { art: CASTLE_SCENE, title: 'The tallest tower',
+      text: 'Far away stands a castle with a tower so tall it touches the clouds. Pip wants to see the whole world from the very top.' },
+    { art: `<span>${art('bear',52)}</span><span>${art('dog',46)}</span><span>${art('cat',40)}</span><span>${art('mouse',30)}</span>`, title: 'The way up',
+      text: 'But the way up is full of cats, dogs and bigger beasts. Luckily, every animal is scared of someone. Can you help Pip find the way?' },
+  ];
+  // One line as you step onto each floor (its first level, by index). The floor's first room's drawing goes with it.
+  const FLOOR_LINES = {
+    100: 'The castle gate! It smells like cheese in here...',
+    200: 'Up the cellar stairs. Pip can hear music somewhere above.',
+    350: 'Halfway up the walls. The windows are getting smaller.',
+    500: 'These floors are tricky. Some tiles make animals turn!',
+    650: 'Pip can see the treetops from here.',
+    800: 'The royal rooms! Careful: someone has set mousetraps.',
+    950: "Out on the roof, wind in Pip's whiskers. Watch for trapdoors.",
+    1075: 'Just one more climb. The sky is right there.',
+  };
+  const floorCard = i => { const r = room(roomIndexOf(i)), a = AREAS[r.area];
+    return { art: `<span>${art('mouse',44)}</span><span>${icon('up',26)}</span><span>${icon(r.name,48)}</span>`, title: a.name === 'Cellars' ? 'The cellars' : a.name, text: FLOOR_LINES[i] }; };
   const INTRO = [
-    { art: `<span>${art('mouse',48)}</span><span>${icon('arrow',30)}</span><span>${holeArt(56)}</span>`, title: 'Help the mouse escape!',
-      text: 'Scare the mouse so it runs into the hole.' },
+    { art: `<span>${art('mouse',48)}</span><span>${icon('arrow',30)}</span><span>${holeArt(56)}</span>`, title: 'Help Pip escape!',
+      text: 'Scare Pip so they run into the hole.' },
     { art: `<div class="g-row">${scares('cat','mouse')}</div><div class="g-row">${scares('dog','cat')}</div><div class="g-row">${scares('bear','dog')}</div>`,
       title: 'Animals scare each other',
       text: 'Each animal scares just one other. A scared animal runs straight away, and it can scare the next animal on its way.' },
@@ -1161,15 +1227,15 @@ Promise.all([
     500: { art: `<span>${art('dog',44)}</span><span>${icon('arrow',26)}</span><span class="g-turn"><svg viewBox="0 0 24 24">${[2.4,7.6,12.8].map((y,k)=>`<path d="M4.5 ${y+6.4} L12 ${y} L19.5 ${y+6.4} L19.5 ${y+10.2} L12 ${y+3.8} L4.5 ${y+10.2} Z" opacity="${[1,.72,.45][k]}"/>`).join('')}</svg></span>`, title: 'New: turn tiles!',
            text: 'An animal that runs onto a turn tile turns and runs the way its arrows point. You can\'t put animals on them.' },
     800: { art: `<span>${art('mouse',44)}</span><span>${icon('arrow',26)}</span><span class="g-trap">${trapSvg('set')}</span>`, title: 'New: mousetraps!',
-           text: 'A mousetrap catches the mouse, but other animals can run over it safely. You can\'t put animals on traps.' },
+           text: 'A mousetrap catches Pip, but other animals can run over it safely. You can\'t put animals on traps.' },
     807: { art: `<span>${art('cat',40)}</span><span>${icon('arrow',22)}</span><span class="g-trap">${trapSvg('sprung')}</span><span>${art('mouse',40)}</span>`, title: 'Sprung traps are safe!',
-           text: 'When another animal runs over a trap, it snaps shut. After that, it\'s safe for the mouse.' },
+           text: 'When another animal runs over a trap, it snaps shut. After that, it\'s safe for Pip.' },
     950: { art: `<span>${art('mouse',40)}</span><span>${icon('arrow',22)}</span><span class="g-door">${trapdoorSvg()}</span><span class="g-door">${trapdoorSvg()}</span><span>${icon('arrow',22)}</span>`, title: 'New: trapdoors!',
            text: 'Trapdoors come in pairs. An animal that runs onto one drops through and comes out of the other, still running the same way. You can\'t put animals on trapdoors.' },
   };
   // The finale: clearing the Tower top, the top of the castle. A card says so, and that more is on the way beyond the castle (Matt).
-  const FINALE_CARD = { art: `<span>${art('mouse',48)}</span><span>${icon('crown',40)}</span><span>${icon('door',44)}</span>`, title: 'You reached the top of the castle!',
-    text: 'You helped the mouse all the way up, room by room, to the very top. Well done! But the door up here leads beyond the castle, and more adventures are on the way.' };
+  const FINALE_CARD = { art: `${KINGDOM_SCENE}`, title: 'Pip made it to the top!',
+    text: 'From the top of the tower, Pip can see the whole kingdom: forests, rivers and hills, all the way to the sea. The dream came true, thanks to you! And a door up here leads beyond the castle, to more adventures.' };
   function showGuide(cards, done) {
     let k = 0;
     const close = () => { $('guide').classList.remove('show'); if (done) done(); };
@@ -1177,7 +1243,7 @@ Promise.all([
       const c = cards[k];
       $('guideArt').innerHTML = c.art; $('guideTitle').textContent = c.title; $('guideText').textContent = c.text;
       $('guideDots').innerHTML = cards.length > 1 ? cards.map((_, j) => `<b class="${j === k ? 'on' : ''}"></b>`).join('') : '';
-      $('guideNext').textContent = k < cards.length - 1 ? 'Next' : (cards === INTRO ? "Let's play!" : 'Got it');
+      $('guideNext').textContent = k < cards.length - 1 ? 'Next' : (cards.includes(INTRO[0]) ? "Let's play!" : 'Got it');
       $('guideSkip').hidden = cards.length < 2 || k === cards.length - 1;
     };
     $('guideNext').onclick = () => { if (k < cards.length - 1) { k++; draw(); } else close(); };
@@ -1189,16 +1255,31 @@ Promise.all([
   // opening its last level (1100) shows it again (Matt's review of #66).
   function showNewCard(i) {
     const top = ROOMS.length - 1;
-    if (NEW_CARDS[i]) showGuide([NEW_CARDS[i]]);
-    else if (i === CHEESE_FROM) showGuide([CHEESE_CARD], () => { if (!store.get('cm_gift', false)) { store.set('cm_gift', true); addCheese(CHEESE_GIFT); } });
+    // level 1: the story, then how to play (also the very first time); a floor's first level: its line first
+    if (i === 0) return showGuide(STORY.concat(INTRO), () => store.set('cm_intro', true));
+    const lead = FLOOR_LINES[i] ? [floorCard(i)] : [];
+    if (NEW_CARDS[i]) showGuide(lead.concat(NEW_CARDS[i]));
+    else if (i === CHEESE_FROM) showGuide(lead.concat(CHEESE_CARD), () => { if (!store.get('cm_gift', false)) { store.set('cm_gift', true); addCheese(CHEESE_GIFT); } });
     else if (STANDOFF_AT !== null && i === STANDOFF_AT) showGuide([STANDOFF_CARD]);
     else if (!DEMO && i === room(top).end - 1 && roomCleared(top)) showGuide([FINALE_CARD]);
+    else if (lead.length) showGuide(lead);
   }
 
   // The level's name above the board: the crown on a boss or the flame on an extra-hard level before it, a tick after it once solved.
   function levelTitle() {
     const h = $('lvlName'); h.innerHTML = (isBoss(li) ? icon('crown', 20) : isHard(li) ? icon('flame', 20) : '') + '<span></span>' + (isDone(li) ? '<span class="tick">✓</span>' : '');
     h.querySelector('span').textContent = L.name;
+  }
+  // The room bar under the header: one segment per level in the room, filled up to where you are (your place in the
+  // room, not levels solved, since developer mode can skip around), with a crown at the end of a room that ends in a
+  // boss and a door otherwise. "Boss next!" on the level before a boss. Clearing a room fills it with a shine.
+  function renderRoomBar(full) {
+    const r = room(roomIndexOf(li)), n = r.end - r.start, at = li - r.start, boss = isBoss(r.end - 1);
+    let h = '<span class="rb-track">';
+    for (let k = 0; k < n; k++) h += `<b class="${full || k < at ? 'on' : k === at ? 'cur' : ''}"></b>`;
+    h += '</span>' + (boss && at === n - 2 && !full ? '<span class="rb-next">Boss next!</span>' : '');
+    h += `<span class="rb-end${boss ? ' boss' : ''}">${icon(boss ? 'crown' : 'door', 16)}</span>`;
+    const bar = $('roomBar'); bar.innerHTML = h; bar.classList.toggle('full', !!full);
   }
   function load(i, quiet){   // quiet: don't show the level's card (the map is about to open over it)
     if(!isOpen(i)) i=unlockedUpTo();
@@ -1210,10 +1291,10 @@ Promise.all([
     const boss = isBoss(li);
     const areaName = AREAS[areaOf(li)].name;
     $('tip').textContent = L.tip || (isHard(li) ? `Extra hard: one of the toughest puzzles ${areaName === 'Outside' ? 'outside the castle' : (areaName === 'Cellars' ? 'in the cellars' : 'on the ' + areaName.toLowerCase())}.` : boss ? `Boss level: the toughest puzzle ${areaName === 'Outside' ? 'outside the castle' : (areaName === 'Cellars' ? 'in the cellars' : 'on the ' + areaName.toLowerCase())}.`
-      : L.inv.length>1 ? `Place your ${L.inv.length} animals, then press Go.` : 'Get the mouse into the hole.');
+      : L.inv.length>1 ? `Place your ${L.inv.length} animals, then press Go.` : 'Get Pip into the hole.');
     $('tip').classList.toggle('boss', boss); $('tip').classList.remove('hinting');
     { const j = hints.h.map((n, k) => n > 0 && !hints.c[k] ? k : -1).filter(k => k >= 0).pop(); if (j !== undefined) { $('tip').textContent = `Hint: ${hintText(j, hints.h[j])}`; $('tip').classList.add('hinting'); } }
-    showCheese();
+    showCheese(); renderRoomBar();
     renderDots(); buildBoard(); renderTray(); renderAnimals(); updateButtons();
     if (!quiet) showNewCard(li);
   }
@@ -1464,11 +1545,11 @@ Promise.all([
         const next = room(rIdx+1), top = rIdx === ROOMS.length - 1;
         $('winTitle').textContent = isBoss(li) ? `Boss beaten! ${room(rIdx).name} cleared!` : `${room(rIdx).name} cleared!`;
         $('winText').textContent = (DEMO && last ? 'The door is open.' : top ? 'The door beyond the castle is open.' : `The door to the ${next.name} is open.`) + cheeseLine + (last && !DEMO ? ' More puzzles are on the way.' : '');
-        confetti(); Sound.cheer();
+        confetti(); Sound.cheer(); renderRoomBar(true);
         if (top && !DEMO) setTimeout(() => showGuide([FINALE_CARD]), 1200);
       } else {
         Sound.win();
-        $('winTitle').textContent = last ? 'Castle cleared!' : isBoss(li) ? 'Boss beaten!' : isHard(li) ? 'Extra hard, solved!' : 'Mouse escaped!';
+        $('winTitle').textContent = last ? 'Castle cleared!' : isBoss(li) ? 'Boss beaten!' : isHard(li) ? 'Extra hard, solved!' : 'Pip escaped!';
         $('winText').textContent = (last ? 'You finished every level. More puzzles are on the way.' : `Level ${li+1} solved.`) + cheeseLine;
       }
       $('nextBtn').textContent = last ? 'Play again' : 'Next level';
@@ -1476,10 +1557,10 @@ Promise.all([
     } else {
       mode='failed'; Sound.fail();
       const last=(res.bumps||[])[res.frames.length-1]||[];
-      toast(res.caught ? 'The mouse got caught!'
+      toast(res.caught ? 'Pip got caught!'
           : res.loop ? 'The animals are stuck going back and forth.'
           : last.length ? 'Stuck! Two animals tried to move into the same square.'
-          : 'The mouse is still in the castle.');
+          : 'Pip is still in the castle.');
       backTimer=setTimeout(()=>{ if(mode==='failed') backToStart(); }, last.length || res.caught ? 2600 : 1400);
     }
     updateButtons();
@@ -1823,8 +1904,6 @@ Promise.all([
   }
 
   load(li);
-  // First time playing: the how-to-play cards before level 1
-  if (!store.get('cm_intro', false) && doneCount() === 0) showGuide(INTRO, () => store.set('cm_intro', true));
   checkDevLink();
   window.addEventListener('hashchange', checkDevLink);
 })(); }).catch(e => {

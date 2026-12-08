@@ -34,7 +34,7 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     for (let k = 1; await p.$('#guide.show') && k < 10; k++) { await check(p, `intro-${k}`, w, h); await p.click('#guideNext'); await p.waitForTimeout(350); }
     for (const n of levels) {
       await openLevel(p, base, n, { showCards: true });
-      if (await p.$('#guide.show')) { await check(p, `card-${n}`, w, h); await p.click('#guideNext'); await p.waitForTimeout(400); }
+      for (let k = 1; await p.$('#guide.show') && k < 12; k++) { await check(p, k > 1 ? `card-${n}-${k}` : `card-${n}`, w, h); await p.click('#guideNext'); await p.waitForTimeout(400); }
       await check(p, `level-${n}`, w, h);
     }
     // The floor map, opened from the Level button, then the castle view (Castle button).
