@@ -33,8 +33,8 @@ public final class ChainBuilder {
     /** Builds one candidate level for the recipe, or returns null if this attempt got stuck. */
     static Level build(Recipe recipe, LevelGenerator.Rng rng, String name) {
         List<Step> plan = plan(recipe, rng);
-        if (plan == null) {
-            return null;
+        if (plan == null || plan.isEmpty()) {
+            return null;   // empty: a recipe with no chain animals (the mouse-and-cats levels 801-802, which MousetrapLevels makes)
         }
         Draft d = new Draft(recipe.size);
         boolean wrap = recipe.wrapAround;

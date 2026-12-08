@@ -99,6 +99,9 @@ public final class BuilderSeeds {
         int missing = 0;
         for (int n = 61; n <= to; n++) {   // the builder test's recipes start at 61
             Recipe recipe = Recipe.forLevel(n);
+            if (RoyalFloorRecipes.TRAP_INTRO.containsKey(n)) {   // made by MousetrapLevels, not the builder
+                continue;
+            }
             if (!seen.add(recipe.key()) || n < from || load(file).containsKey(recipe.key())) {
                 continue;
             }
