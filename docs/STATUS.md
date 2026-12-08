@@ -62,6 +62,17 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   keys keep the old name, so nobody loses progress.
 - `tools/screens/names.js` works again: it used level 937 for the flame icon, which lost its flame when the castle
   was rebuilt. It now takes the first flame level from `hard-levels.json`, so it can't go stale.
+- **Map tiles, Skip and the board** (8 December 2026):
+  - On small phones the shortest room tiles on the floor maps cut off their count and their icon (the Gate, Moat
+    bridge, Gallery, Secret passage, Trophy room and Guest bedrooms). A tile now measures itself: a bit short, its
+    icon gets smaller; very short, the icon goes beside the name (and leaves room for a boss crown). The Secret
+    passage and Trophy room tiles are a little bigger on their maps.
+  - `tools/screens/fit.js` now fails when any text or icon is clipped by its box, or a boss crown covers a tile's
+    icon or name, on every level screen, card and map, including all nine floors' maps. It checks the iPhone sizes
+    375x667, 390x844 and 430x932 too, besides 360x640 and 390x664. Run on main before this fix, it flagged 12 screens.
+  - Skip is a real button beside Next on the card decks, so a returning player can close level 1's seven cards at once.
+  - The board is as big as before the room bar on every screen size: on short screens the bar sits in the spacing
+    around it, the food-chain row is 6px slimmer and the top padding 4px less (the board's size now counts margins).
 - **The story and the room bar** (Matt approved the art and wording, 8 December 2026):
   - **Opening cards:** three cards about Pip's dream ("This is Pip. Pip is small, but Pip has a big dream." and two
     more, `STORY` in `js/game.js`) come before the how-to-play cards at level 1, every time level 1 opens (one deck of

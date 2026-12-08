@@ -1,10 +1,11 @@
 // Checks that the game fits a phone without scrolling: the level screen (header, tip, board, tray and the
-// Hint, Reset and Go buttons), the floor-map pop-up (its bottom buttons) and a card, at 390×664 (an iPhone
-// browser) and 360×640. Takes a screenshot of each and fails if anything needs scrolling.
+// Hint, Reset and Go buttons), the floor-map pop-ups (its bottom buttons, and all nine floors' maps) and the cards,
+// at 390×664 (an iPhone browser), 360×640 and the iPhone screens 375×667, 390×844 and 430×932. Takes a screenshot of
+// each and fails if anything needs scrolling, or if any text or icon is clipped by the box around it.
 // Usage: node tools/screens/fit.js [level ...]    (images go to tools/screens/out/fit-<w>x<h>-*.png)
 // Build the site first: mvn -q package -DskipTests -pl web -am
 const fs = require('fs'), path = require('path'), { serve, browser, openLevel } = require('./common');
-const SIZES = [[390, 664], [360, 640]];
+const SIZES = [[390, 664], [360, 640], [375, 667], [390, 844], [430, 932]];
 // A spread of boards: small early ones, 10×10 with a long name and tip, a boss, a moving level, a card.
 const LEVELS = process.argv.slice(2).map(Number).filter(Boolean);
 const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
@@ -19,13 +20,37 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     const ctl = document.querySelector('.controls:not(.replay-controls)'), btn = ctl ? Math.max(0, ctl.getBoundingClientRect().bottom - innerHeight) : 0;
     return { page, wide, card: Math.max(0, Math.round(card)), btn: Math.round(btn) };
   });
+  // Text or an icon cut off by its box: an element that hides its overflow (on the level screen or a pop-up that's
+  // showing) whose content runs past it, or a word, icon or count poking out of it. Drawings that are cropped on
+  // purpose are left out: the board and its pieces, the room drawings and the castle's scenery.
+  const clipped = p => p.evaluate(() => {
+    const scope = [document.querySelector('.app'), ...document.querySelectorAll('.overlay.show .card')].filter(Boolean);
+    const DECOR = '.board, .board *, .room-body, .room-body *, .fog, .confetti, .confetti *, .plan .corridors, .plan .castle-wall, .plan .moat, svg *';
+    const shown = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+    const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : '')) + (e.textContent.trim() ? ` "${e.textContent.trim().slice(0, 24)}"` : '');
+    const out = [];
+    for (const root of scope) for (const e of [root, ...root.querySelectorAll('*')]) {
+      if (e.matches(DECOR) || !shown(e)) continue;
+      const cs = getComputedStyle(e); if (!/hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
+      const tooTall = /hidden|clip/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 1, tooWide = /hidden|clip/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1;
+      const r = e.getBoundingClientRect();
+      const poking = [...e.querySelectorAll('b, small, span, svg, img')].filter(c => !c.matches(DECOR) && shown(c) && (c.textContent.trim() || c.tagName === 'svg' || c.tagName === 'IMG'))
+        .filter(c => { const q = c.getBoundingClientRect(); return q.top < r.top - 1 || q.bottom > r.bottom + 1 || q.left < r.left - 1 || q.right > r.right + 1; });
+      if (tooTall || tooWide || poking.length) out.push(name(e) + (poking.length ? ': ' + poking.slice(0, 2).map(name).join(', ') : tooTall ? ': too tall' : ': too wide'));
+    }
+    // a badge in a map tile's corner (the boss crown) must not sit on the tile's icon or name
+    const hit = (x, y) => x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1;
+    for (const t of document.querySelectorAll('.overlay.show .plan-room')) { const c = t.querySelector('.crown'); if (!c) continue;
+      const cr = c.getBoundingClientRect(); for (const e of t.querySelectorAll('.pr-ic svg, b')) if (shown(e) && hit(cr, e.getBoundingClientRect())) out.push(name(t) + ': the crown covers ' + name(e)); }
+    return [...new Set(out)];
+  });
   const check = async (p, what, w, h) => {
     const o = await overflow(p), name = `fit-${w}x${h}-${what}.png`;
     await p.screenshot({ path: path.join(out, name) });
     // behind a pop-up only the pop-up itself counts
-    const worst = what.startsWith('level') ? Math.max(o.page, o.wide, o.btn) : Math.max(o.wide, o.card);
-    console.log(`${w}x${h} ${what.padEnd(14)} ${worst ? 'NEEDS SCROLLING ' + JSON.stringify(o) : 'fits'}`);
-    if (worst) bad.push(`${w}x${h} ${what}`);
+    const worst = what.startsWith('level') ? Math.max(o.page, o.wide, o.btn) : Math.max(o.wide, o.card), cut = await clipped(p);
+    console.log(`${w}x${h} ${what.padEnd(14)} ${worst ? 'NEEDS SCROLLING ' + JSON.stringify(o) : cut.length ? 'CLIPPED ' + cut.join('; ') : 'fits'}`);
+    if (worst || cut.length) bad.push(`${w}x${h} ${what}`);
   };
   for (const [w, h] of SIZES) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -43,6 +68,12 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     await p.click('#lvlBtn'); await p.waitForTimeout(800); await check(p, 'map-room', w, h);
     await p.click('#pickBack'); await p.waitForTimeout(600); await check(p, 'map-floor', w, h);
     await p.click('#pickCastle'); await p.waitForTimeout(600); await check(p, 'map-castle', w, h);
+    // All nine floors' maps with every room reached (from level 1100), so every tile shows its icon, name and count.
+    for (let a = 0; a <= 8; a++) {
+      await openLevel(p, base, 1100); await p.click('#lvlBtn'); await p.waitForTimeout(700);
+      if (await p.$('#pickCastle:not([hidden])')) { await p.click('#pickCastle'); await p.waitForTimeout(600); }
+      await p.click(`.castle-cut [data-a="${a}"]`); await p.waitForTimeout(700); await check(p, `map-floor-${a}`, w, h);
+    }
     // The tester link: the rest of the castle says "Coming soon".
     await p.evaluate(() => localStorage.clear()); await p.goto(base + '?demo'); await p.waitForTimeout(1200);
     if (await p.$('#guide.show')) { await p.click('#guideSkip'); await p.waitForTimeout(400); }
@@ -53,6 +84,6 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     await p.close();
   }
   await b.close(); srv.close();
-  if (bad.length) { console.log(`\n${bad.length} screen(s) need scrolling: ${bad.join(', ')}`); process.exit(1); }
+  if (bad.length) { console.log(`\n${bad.length} screen(s) need scrolling or clip something: ${bad.join(', ')}`); process.exit(1); }
   console.log('\nEverything fits.');
 })();
