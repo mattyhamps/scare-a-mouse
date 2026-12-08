@@ -10,7 +10,7 @@ public final class TowerRecipes {
     }
 
 
-    /** The first trapdoor level, made by hand like level 1 (Matt): TrapdoorLab.intro, through LevelsCli make. */
+    /** The first trapdoor level, made by hand like level 1 (Matt): TrapdoorLevels.intro, through LevelsCli make. */
     public static final int TRAPDOOR_INTRO = 951;
 
     /**
@@ -18,7 +18,7 @@ public final class TowerRecipes {
      * Belfry (1026-1050) and Crown vault (1051-1075, the floor's boss at 1075), then the Tower top (1076-1100), the
      * finale, the hardest room, with walls again (about 1 level in 5, Matt) and the castle's last boss at 1100.
      * The floor's rooms have 25 levels each so every room ends on a 5 or a 0 (Matt).
-     * Trapdoors come in at 951 (made by hand, TrapdoorLab.intro: no recipe here), then five easy levels to learn
+     * Trapdoors come in at 951 (made by hand, TrapdoorLevels.intro: no recipe here), then five easy levels to learn
      * them (952-956, lessons). No walls on this floor (Matt) until the Tower top.
      * Rebuilt for variety (Matt, 6 December 2026): 957-1100 are the Royal floor's recipes one floor up (962-1100 take
      * 812-950; 957-961 take 817, 819, 820, 822 and 824), without their walls before the Tower top, with trapdoors in

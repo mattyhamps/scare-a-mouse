@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Every mousetrap does real work: the intended run needs it, or taking it away lets at least 10 other answers win
- * ({@link TrapLab#trapsDoTheirJob}; Matt, 6 December 2026). The lessons 801-811 only show the trap. The floors built
+ * ({@link MousetrapLevels#trapsDoTheirJob}; Matt, 6 December 2026). The lessons 801-811 only show the trap. The floors built
  * with this rule: the Royal floor (812-950), the Towers and Tower top (957-1100).
  */
 class TrapsMatterTest {
@@ -25,7 +25,7 @@ class TrapsMatterTest {
         for (int[] range : RANGES) {
             for (int n = range[0]; n <= range[1]; n++) {
                 Level l = levels.get(n - 1);
-                if (!l.traps.isEmpty() && !TrapLab.trapsDoTheirJob(l, Recipe.forLevel(n).springTraps)) {
+                if (!l.traps.isEmpty() && !MousetrapLevels.trapsDoTheirJob(l, Recipe.forLevel(n).springTraps)) {
                     idle.add(n);
                 }
             }

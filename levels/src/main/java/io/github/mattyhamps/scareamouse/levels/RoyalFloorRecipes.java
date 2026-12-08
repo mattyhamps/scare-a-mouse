@@ -9,7 +9,7 @@ final class RoyalFloorRecipes {
     private RoyalFloorRecipes() {
     }
 
-    /** The mouse-and-cats levels that open the Royal floor: {cats on the board, traps, cats in your hand}. Built by TrapLab.catsOnly. */
+    /** The mouse-and-cats levels that open the Royal floor: {cats on the board, traps, cats in your hand}. Built by MousetrapLevels.catsOnly. */
     static final java.util.Map<Integer, int[]> TRAP_INTRO = new java.util.HashMap<>();
     static {
         TRAP_INTRO.put(801, new int[] {2, 1, 1});
@@ -34,7 +34,7 @@ final class RoyalFloorRecipes {
         Trick plain = Trick.PLAIN;
         switch (n) {
             // 801-811: learning mousetraps (unchanged; lessons, so the variety rules leave them out): only the mouse and
-            // cats (TrapLab.catsOnly builds 801-802), steering around traps, then the second card and traps to spring
+            // cats (MousetrapLevels.catsOnly builds 801-802), steering around traps, then the second card and traps to spring
             case 801: return new Recipe(Animal.CAT, 0, false, "New: mousetraps!", plain).withLesson();
             case 802: return new Recipe(Animal.CAT, 0, false, "", plain).withCatches(1).withLesson();
             case 803: return new Recipe(Animal.BEAR, 0, false, "", plain).withMoves(Move.CATCH).withTraps(1, 1).withLesson();

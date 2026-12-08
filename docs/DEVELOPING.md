@@ -153,7 +153,7 @@ around them (this needs a recipe that has a few other solutions to close off, li
 one CATCH or STOP, or a lane blocker). `withSpringTraps(n)`: a trap goes on the intended mouse's way and
 you get one more animal, which has to go where the chain scares it across the trap first. On the board a
 trap is a snap trap with a big wedge of cheese; when it springs it snaps with stars, and a sprung one is
-faded with no cheese. A caught mouse gets the bar on its tail and "The mouse got caught!". `TrapLab`
+faded with no cheese. A caught mouse gets the bar on its tail and "The mouse got caught!". `MousetrapLevels`
 builds twelve test levels (801–812: two with only the mouse and cats, then steer-around, then spring) into `web/src/main/webapp/trap-lab.json`; add `?lab=trap-lab` to the
 address to play them.
 
@@ -166,9 +166,9 @@ grows back out of the other. On the board a trapdoor is an open wooden hatch wit
 A recipe asks for one with `withTrapdoors(1)`: the first trapdoor goes on a runner's path and its partner
 somewhere with room to run on, and the next link (or the mouse) waits along the stretch after it; the level
 maker throws away any level that wins without the trapdoors. Level 951 is made by hand like level 1
-(`TrapdoorLab.intro`, through `LevelsCli make 951`): one cat, and the trapdoors take the mouse under a
+(`TrapdoorLevels.intro`, through `LevelsCli make 951`): one cat, and the trapdoors take the mouse under a
 mousetrap. The checker skips its clutter rule for it (`LevelRules.teaching`), since the trap is there to show
-the idea. `TrapdoorLab` builds eleven test levels (951–961) into `web/src/main/webapp/trapdoor-lab.json`; add
+the idea. `TrapdoorLevels` builds eleven test levels (951–961) into `web/src/main/webapp/trapdoor-lab.json`; add
 `?lab=trapdoor-lab` to the address to play them.
 
 **Techniques for the harder castle** (`docs/HARDER_CASTLE.md`). Recipes can also ask for:

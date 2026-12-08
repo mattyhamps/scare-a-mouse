@@ -12,8 +12,8 @@ import java.util.List;
  * new kind of puzzle, with a time limit, and reports how long it took, its {@link Difficulty} score and the
  * techniques its solution uses. Nothing is saved. {@code LevelsCli trial [--timeout SEC] [--only TEXT]}.
  */
-final class DryRun {
-    private DryRun() {
+final class TrialCommand {
+    private TrialCommand() {
     }
 
     /** One kind of puzzle to try: a recipe, and (for the new techniques) which technique the level must use. */

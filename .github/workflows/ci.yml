@@ -61,7 +61,7 @@ jobs:
           changed=$(git diff --name-only "$base"...HEAD 2>/dev/null || git diff --name-only HEAD~1)
           echo "$changed"
           builder=false; frontier=false
-          if echo "$changed" | grep -E '^(engine/src/main/|levels/src/main/)' | grep -vE '/(Recipe|LevelsCli|Difficulty|TurnLab|Duplicates|BuilderSeeds|[A-Za-z]*Recipes|RecipeSteps|[A-Za-z]*Commands?)\.java$' | grep -q . \
+          if echo "$changed" | grep -E '^(engine/src/main/|levels/src/main/)' | grep -vE '/(Recipe|LevelsCli|Difficulty|Duplicates|BuilderSeeds|[A-Za-z]*Recipes|RecipeSteps|[A-Za-z]*Commands?)\.java$' | grep -q . \
              || echo "$changed" | grep -qE '/ChainBuilderTest\.java$'; then
             builder=true
           fi

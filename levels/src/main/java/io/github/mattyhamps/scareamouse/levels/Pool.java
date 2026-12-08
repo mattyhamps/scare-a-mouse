@@ -103,7 +103,7 @@ final class Pool {
                         per - out.size(), budget, l -> fits(l, r, slot)
                                 && java.util.Collections.disjoint(Techniques.forRules(Techniques.of(l), slot).tags, usedUp)
                                 && Duplicates.twin(levels, l, slot) <= 0
-                                && (l.traps.isEmpty() || TrapLab.trapsDoTheirJob(l, r.springTraps)));   // every trap matters
+                                && (l.traps.isEmpty() || MousetrapLevels.trapsDoTheirJob(l, r.springTraps)));   // every trap matters
                 for (ChainBuilder.Built b : found) {
                     out.add(b.level);
                     seeds.append(b.replaySeed).append(' ').append(b.replayTries).append(' ').append(step).append('\n');

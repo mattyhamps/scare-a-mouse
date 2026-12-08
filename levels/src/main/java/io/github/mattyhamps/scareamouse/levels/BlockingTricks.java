@@ -21,7 +21,7 @@ final class BlockingTricks {
      * right past it, and adds the animal you place to start that runner. The blocker is moved by a board
      * runner (not by your animal directly), so there's only one right square for your new animal.
      */
-    static boolean addLaneBlocker(Draft d, LevelGenerator.Rng rng, boolean wrap, Animal[] blockerTypes) {
+    static boolean addLaneBlocker(Draft d, Rng rng, boolean wrap, Animal[] blockerTypes) {
         // Where the mouse starts its run to the hole, and which way the hole is.
         int px;
         int py;
@@ -99,7 +99,7 @@ final class BlockingTricks {
      * STOP: a chain runner gets a "spoiler" beside the rest of its path (an animal it scares, which would
      * run off and ruin the level), and you place an animal in the runner's path to halt it before that.
      */
-    static boolean addStop(Draft d, LevelGenerator.Rng rng, boolean wall) {
+    static boolean addStop(Draft d, Rng rng, boolean wall) {
         List<int[]> options = new ArrayList<>(); // {chain idx, k, side x, side y, j}
         java.util.Map<Integer, List<int[]>> paths = new java.util.HashMap<>();
         for (int idx : d.chain) {
@@ -176,7 +176,7 @@ final class BlockingTricks {
      * bolt and ruin the run. You place an animal it fears on another side of it, with its way out blocked, so it
      * waits; when the runner passes it's touched by two animals it fears, freezes, and never moves.
      */
-    static boolean addPin(Draft d, LevelGenerator.Rng rng) {
+    static boolean addPin(Draft d, Rng rng) {
         List<int[]> options = new ArrayList<>(); // {chain idx, j, side x, side y, pin dir x, pin dir y}
         java.util.Map<Integer, List<int[]>> paths = new java.util.HashMap<>();
         for (int idx : d.chain) {
@@ -241,7 +241,7 @@ final class BlockingTricks {
      * the board, so it runs off at once and reaches a square on the runner's way on the same step as the runner:
      * neither can move into it (rule 4), so the runner stops before the spoiler.
      */
-    static boolean addStandoff(Draft d, LevelGenerator.Rng rng) {
+    static boolean addStandoff(Draft d, Rng rng) {
         SimResult r = Simulator.record(d.level(), d.placed);
         List<int[]> options = new ArrayList<>(); // {chain idx, step k, ux, uy, j, side x, side y}
         java.util.Map<Integer, List<int[]>> paths = new java.util.HashMap<>();

@@ -15,12 +15,12 @@ import java.util.List;
 
 /**
  * Test levels for mousetraps, to try in the game with ?lab before the real levels are made.
- * Usage: TrapLab out.json firstSlot secondsPerLevel [intro]
+ * Usage: MousetrapLevels out.json firstSlot secondsPerLevel [intro]
  * The first two have only the mouse and cats, with a trap between the mouse and the hole; the next ones have a trap on the mouse's
  * way and one more animal for you to send over it first; the last mix both.
  */
-public final class TrapLab {
-    private TrapLab() {
+public final class MousetrapLevels {
+    private MousetrapLevels() {
     }
 
     public static void main(String[] args) throws Exception {
@@ -59,7 +59,7 @@ public final class TrapLab {
             new Recipe(Animal.BEAR, 0, false, "", plain).withMoves(catchIt).withSpringTraps(1).withTraps(0, 1),
             new Recipe(Animal.ELEPHANT, 0, false, "", Recipe.Trick.WAITING_RUNNER).withSpringTraps(1).withTraps(0, 2),
         };
-        boolean introOnly = args.length > 3 && args[3].equals("intro");   // TrapLab out.json 801 30 intro: just the first two
+        boolean introOnly = args.length > 3 && args[3].equals("intro");   // MousetrapLevels out.json 801 30 intro: just the first two
         for (int k = 0; k < (introOnly ? 0 : plan.length); k++) {
             Recipe r = plan[k].withSize(10);
             String name = "Test " + (first + intro.length + k);

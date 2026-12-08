@@ -132,7 +132,7 @@ class ChainBuilderTest {
         // the level quickly. If it doesn't, the mechanics changed since: then search as below.
         BuilderSeeds.Seed saved = SAVED.get(recipe.key());
         if (saved != null) {
-            LevelGenerator.Rng rng = new LevelGenerator.Rng(saved.seed);
+            Rng rng = new Rng(saved.seed);
             for (int attempt = 0; attempt < saved.tries && found == null; attempt++) {
                 Level candidate = ChainBuilder.candidate(recipe, rng, "test");
                 if (candidate != null && LevelChecker.check(candidate, recipe.rules()) != null && recipe.shows(candidate)) {
@@ -145,7 +145,7 @@ class ChainBuilderTest {
         // for the rarer recipes, such as an already-moving chain with a swerve and a stop.)
         long deadline = System.currentTimeMillis() + TIME_PER_RECIPE_MS;
         for (int k = KNOWN_SEEDS.containsKey(n) ? -1 : 0; found == null && System.currentTimeMillis() < deadline; k++) {
-            LevelGenerator.Rng rng = new LevelGenerator.Rng(k < 0 ? KNOWN_SEEDS.get(n) : n * 31L + k * 7919L);
+            Rng rng = new Rng(k < 0 ? KNOWN_SEEDS.get(n) : n * 31L + k * 7919L);
             for (int attempt = 0; attempt < ATTEMPTS_PER_SEED && found == null; attempt++) {
                 Level candidate = ChainBuilder.candidate(recipe, rng, "test");
                 if (candidate != null && LevelChecker.check(candidate, recipe.rules()) != null && recipe.shows(candidate)) {

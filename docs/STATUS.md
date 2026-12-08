@@ -61,7 +61,7 @@ _Last updated: 7 December 2026._
    each pull request shows the byte-for-byte method check (`tools/refactor/check_moves.py`) and the same-output check
    (`tools/refactor/same_output.sh`). Next, one small pull request for names that still read unclearly, which also
    (Matt, 7 December 2026): looks into the 10 candidates that throw in `same_output.sh` (levels 801 and 802: their
-   mousetrap-intro recipes are built by `TrapLab`, and `ChainBuilder.build` fails on them with an empty list) and
+   mousetrap-intro recipes are built by `MousetrapLevels`, and `ChainBuilder.build` fails on them with an empty list) and
    makes them give up cleanly, or says why not, explaining the changed output; and corrects the docs that still say
    the builder test rebuilds identical levels from the saved seeds (it checks each recipe still builds a valid
    level; `same_output.sh` is the identical-output proof).
@@ -118,7 +118,7 @@ The steps are in CLAUDE.md ("Making levels"). What we learned building 101–110
   one per slot so every room rule holds. Pattern caps per floor can be raised a little if they block arranging.
 - **Fall back to simpler recipes** when a slot is slow (`Recipe.simpler`: no decoys, no turn tile, no walls, one
   fewer to place). Arrange records it in `data/recipe-steps.txt`; commit that with the levels.
-- **Every trap does real work.** A mousetrap must stop at least 10 other answers (`TrapLab.ANSWERS_STOPPED`,
+- **Every trap does real work.** A mousetrap must stop at least 10 other answers (`MousetrapLevels.ANSWERS_STOPPED`,
   `TrapsMatterTest`). Most 10x10 boards have only a few answers, so use spring traps (they always count) when a
   slot keeps failing.
 - **Bosses keep to one trick**, with 4 to place. Breathers stay easy (about 1 in 8–10), but late breathers can have

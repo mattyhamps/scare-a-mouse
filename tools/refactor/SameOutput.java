@@ -42,11 +42,11 @@ public final class SameOutput {
                 if (recipe == null || !seen.add(recipe.key())) {
                     continue;
                 }
-                LevelGenerator.Rng rng = new LevelGenerator.Rng(n * 1_000_003L);
+                Object rng = newRng(n * 1_000_003L);
                 for (int k = 0; k < per; k++) {
                     String line;
                     try {
-                        Level c = ChainBuilder.candidate(recipe, rng, "same-output");
+                        Level c = candidate(recipe, rng);
                         line = c == null ? "null" : Json.write(c.toJson());
                     } catch (RuntimeException e) {
                         line = "threw " + e;
@@ -54,6 +54,35 @@ public final class SameOutput {
                     out.println(n + " candidate " + k + " " + line);
                 }
             }
+        }
+    }
+
+    /** The builder's random source, found by name so this file compiles against versions where Rng lives elsewhere. */
+    private static Class<?> rngClass() throws ClassNotFoundException {
+        try {
+            return Class.forName("io.github.mattyhamps.scareamouse.levels.Rng");
+        } catch (ClassNotFoundException e) {
+            return Class.forName("io.github.mattyhamps.scareamouse.levels.LevelGenerator$Rng");   // before it had its own file
+        }
+    }
+
+    private static Object newRng(long seed) throws ReflectiveOperationException {
+        java.lang.reflect.Constructor<?> c = rngClass().getDeclaredConstructor(long.class);
+        c.setAccessible(true);
+        return c.newInstance(seed);
+    }
+
+    /** ChainBuilder.candidate(recipe, rng, name); a RuntimeException it throws is passed on as it is. */
+    private static Level candidate(Recipe recipe, Object rng) throws ReflectiveOperationException {
+        java.lang.reflect.Method m = ChainBuilder.class.getDeclaredMethod("candidate", Recipe.class, rngClass(), String.class);
+        m.setAccessible(true);
+        try {
+            return (Level) m.invoke(null, recipe, rng, "same-output");
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof RuntimeException) {
+                throw (RuntimeException) e.getCause();
+            }
+            throw e;
         }
     }
 

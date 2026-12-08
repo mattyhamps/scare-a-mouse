@@ -70,13 +70,13 @@ final class MakeCommand {
         String tip = LevelsCli.option(args, "--tip", adding ? "" : old.tip);
         long start = System.currentTimeMillis();
         if (n == TowerRecipes.TRAPDOOR_INTRO) {   // made by hand, like level 1: the trapdoors take the mouse under a mousetrap
-            save(levels, file, args, n, TrapdoorLab.intro(name, LevelsCli.option(args, "--tip", adding ? "New: trapdoors!" : old.tip)), start);
+            save(levels, file, args, n, TrapdoorLevels.intro(name, LevelsCli.option(args, "--tip", adding ? "New: trapdoors!" : old.tip)), start);
             return;
         }
         Recipe recipe = Recipe.forLevel(n);
         if (RoyalFloorRecipes.TRAP_INTRO.containsKey(n)) {   // the mouse-and-cats levels that bring in mousetraps
             String introTip = LevelsCli.option(args, "--tip", adding ? recipe.tip : old.tip);
-            Level level = TrapLab.catsOnly(new java.util.Random(seed), RoyalFloorRecipes.TRAP_INTRO.get(n)[0], RoyalFloorRecipes.TRAP_INTRO.get(n)[1],
+            Level level = MousetrapLevels.catsOnly(new java.util.Random(seed), RoyalFloorRecipes.TRAP_INTRO.get(n)[0], RoyalFloorRecipes.TRAP_INTRO.get(n)[1],
                     RoyalFloorRecipes.TRAP_INTRO.get(n)[2], (int) Math.min(timeout, 60), name, introTip);
             if (level == null) {
                 System.out.println("No level built. Try another --seed.");
@@ -161,7 +161,7 @@ final class MakeCommand {
                 l -> VarietyRules.repeatPenalty(l, before) + VarietyRules.likeness(l, before));   // and prefer the least alike
         // a trap level where a trap doesn't matter to the puzzle: try a few more seeds before giving up
         for (int k = 1; k <= 6 && built != null && !built.level.traps.isEmpty()
-                && !TrapLab.trapsDoTheirJob(built.level, recipe.springTraps); k++) {
+                && !MousetrapLevels.trapsDoTheirJob(built.level, recipe.springTraps); k++) {
             built = ChainBuilder.find(recipe, name, seed + k * 104729L, threads, want, timeout, recent);
         }
         if (built == null) {
@@ -169,7 +169,7 @@ final class MakeCommand {
             System.exit(2);
         }
         Level level = tipOverride == null ? built.level : built.level.withNameAndTip(name, tipOverride);
-        if (!level.traps.isEmpty() && !TrapLab.trapsDoTheirJob(level, recipe.springTraps)) {   // every trap has to matter
+        if (!level.traps.isEmpty() && !MousetrapLevels.trapsDoTheirJob(level, recipe.springTraps)) {   // every trap has to matter
             System.out.println("Built level " + n + " but a trap doesn't matter to the puzzle. Try another --seed.");
             System.exit(3);
         }
@@ -202,7 +202,7 @@ final class MakeCommand {
      * as long as the rest of the room still fits: not in the 3 levels after it if they ask for it, and within the room's
      * allowance counting every later recipe that asks for it.
      */
-    private static java.util.Set<Techniques.Tag> t(Level l) {
+    private static java.util.Set<Techniques.Tag> tags(Level l) {
         return Techniques.of(l).tags;
     }
 
@@ -254,7 +254,7 @@ final class MakeCommand {
             };
         }
         if (room == null) {
-            return l -> t(l).containsAll(wanted);
+            return l -> tags(l).containsAll(wanted);
         }
         List<Techniques.Tags> before = new ArrayList<>();
         for (int k = room.start; k < n && k <= levels.size(); k++) {

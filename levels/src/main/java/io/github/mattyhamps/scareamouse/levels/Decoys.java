@@ -19,7 +19,7 @@ final class Decoys {
      * DECOY START: an animal your first animal could set off too, with another beside its run so it looks like the
      * start of a chain. It plays no part in the solution, and starting it doesn't win.
      */
-    static boolean addDecoy(Draft d, LevelGenerator.Rng rng) {
+    static boolean addDecoy(Draft d, Rng rng) {
         Animal first = d.placed.isEmpty() ? null : d.placed.get(0).type;
         if (first == null || first == Animal.MOUSE) {
             return false;
@@ -61,7 +61,7 @@ final class Decoys {
      * RED HERRING: a board animal one of your animals could scare, near the action, so it looks as if it matters.
      * It plays no part in the solution (the checker allows it only on recipes that ask for it).
      */
-    static boolean addHerring(Draft d, LevelGenerator.Rng rng) {
+    static boolean addHerring(Draft d, Rng rng) {
         List<Animal> kinds = new ArrayList<>();
         for (Piece p : d.placed) {
             if (Draft.prey(p.type) != Animal.MOUSE) {

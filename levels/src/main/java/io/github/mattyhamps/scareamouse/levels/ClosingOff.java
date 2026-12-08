@@ -68,7 +68,7 @@ final class ClosingOff {
      * SPRING TRAPS: puts a trap on the mouse's way and gives you one more animal, which has to go where the
      * chain scares it across the trap before the mouse gets there (any other animal springs a trap safely).
      */
-    static Level addSpringer(Level level, LevelGenerator.Rng rng) {
+    static Level addSpringer(Level level, Rng rng) {
         List<List<SimResult.Snapshot>> f = Simulator.record(level, level.solution).frames;
         List<int[]> path = new ArrayList<>();   // squares the mouse runs onto in the intended run
         for (int k = 1; k < f.size(); k++) {
@@ -129,7 +129,7 @@ final class ClosingOff {
      * square that rules out the most of them, preferring squares their mice would run over (a trap there
      * catches the mouse) to squares where their animals would go (nothing can be placed on a trap). The
      * intended run must still win. {@link ChainBuilder#candidate} then keeps the level only if every trap does real work
-     * ({@link TrapLab#trapsDoTheirJob}).
+     * ({@link MousetrapLevels#trapsDoTheirJob}).
      */
     static Level closeOffWithTraps(Level level, int maxTraps) {
         int added = 0;
