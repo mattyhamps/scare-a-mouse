@@ -1,4 +1,4 @@
-# Getting Mouse in Hole into the App Store
+# Getting Pipsqueak into the App Store
 
 The castle is finished (levels 1–1100), and it's being made harder before launch (`docs/HARDER_CASTLE.md`,
 in its own pull requests). This file is the plan for shipping it as a phone app on **iPhone and Android**,
@@ -9,10 +9,11 @@ show screenshots of visual changes first, as usual.
 
 ## Decisions (Matt, November 2026)
 
-- **Name:** the game is called **Mouse in Hole** everywhere players see it (store listing, app name, title
-  bar, cards). The repo and the code keep the name Scare-a-Mouse. Keep "CastleMouse" and "Castle Mouse"
-  out of everything. The name could still change before launch (Matt, 7 December 2026): keep the
-  player-facing name in one place in the code, and decide the final name before creating the App Store record.
+- **Name (Matt, 8 December 2026):** the game is **Pipsqueak: Puzzle Game** where there's room (the store
+  listing, the page title) and **Pipsqueak** where space is tight (the app name under the phone icon, the
+  header, cards). The mouse is called Pip. The name lives in one place, the head of `index.html` (its title and
+  app title); `js/game.js` fills the header and the cards from it. The repo, the code and the saved-progress keys
+  keep the old name Scare-a-Mouse, so nobody loses progress. Keep "CastleMouse" and "Castle Mouse" out of everything.
 - **Who it's for:** puzzle fans aged about 15–45. Game text stays plain and friendly. It isn't made for
   young children, so it doesn't go in Apple's Kids category.
 - **Publisher:** Matt publishes as an individual, so his legal name shows as the seller. If the game takes
@@ -64,8 +65,7 @@ and the level stats.
 
 1. **Enroll in the Apple Developer Program as an individual** ($99/year): legal name, two-factor sign-in
    on the Apple Account, and a real street address (P.O. boxes aren't accepted at enrollment).
-2. **Decide the final name, then reserve it** in App Store Connect once approved (create the app record). The
-   name could still change until then; the record is where it gets fixed.
+2. **Reserve the name** "Pipsqueak: Puzzle Game" in App Store Connect once approved (create the app record).
 3. **Decide about the EU** before step 5. Selling there (purchases or ads) means Apple shows a contact
    address, phone and email on the EU store. A PO box is fine for the address. Otherwise, leave the EU
    out at launch.
@@ -79,8 +79,8 @@ and the level stats.
 
 ## Step 1: feel like a phone app (no Capacitor yet)
 
-1. **Rename to Mouse in Hole.** Do it in every place players see: the top bar, the page title, the
-   how-to-play cards, the win and finale text, the README's description, the tester link's thank-you
+1. **Rename the game** (done, now Pipsqueak). Do it in every place players see: the top bar, the page
+   title, the how-to-play cards, the win and finale text, the README's description, the tester link's thank-you
    screen.
 2. **The level screen fits a phone without scrolling.** That's the header, tip, board, animal tray and the
    Hint, Reset and Go buttons. Check at 390×664 (Matt's iPhone browser) and 360×640. Shrink the board
@@ -111,7 +111,7 @@ Check: before and after screenshots at both sizes (level screen, floor map, a ca
 1. **An iOS app with Capacitor** around the built site (`web/target/site`). All levels, art and sounds are
    bundled inside the app, and nothing is loaded from the website, so it works offline. Apple rejects
    apps that feel like a repackaged website (guideline 4.2). Use a neutral bundle ID, not tied to the game's
-   name, since the name could still change (Matt).
+   name (Matt), so a later rename never needs a new app.
 2. **Saved progress moves to native storage** (Capacitor Preferences): solved levels, hints and cheese.
    Browser storage can be wiped by iOS, and players will pay for cheese. On first launch, copy anything
    already in browser storage across.

@@ -1,6 +1,6 @@
-# Mouse in Hole
+# Pipsqueak: Puzzle Game
 
-A chain-reaction puzzle game. Every animal is scared of the next one up the food chain: the mouse of the cat, the
+A chain-reaction puzzle game about Pip, a little mouse with a big dream. Every animal is scared of the next one up the food chain: the mouse of the cat, the
 cat of the dog, then the bear, the lion and the elephant, and the elephant is scared of the mouse. Place a few
 animals, press Go, and watch them scare each other across the board until the mouse runs into its hole.
 

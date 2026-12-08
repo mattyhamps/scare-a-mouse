@@ -1,4 +1,4 @@
-# Developing Mouse in Hole
+# Developing Pipsqueak
 
 The reference for working on this repo: the full rules, the code layout, how levels are made and checked, and the
 level tools. The overview is in the [README](../README.md) and the design in [ARCHITECTURE.md](ARCHITECTURE.md).

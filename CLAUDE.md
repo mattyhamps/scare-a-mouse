@@ -10,7 +10,7 @@ into its hole. The levels climb a castle, floor by floor. Owner: Matt (GitHub `m
   a public showcase repo unchanged, so keep paths inside this repo out of them. The full rules, the code layout and
   how levels are made are in `docs/DEVELOPING.md`.
 - **Read `docs/STATUS.md` first**: where the project is right now and what's next. Update it in every PR.
-- The game ships to the App Store as **Mouse in Hole**: the plan and Matt's decisions are in `docs/APP_STORE.md`.
+- The game ships to the App Store as **Pipsqueak: Puzzle Game** (short form "Pipsqueak"; the mouse is Pip): the plan and Matt's decisions are in `docs/APP_STORE.md`.
 - Before launch the castle is being made harder and less repetitive: the plan is in `docs/HARDER_CASTLE.md`.
 
 ## How we work

@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 7 December 2026._
+_Last updated: 8 December 2026._
 
 ## Now
 
@@ -56,6 +56,10 @@ _Last updated: 7 December 2026._
   and three of them landed on the same machine, so it ran 11m40s against about 2m40s for the other two. New seeds take
   16, 60, 1 and 4 candidates (`LevelsCli seeds N N --replace --rounds 8`, new), and the test now warns about any recipe
   over two minutes of CPU time so the next slow seed shows up on the run page.
+- **The game is called Pipsqueak** (Matt, 8 December 2026): "Pipsqueak: Puzzle Game" in the page title and the
+  store, "Pipsqueak" in the header, the app name and the demo's thank-you card. The mouse is Pip. The name is in one
+  place, the head of `index.html`, and `js/game.js` fills the header and cards from it. The repo and the saved-progress
+  keys keep the old name, so nobody loses progress.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
@@ -70,7 +74,7 @@ _Last updated: 7 December 2026._
    ChainBuilder, Techniques, Recipe and LevelsCli (all done). Only moves, every random draw in the same order, and
    each pull request shows the byte-for-byte method check (`tools/refactor/check_moves.py`) and the same-output check
    (`tools/refactor/same_output.sh`). Then the renames pull request (done).
-2. **The App Store:** ship the castle as **Mouse in Hole**, iPhone first, then Android from the same Capacitor
+2. **The App Store:** ship the castle as **Pipsqueak: Puzzle Game**, iPhone first, then Android from the same Capacitor
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Next is
    step 2, Capacitor. Matt's to-do: enroll in the Apple Developer Program ($99 a year) and the other items listed
    there.
@@ -85,10 +89,11 @@ _Last updated: 7 December 2026._
 - **Story cards and the countdown bar** (decided by Matt, not built yet). Show Matt screenshots of the cards, the
   bar and the wording before building, and get his OK on all the story text (plain, friendly words for all ages).
   All art is drawn, no emoji.
-  - **Story: a dream of the view.** A little field mouse has always wanted to see the world from the castle's
-    highest tower, and every hole takes it a bit further. The finale card fits as it is, and "Beyond the castle"
-    becomes the mouse spotting the wider kingdom from the top.
-  - **Opening cards:** 2-3 short cards (one or two sentences each, with drawn art such as the mouse looking up at
+  - **Story: a dream of the view.** The mouse is called Pip: "Pip has always dreamed of seeing the world from the
+    top of the tower...", and every hole takes Pip a bit further. The finale card fits as it is (it can say Pip
+    once the opening cards introduce the name), and "Beyond the castle" becomes Pip spotting the wider kingdom from
+    the top.
+  - **Opening cards:** 2-3 short cards (one or two sentences each, with drawn art such as Pip looking up at
     the castle) before the how-to-play cards. Like other cards, they come back when level 1 is reopened, and the
     demo shows them.
   - **One line per floor:** a one-sentence story beat when entering each of the 9 floors. At 101 it leads into the
@@ -102,9 +107,8 @@ _Last updated: 7 December 2026._
   public. At launch: check that no secret was ever committed, make this repo private, create a public showcase repo
   (README, GIFs, the write-ups, a few chosen code files such as the simulator and a test), and publish the built
   site on the showcase repo's GitHub Pages so the play link stays free. The README says "All rights reserved".
-- **The name could still change before launch** (Matt, 7 December 2026). Keep the player-facing name in one place
-  in the code, use a neutral bundle ID (not tied to the name) when the Capacitor step creates it, and decide the
-  final name before creating the App Store record (`docs/APP_STORE.md`).
+- **The name is Pipsqueak** (Matt, 8 December 2026). It's in one place in the code (the head of `index.html`), and
+  the Capacitor step uses a neutral bundle ID, not tied to the name (`docs/APP_STORE.md`).
 - **Room boundaries:** the first levels of a room are compared with the old levels of the room before ("prefer
   different" and the style rule look 8 levels back). It only nudges the choice; left as is.
 - **Before release** (from Matt's legal and App Store checklist): keep "CastleMouse" and "Castle Mouse" out of the
@@ -136,7 +140,7 @@ The steps are in CLAUDE.md ("Making levels"). What we learned building 101–110
 ## Decisions to remember
 
 **The app and its economy**
-- The name is **Mouse in Hole** everywhere players see it (it could still change before launch, see above). iPhone first, then Android, from one Capacitor project.
+- The name is **Pipsqueak: Puzzle Game** ("Pipsqueak" where space is tight), and the mouse is Pip. iPhone first, then Android, from one Capacitor project.
   For puzzle fans aged about 15–45, with plain, friendly text. Matt publishes as an individual.
 - Cheese and hints start at 101, with a gift of 6 (new players start with 0). A hint costs 3 cheese for the
   shaded area and 3 more for the exact square. Every level pays 1 cheese, flames too; bosses pay 3.
