@@ -492,7 +492,11 @@ button.go:active{box-shadow:0 1px 0 var(--red-d)}
 .guide-art{background:var(--navy);box-shadow:0 5px 0 var(--navy-d)}
 .guide-art i{color:var(--gold)}
 .guide-dots b{background:var(--paper-d)} .guide-dots b.on{background:var(--gold)}
-.guide-skip{color:#6e4126;box-shadow:none!important;background:transparent!important}
+/* Skip sits beside Next as a real button, so a returning player sees it and can close the deck at once */
+.guide-btns{display:flex;gap:10px}
+.guide-btns .btn{flex:1;margin:0}
+.card button.guide-skip{font:600 18px var(--font-body);padding:14px 10px;color:var(--paper-ink);background:var(--paper-d);box-shadow:0 4px 0 #cfae78}
+.card button.guide-skip:active{box-shadow:0 1px 0 #cfae78}
 #guideNext{background:var(--gold);color:var(--paper-ink);box-shadow:0 4px 0 var(--gold-d)}
 .card.pick .danger{border:2px solid var(--red);color:var(--red)}
 .card.pick .danger.armed{background:var(--red);color:var(--paper)}
@@ -623,4 +627,18 @@ svg.art{display:block;overflow:visible}
 .roombar.full .rb-end{animation:rbPop .6s .5s ease-out both}
 @keyframes rbShine{0%{background:var(--paper)}100%{background:var(--gold)}}
 @keyframes rbPop{0%{transform:scale(1)}50%{transform:scale(1.6)}100%{transform:scale(1)}}
+/* short screens: the room bar sits in the spacing around it, and the food chain and the top padding are a little
+   slimmer, so the board is as big as it was before the room bar */
+@media (max-height:760px){
+  .roombar{margin:-8px 2px -8px}
+  .chain{height:34px;padding-top:4px;padding-bottom:4px}
+  .app{padding-top:calc(env(safe-area-inset-top) + 6px)}
+}
 .guide-art svg.scene{display:block;max-width:100%;height:auto}
+
+/* A short room tile on a floor map (the plan squeezes some to 42-60px on small phones): the icon goes beside the name
+   so the icon, name and count all fit; a bit taller, the icon only gets smaller. Each tile measures itself (a size container), so tall tiles keep the stack. */
+.plan-room{container-type:size}
+.plan-room .pr-head{display:flex;flex-direction:column;align-items:center;gap:1px}
+@container (max-height:84px){ .plan-room .pr-head{gap:0} .plan-room .pr-head .pr-ic svg{width:19px;height:19px} }
+@container (max-height:54px){ .plan-room .pr-head{flex-direction:row;gap:6px} .plan-room:has(> .crown) .pr-head{padding-left:22px} }
