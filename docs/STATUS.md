@@ -97,7 +97,7 @@ _Last updated: 9 December 2026 (the iPhone app: App Store step 2)._
   3 runs of its own, even on a day that was lost (Matt, 9 December 2026), and earns no streak or cheese; its result card
   has no Share, and offers the archive and Home. Days solved as the daily stay "Solved". `fit.js` checks the row, the
   panel, a long month and an archive result card.
-- **The iPhone app (App Store step 2) is built, not yet run on a phone** (Matt, 9 December 2026). `app/` is a
+- **The iPhone app (App Store step 2) is built, not yet run on a phone** (#127, Matt, 9 December 2026). `app/` is a
   Capacitor 8 project with the iOS app (iPhone only, portrait, iOS 16+, bundle ID `com.pipsqueak.puzzle`, display
   name "Pipsqueak"). Progress is kept in the phone's own storage (`js/native.js`; nothing changes on the website).
   Release builds strip developer mode (`tools/app/strip-dev.js`, also checked in CI); the privacy manifest is in. Icon
