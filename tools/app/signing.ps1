@@ -43,6 +43,15 @@ if ($Step -eq 'environment') {
 
 if ($Step -eq 'secrets') {
   if (-not ($A -and $B -and $C)) { throw 'usage: signing.ps1 secrets CERTIFICATE.cer PROFILE.mobileprovision KEY.p8' }
+  foreach ($f in $A, $B, $C) { if (-not (Test-Path $f)) { throw "Not found: $f" } }
+  # the three IDs first, each checked, so nothing is set until every answer looks right
+  function Read-Id($prompt, $pattern, $example) {
+    while ($true) { $v = (Read-Host $prompt).Trim(); if ($v -match $pattern) { return $v }; Write-Host "That doesn't look right: it should look like $example. Try again." }
+  }
+  $team = Read-Id 'Team ID (developer.apple.com > Account > Membership details)' '^[A-Z0-9]{10}$' 'AB12CD34EF (10 letters and digits)'
+  $keyFile = [IO.Path]::GetFileNameWithoutExtension($C) -replace '^AuthKey_', ''
+  $keyId = Read-Id "Key ID of the App Manager API key (from its file name: $keyFile)" '^[A-Z0-9]{10}$' '10 letters and digits'
+  $issuer = Read-Id 'Issuer ID (App Store Connect > Users and Access > Integrations, above the key list)' '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' '69a6de70-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
   $key = Join-Path $dir 'pipsqueak.key'
   $pem = Join-Path $dir 'pipsqueak.pem'; $p12 = Join-Path $dir 'pipsqueak.p12'; $pw = Join-Path $dir 'p12-password.txt'
   Invoke-Ssl x509 -inform DER -in $A -out $pem
@@ -58,9 +67,9 @@ if ($Step -eq 'secrets') {
   Set-Secret SIGNING_P12_PASSWORD (Get-Content -Raw $pw)
   Set-Secret SIGNING_PROFILE (& $b64 $B)
   Set-Secret ASC_KEY_P8 (Get-Content -Raw $C)
-  Set-Secret APPLE_TEAM_ID (Read-Host 'Team ID (Membership details)').Trim()
-  Set-Secret ASC_KEY_ID (Read-Host 'Key ID of the App Manager API key').Trim()
-  Set-Secret ASC_ISSUER_ID (Read-Host 'Issuer ID').Trim()
+  Set-Secret APPLE_TEAM_ID $team
+  Set-Secret ASC_KEY_ID $keyId
+  Set-Secret ASC_ISSUER_ID $issuer
   # the old repository-wide copies: any workflow could read those
   foreach ($n in 'APPLE_TEAM_ID', 'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY_P8') { gh secret delete $n -R $repo 2>$null | Out-Null }
   Write-Host "Done: seven secrets in the app-store environment. Keep $dir safe (a USB stick or a password manager); never put it in OneDrive or the repo."
