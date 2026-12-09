@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (the iPhone app: App Store step 2)._
+_Last updated: 9 December 2026 (the iPhone app: signing fixes for the first build)._
 
 ## Now
 
@@ -102,8 +102,12 @@ _Last updated: 9 December 2026 (the iPhone app: App Store step 2)._
   name "Pipsqueak"). Progress is kept in the phone's own storage (`js/native.js`; nothing changes on the website).
   Release builds strip developer mode (`tools/app/strip-dev.js`, also checked in CI); the privacy manifest is in. Icon
   "D Board" (Pip on the board with an arrow to the hole) and a launch screen of Pip on the brown page, drawn by
-  `tools/app/icons.js`. The "iPhone app" workflow builds a test or release build and uploads it to TestFlight; it needs
-  Matt's one-time setup first (`docs/APP_STORE.md`, "Step 2: the one-time setup"), so it hasn't run yet. Nothing in the
+  `tools/app/icons.js`. The "iPhone app" workflow builds a test or release build and uploads it to TestFlight.
+  The first run showed automatic signing needs a registered iPhone or an Admin API key, so signing is now manual
+  (Matt, 9 December 2026): Matt's own App Store certificate and profile (`tools/app/signing.ps1`, renewed yearly), an
+  App Manager key only for uploading, and the secrets in an "app-store" environment that only main may use and that
+  waits for Matt's approval. The first build reached TestFlight on 9 December 2026; the signing expires on 9 December
+  2027 (renew it by late November). Next: Matt checks it on his iPhone. Nothing in the
   game changed.
 - **Still planned for home** (not built): the shop button. The shop, the Daily pass, savers and ads come with the
   store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily puzzle".

@@ -185,13 +185,13 @@ restarting the phone, and the web version is unchanged.
 - `PrivacyInfo.xcprivacy`: no tracking, nothing collected, UserDefaults with reason CA92.1.
 - The icon is "D Board" (Matt's pick of four, 9 December 2026): Pip on the cream board with a red arrow to the hole.
   The launch screen is Pip on the game's brown page. Both are drawn by `tools/app/icons.js` from the game's own Pip.
-- `.github/workflows/ios.yml` ("iPhone app", run by hand) builds a **test** or **release** build, signs it and uploads it
-  to TestFlight. The build number is the run number; the run's summary says which kind it is.
+- `.github/workflows/ios.yml` ("iPhone app", run by hand) builds a **test** or **release** build, signs it with Matt's
+  own certificate (manual signing, below) and uploads it to TestFlight. The build number is the run number; the run's summary says which kind it is.
 
 ### Step 2: the one-time setup (Matt)
 
 Do these once, in order. Never paste a key into a chat, an issue or the repository: it only goes into GitHub's
-secrets.
+secrets, by the script in step 8.
 1. **Register the bundle ID:** developer.apple.com → Account → Certificates, Identifiers & Profiles → Identifiers →
    the + button → App IDs → App. Description "Pipsqueak", Bundle ID "Explicit": `com.pipsqueak.puzzle`. Leave the
    capabilities as they are (Game Center comes in step 3). Continue, then Register.
@@ -199,17 +199,40 @@ secrets.
    Game", primary language English (U.S.), the bundle ID from step 1, SKU `pipsqueak1` (any label of your own), user
    access Full Access.
 3. **Your Team ID:** developer.apple.com → Account → Membership details: the 10-character Team ID.
-4. **An API key:** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → the +
-   button. Name it "GitHub builds", access **App Manager**. Note the **Key ID** and the **Issuer ID** shown above the
-   list, then **Download API Key** (a `.p8` file; Apple lets you download it only once, so keep it somewhere safe).
-5. **Four secrets on GitHub:** the repository → Settings → Secrets and variables → Actions → New repository secret:
-   - `APPLE_TEAM_ID`: the Team ID from step 3;
-   - `ASC_KEY_ID`: the Key ID;
-   - `ASC_ISSUER_ID`: the Issuer ID;
-   - `ASC_KEY_P8`: open the `.p8` file in Notepad and paste all of it, including the BEGIN and END lines.
-6. **The first build:** the Actions tab → "iPhone app" → Run workflow, on main, kind "test". After it's green and Apple
-   has processed it (10-30 minutes), it's in App Store Connect → the app → TestFlight. Add yourself as an internal
-   tester there and install the TestFlight app on your iPhone.
+4. **An API key, only for uploading:** App Store Connect → Users and Access → Integrations → App Store Connect API →
+   Team Keys → the + button. Name it "GitHub builds", access **App Manager**. Note the **Key ID** and the **Issuer ID**
+   shown above the list, then **Download API Key** (a `.p8` file; Apple lets you download it only once). Move it into
+   `%USERPROFILE%\pipsqueak-signing` (a folder outside OneDrive).
+
+**Signing is manual** (Matt, 9 December 2026). Automatic "cloud" signing needs an Admin API key, which could do almost
+anything in App Store Connect (people, roles, the app) if it ever leaked. Instead Matt makes the App Store signing
+certificate and profile himself, and the API key stays App Manager. If those leaked, someone could sign or upload a
+build, which shows in App Store Connect, and both can be revoked; the account itself is safe. The secrets are kept in
+a GitHub environment that only main may use and that waits for Matt's approval before each build. The cost: the
+certificate and profile expire after a year and must be made again (steps 5-8, about 15 minutes).
+
+5. **The signing request**, in PowerShell in the repository's folder:
+   `powershell -ExecutionPolicy Bypass -File tools\app\signing.ps1 request`. It makes a private key and
+   `pipsqueak.csr` in `%USERPROFILE%\pipsqueak-signing`.
+6. **The certificate:** developer.apple.com → Certificates, Identifiers & Profiles → Certificates → the + button →
+   **Apple Distribution** → Continue → choose `pipsqueak.csr` → Continue → **Download** (`distribution.cer`), into the
+   same folder.
+7. **The profile:** Profiles → the + button → Distribution: **App Store Connect** → Continue → App ID
+   `com.pipsqueak.puzzle` → the certificate from step 6 → name it exactly **`Pipsqueak App Store`** (the Xcode project
+   uses that name) → Generate → Download, into the same folder.
+8. **GitHub:** `powershell -ExecutionPolicy Bypass -File tools\app\signing.ps1 environment` makes the "app-store"
+   environment (only main may use it; each run waits for your approval). Then
+   `powershell -ExecutionPolicy Bypass -File tools\app\signing.ps1 secrets CER PROFILE P8` with the three files' paths
+   puts seven secrets into it: it turns the certificate into a password-protected `.p12` with a random password nobody
+   sees, asks for the Team ID, the Key ID and the Issuer ID, and removes any old repository-wide secrets. Keep the
+   folder somewhere safe (a USB stick or a password manager), never in OneDrive or the repository.
+9. **The first build:** the Actions tab → "iPhone app" → Run workflow, on main, kind "test", then **Review
+   deployments → Approve** when it asks. After it's green and Apple has processed it (10-30 minutes), it's in App Store
+   Connect → the app → TestFlight. Add yourself as an internal tester there and install the TestFlight app on your
+   iPhone.
+
+**Every year** (the run's log says when the profile expires): steps 5-8 again, after moving the old folder away.
+**The current certificate and profile expire on 9 December 2027.** Renew them by late November 2027.
 
 Then check the list above on the phone: it works in airplane mode, progress survives closing the app and restarting
 the phone, and the board's squares are easy enough to tap (item 6).
