@@ -50,7 +50,7 @@ show screenshots of visual changes first, as usual.
       own the pass).
     - **Explorer Kit** $3.99: 15 hints, 15 checks, 5 sweeps, 30 cheese, plus the Daily pass ($2.99 without).
     - **Big Bundle** $5.99: 20 hints, 20 checks, 8 sweeps, 60 cheese, plus the Daily pass ($4.99 without).
-    - **Daily pass** alone $1.99: unlimited daily runs, forever. It doesn't remove ads: ads are only ever the
+    - **Daily pass** alone $1.99: unlimited daily runs and every past daily in the archive, forever. It doesn't remove ads: ads are only ever the
       player's choice, and "no ads" would mean free hints.
     - **Held items:** bundled hints, checks and sweeps are kept until used. A held hint is one hint step (worth
       3 cheese), the same as one ad pays for, so "Hint x5" means five steps. The buttons show the count ("Hint
@@ -73,6 +73,9 @@ show screenshots of visual changes first, as usual.
   - Sharing: a short text result to paste, for example "Pipsqueak Daily #45: solved in 1 run, streak 12" (no
     emoji).
   - Made in advance by the level maker, never repeating a castle level (the same repeat check as the castle).
+  - **The archive** (Matt, 9 December 2026): the Daily pass also opens every past daily since launch, playable any
+    time; free players can play the last 3 days. Archive puzzles don't count toward the streak or the shared
+    result, and earn no cheese. Details in "Home screen and the daily puzzle" (step 4).
 - **Ads:** non-personalized at launch, so there's no tracking pop-up. Google's consent screen is shown to
   EU and UK players.
 - **Difficulty:** the castle is made harder and more varied before launch (`docs/HARDER_CASTLE.md`). After
@@ -237,7 +240,8 @@ stays where it was. Every wording below is from the mockups and can be tuned wit
    - **"Best value"** (a small red tag and outline) on the Explorer Kit: the most per dollar, about 35 cheese'
      worth per dollar against 33 for the Big Bundle and 28 for the Puzzle Kit (counting a hint or sweep as 3
      cheese and a check as 1, the pass left out). Recheck if prices change.
-   - **Daily puzzle:** the Daily pass alone, "Unlimited daily runs, forever". The row goes once the pass is owned.
+   - **Daily puzzle:** the Daily pass alone, "Unlimited daily runs and every past puzzle, forever". The row goes once
+     the pass is owned.
    - **"Restore purchases" and "Close"** stay at the bottom. On short screens (360x640) the list scrolls inside the
      panel, and the title, "You have" and the buttons stay put.
    - Prices come from the store, in the player's own currency, never written into the game.
@@ -253,6 +257,71 @@ stays where it was. Every wording below is from the mockups and can be tuned wit
      try again any time."
    - **Nothing is ever charged without being given:** a purchase is added only once the store confirms it, it is
      saved before the panel closes, and one confirmed while the game was closed is added the next time it opens.
+
+### Home screen and the daily puzzle (planned, Matt, 9 December 2026; not built yet)
+
+Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, and the daily puzzle is played from it.
+
+**The home screen,** top to bottom (a simple stack of cards and buttons, so more can slot in later):
+1. **Pip and the title:** "Pipsqueak" over the night castle from the story cards, with a new full-body drawing of
+   Pip standing beside it, looking up at the castle (Matt OK'd the mockup's drawing, 9 December 2026; on a
+   360x640 screen it may need to be a little bigger). This card grows to fill spare height on tall phones, so the screen's stack sits in the middle
+   with no empty band at the bottom.
+2. **Continue,** the biggest button (green): "Continue" and, under it, "Level 102, Pantry Ledger".
+3. **The daily card:** "Daily #45" with a small streak chip (Pip's paw prints and 12), "Next puzzle in 6h 12m", and a red
+   "Play", or "Solved" with a tick once done. Under a dashed line, an **"Archive"** row: the last 3 days as chips
+   (#44, #43, #42, a tick on solved ones) and a locked "More" (with the Daily pass: "All"). Tapping it opens the
+   archive. Before level 101 the card is greyed with a lock: "Daily puzzle · Opens at the castle gate", not playable.
+4. **Castle map** (gold): opens the existing floor and room map.
+5. **The shop,** from level 101 on: a bigger button with the market stall, "Cheese shop · 12 cheese".
+6. **A row of small icons** at the bottom: sound for now, with room for settings, achievements and more later.
+
+**Getting around:**
+- Tapping "Pipsqueak" in a level's header goes home. The Level button still opens the map.
+- The very first launch skips home and goes straight into level 1 with the story cards. From the second launch on,
+  the game opens on home.
+- The demo (`?demo`) skips home and opens on the Meadow as now.
+
+**Playing the daily:**
+- Played from the home screen's card. The header's Level button reads "Daily" and opens the map, as now.
+- The tip box shows runs left: "Daily #45 · 2 of 3 runs left". No Hint button: just Reset and Go.
+- A new puzzle at midnight, local time. A missed day can't be played for the streak; it stays playable in the archive
+  (below).
+- **After solving, a result card:** "Solved in 2 runs!", the streak ("12 days in a row"), the cheese earned, a
+  **Share** button (copies "Pipsqueak Daily #45: solved in 2 runs, streak 12"), "Next puzzle in 6h 12m", and
+  "Home". Reopening a solved daily shows this card.
+- **Streaks:** solving keeps the streak; failing all runs or missing a day breaks it, unless a streak saver is
+  used. When all 3 runs fail, the out-of-runs panel first offers an ad for another run; the streak only ends (or a
+  saver is offered) if the player says "Not now". After a missed day, opening the game shows "Keep your streak?":
+  "Your 12-day streak is about to end. Use a streak saver?", with "Use a streak saver (you have 1)" or, with none,
+  "Get a streak saver" (opens the shop), and "Let it end".
+- **The streak's icon** is three of Pip's paw prints climbing, on the daily card, the result card and the
+  streak-saver panel. Not the flame: the flame means an extra-hard level. The paws are red on cream and gold on
+  navy (the saver panel's streak bar), so they stand out on both.
+- **No phone notifications** for now: they need a permission prompt and more privacy work.
+
+**The archive** (Matt, 9 December 2026):
+- Every past daily since launch, playable any time **with the Daily pass**. Free players can play the **last 3 days**.
+- Archive puzzles don't count toward the streak or the shared result, and earn no cheese.
+- **The archive panel** (Matt, 9 December 2026; kept simple): the cream "Daily archive" panel, like the shop,
+  opened from the daily card's "Archive" row. It's a list, one month at a time. Top to bottom:
+  - the title and a short note: "The last 3 days are free. The Daily pass opens every past puzzle. Archive puzzles
+    don't count for your streak or earn cheese." (with the pass: "Your Daily pass opens every past puzzle. ...");
+  - the month ("December 2026") with < and > to change month; no > on the current month, and no < on the launch
+    month;
+  - that month's dailies as a scrolling list, newest first (from yesterday back): the number, then the weekday with
+    the date beside it ("#43  Monday 7 Dec"), and on the right "Solved" with a green tick, a red "Play", or a lock
+    (greyed row: no Daily pass and older than 3 days). Days solved as that day's daily keep "Solved" without the
+    pass;
+  - without the pass, "Daily pass: every past puzzle $1.99" (it opens the shop), then "Close".
+  It fits a 360x640 screen; only the list scrolls.
+
+**Decided** (Matt, 9 December 2026, taking the suggestions):
+1. **Cheese for a daily:** 2 for solving it, however many runs it took.
+2. **Streak savers:** bought in the shop for about 10 cheese (no new store product, and it gives a cheese pile a use).
+3. **The daily's title row:** the weekday ("Wednesday's puzzle"), since difficulty follows the day.
+4. **Pip on the home screen:** a new full-body drawing of Pip looking up at the castle. Matt OK'd the mockup's
+   drawing, so it's the one to build.
 
 ## Step 5: rewarded ads (part of 1.0)
 
