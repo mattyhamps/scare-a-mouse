@@ -1160,6 +1160,22 @@ Promise.all([
     <rect x="37" y="66" width="6" height="10" rx="3" fill="#2b3f6b"/><rect x="117" y="66" width="6" height="10" rx="3" fill="#2b3f6b"/>
     <g fill="#f1e3c2"><ellipse cx="54" cy="30" rx="15" ry="5"/><ellipse cx="64" cy="27" rx="8" ry="5"/><ellipse cx="106" cy="22" rx="14" ry="5"/><ellipse cx="97" cy="25" rx="8" ry="4"/><ellipse cx="18" cy="44" rx="11" ry="4"/></g>
   </svg>`;
+  // Pip standing side-on, head tipped up to look at the castle: the home screen's drawing (Matt OK'd it, 9 December 2026)
+  const PIP_LOOKING_UP = `<svg class="pip" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M22 76 C8 78 4 66 12 60 C16 57 20 60 17 64" fill="none" stroke="#d4917f" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="42" cy="72" rx="24" ry="18" fill="#b9b2a6"/><path d="M66 72 A24 18 0 0 1 42 90 A24 18 0 0 0 60 72 Z" fill="#9d968a"/>
+    <ellipse cx="50" cy="77" rx="11" ry="9" fill="#f1e3c2"/>
+    <ellipse cx="34" cy="90" rx="7" ry="3.4" fill="#d4917f"/><ellipse cx="55" cy="90" rx="7" ry="3.4" fill="#b87666"/>
+    <path d="M58 66 C62 62 66 62 67 66" fill="none" stroke="#9d968a" stroke-width="5" stroke-linecap="round"/>
+    <g transform="rotate(-28 60 54)">
+      <circle cx="50" cy="34" r="12" fill="#9d968a"/><circle cx="50" cy="35" r="6.5" fill="#b87666"/>
+      <ellipse cx="62" cy="48" rx="16" ry="14" fill="#b9b2a6"/><path d="M70 41 C82 42 90 46 90 50 C90 54 80 56 70 55 Z" fill="#b9b2a6"/>
+      <circle cx="90" cy="50" r="3.6" fill="#a8353a"/>
+      <circle cx="66" cy="33" r="11" fill="#b9b2a6"/><circle cx="66" cy="34" r="6" fill="#d4917f"/>
+      <ellipse cx="72" cy="45" rx="2.8" ry="4.6" fill="#2b1d14"/><circle cx="73" cy="43.5" r="1" fill="#fff"/>
+      <ellipse cx="73" cy="53" rx="4.6" ry="2.8" fill="#d4917f"/>
+      <path d="M84 54 L94 58 M84 52 L95 53" stroke="#857e72" stroke-width="1.1" stroke-linecap="round"/>
+    </g></svg>`;
   const DREAM_BUBBLE = `<svg class="scene" viewBox="0 0 70 70" width="70" height="70" aria-hidden="true">
     <circle cx="6" cy="64" r="3" fill="#f1e3c2"/><circle cx="14" cy="54" r="5" fill="#f1e3c2"/>
     <ellipse cx="42" cy="30" rx="27" ry="26" fill="#f1e3c2"/>
@@ -1857,9 +1873,9 @@ Promise.all([
     tripSkip = e => { e.stopPropagation(); e.preventDefault(); enterRoom(); };
     m.addEventListener('click', tripSkip, true);
   }
-  const showSound = () => { $('soundBtn').innerHTML = icon(Sound.on ? 'speaker' : 'mute', 20); $('soundBtn').classList.toggle('off', !Sound.on);
-    $('soundBtn').setAttribute('aria-label', Sound.on ? 'Sound on' : 'Sound off'); };
-  $('soundBtn').onclick = () => { Sound.toggle(); showSound(); };
+  const showSound = () => ['soundBtn', 'homeSound'].forEach(id => { $(id).innerHTML = icon(Sound.on ? 'speaker' : 'mute', 20); $(id).classList.toggle('off', !Sound.on);
+    $(id).setAttribute('aria-label', Sound.on ? 'Sound on' : 'Sound off'); });
+  $('soundBtn').onclick = $('homeSound').onclick = () => { Sound.toggle(); showSound(); };
   showSound();
   // Phones only allow sound after the first tap, so wake the audio up then.
   document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
@@ -1908,7 +1924,32 @@ Promise.all([
     }catch(e){}
   }
 
-  load(li);
+  // The home screen (docs/APP_STORE.md, "Home screen and the daily puzzle"): Pip and the castle, Continue, the daily
+  // puzzle's card (greyed until the daily is built: before level 101 it opens at the castle gate, then "Coming soon"),
+  // the castle map and the sound button. The level stays loaded underneath, so Continue carries on where you were.
+  // The game opens here from the second launch on; the very first launch goes straight into level 1 and its story,
+  // and the tester link (?demo) never shows it. Tapping the game's name in the header comes back here.
+  let homeCard = false;   // the level's card still to show when Continue is tapped (the game opened on home)
+  function showHome() {
+    if (DEMO || mode === 'running' || mode === 'replay') return;
+    endTrip(); ['picker', 'win', 'guide'].forEach(id => $(id).classList.remove('show'));
+    $('homeLevel').textContent = `Level ${li + 1}, ${L.name}`;
+    const gate = unlockedUpTo() < CHEESE_FROM;
+    $('homeDailyArt').innerHTML = icon('lock', 30);
+    $('homeDailyNote').textContent = gate ? 'Opens at the castle gate' : 'Coming soon';
+    $('homeDaily').classList.add('locked');
+    $('home').classList.add('show');
+  }
+  const hideHome = () => $('home').classList.remove('show');
+  $('homeScene').innerHTML = CASTLE_SCENE + PIP_LOOKING_UP;
+  $('homeMap').innerHTML = icon('castle', 22) + ' Castle map';
+  $('homeContinue').onclick = () => { hideHome(); if (homeCard) { homeCard = false; showNewCard(li); } };
+  $('homeMap').onclick = () => { hideHome(); homeCard = false; openPicker(); };
+  if (!DEMO) { $('brand').classList.add('home-link'); $('brand').setAttribute('role', 'button'); $('brand').setAttribute('aria-label', 'Home'); $('brand').onclick = showHome; }
+  const firstLaunch = !store.get('cm_launched', false) && !Object.keys(solved).length;
+  store.set('cm_launched', true);
+  if (DEMO || firstLaunch) load(li);
+  else { load(li, true); homeCard = true; showHome(); }
   checkDevLink();
   window.addEventListener('hashchange', checkDevLink);
 })(); }).catch(e => {

@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 8 December 2026 (help, daily puzzle and store decided)._
+_Last updated: 9 December 2026 (the home screen built)._
 
 ## Now
 
@@ -56,16 +56,18 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   and three of them landed on the same machine, so it ran 11m40s against about 2m40s for the other two. New seeds take
   16, 60, 1 and 4 candidates (`LevelsCli seeds N N --replace --rounds 8`, new), and the test now warns about any recipe
   over two minutes of CPU time so the next slow seed shows up on the run page.
-- **Home screen, daily puzzle and archive planned** (Matt, 9 December 2026; not built yet): a home screen
-  (Continue, the daily card with its archive row, Castle map, the shop, a row of small icons), "Pipsqueak" in the
-  header goes home, the first launch goes straight to level 1, and the demo skips home. The daily: runs left in the
-  tip, Reset and Go only, a result card with Share, streaks and streak savers, no notifications. The Daily pass
-  also opens the archive of every past daily (free players: the last 3 days; no streak, share or cheese), a
-  cream archive panel listing one month at a time (< > to change month; each row the number, weekday and
-  date, then Solved, Play or a lock). The streak has its own paw-print icon, and the four open choices are decided (2 cheese a daily, savers
-  for about 10 cheese, the weekday as title, a new full-body Pip). Four
-  choices are still open (daily cheese, how savers are bought, the daily's title, Pip's drawing). Details in
-  `docs/APP_STORE.md`, "Home screen and the daily puzzle".
+- **The home screen is built** (Matt chose it as the first slice, 9 December 2026): Pip looking up at the castle
+  under "Pipsqueak", Continue with the level's number and name, the daily puzzle's card greyed with a lock ("Opens
+  at the castle gate" before level 101, then "Coming soon"), Castle map and the sound button. The game opens on it
+  from the second launch on; the first launch goes straight into level 1's story, the demo never shows it, and
+  tapping "Pipsqueak" in the header comes back to it. `fit.js` checks it at all five sizes, and the screenshot
+  tools tap Continue when the game opens on it.
+- **Still planned for home** (not built): the daily puzzle itself (levels made in advance by the level maker, easy
+  Monday to hard Sunday; runs left in the tip, Reset and Go only, a result card with Share, streaks with a
+  paw-print icon and streak savers, 2 cheese a daily, the weekday as the title), the archive (a cream panel listing
+  one month at a time; free players get the last 3 days) and the shop button. The shop, the Daily pass, savers and
+  ads come with the store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily
+  puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
   in App Store steps 4 and 5): a small "Need more cheese" panel with "Watch an ad: free", "Get cheese" and "Not
   now"; the help happens straight after the ad or purchase; the cheese shop (what you have, the packs, the kits

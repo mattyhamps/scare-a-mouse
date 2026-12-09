@@ -258,15 +258,20 @@ stays where it was. Every wording below is from the mockups and can be tuned wit
    - **Nothing is ever charged without being given:** a purchase is added only once the store confirms it, it is
      saved before the panel closes, and one confirmed while the game was closed is added the next time it opens.
 
-### Home screen and the daily puzzle (planned, Matt, 9 December 2026; not built yet)
+### Home screen and the daily puzzle (planned, Matt, 9 December 2026)
 
 Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, and the daily puzzle is played from it.
+
+**Built so far** (the first slice, Matt, 9 December 2026): the home screen with Pip and the title, Continue, the
+daily card greyed with a lock ("Opens at the castle gate" before level 101, "Coming soon" after, until the daily is
+built), Castle map and the sound button, and all of "Getting around" below. Not built yet: the daily puzzle and its
+levels, the archive, the shop button and the rest of the daily's card.
 
 **The home screen,** top to bottom (a simple stack of cards and buttons, so more can slot in later):
 1. **Pip and the title:** "Pipsqueak" over the night castle from the story cards, with a new full-body drawing of
    Pip standing beside it, looking up at the castle (Matt OK'd the mockup's drawing, 9 December 2026; on a
-   360x640 screen it may need to be a little bigger). This card grows to fill spare height on tall phones, so the screen's stack sits in the middle
-   with no empty band at the bottom.
+   360x640 screen it may need to be a little bigger). This card grows to fill spare height on tall phones, and the
+   whole stack sits in the middle of the screen, with no empty band at the bottom.
 2. **Continue,** the biggest button (green): "Continue" and, under it, "Level 102, Pantry Ledger".
 3. **The daily card:** "Daily #45" with a small streak chip (Pip's paw prints and 12), "Next puzzle in 6h 12m", and a red
    "Play", or "Solved" with a tick once done. Under a dashed line, an **"Archive"** row: the last 3 days as chips
