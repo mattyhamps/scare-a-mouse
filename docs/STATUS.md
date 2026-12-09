@@ -60,8 +60,11 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   in App Store steps 4 and 5): a small "Need more cheese" panel with "Watch an ad: free", "Get cheese" and "Not
   now"; the help happens straight after the ad or purchase; the cheese shop (what you have, the packs, the kits
   with "Best value" on the Explorer Kit, the Daily pass, Restore); the daily's out-of-runs panel; plain panels for
-  pending and failed purchases; and the shop never opens on its own. Details in `docs/APP_STORE.md`, "The cheese
-  flow".
+  pending and failed purchases; and the shop never opens on its own. Then (Matt, 9 December 2026): no help in the
+  daily (no Hint, Check or Sweep; extra runs only); a market-stall icon left of the cheese count opens the shop
+  (from 101; every name still fits, checked with names.js); "Hint · ad" when you can't afford a hint; and nothing
+  is free when an ad doesn't play (offline or no ad: a panel says so, with "Get cheese"). Details in
+  `docs/APP_STORE.md`, "The cheese flow".
 - **Free hints in the Outside** (Matt, 8 December 2026): levels 1-100 (and the demo) have the Hint button, the same
   hints as the castle's (per animal: its 3x3 patch, then its square) at no cost, from the start of each level; a
   small "free" tag on the button says so. Matt dropped the planned wait (one failed run or 30 seconds). No

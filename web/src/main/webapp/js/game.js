@@ -1696,9 +1696,9 @@ Promise.all([
     const n = NAME[L.solution[j].t], your = L.solution.length > 1 ? 'your ' : 'the ';
     return step >= 2 ? `put ${your}${n} on the glowing square.` : `${your}${n} goes somewhere in the shaded squares.`;
   }
-  // The player can't afford this hint. From update 1.1 (docs/APP_STORE.md step 6) this is where
-  // "Watch an ad for this hint" goes: the ad gives this one hint, never cheese, and if no ad can load the
-  // hint is given anyway. For now it says there isn't enough cheese.
+  // The player can't afford this hint. With the ads (1.0, docs/APP_STORE.md step 5) this is where
+  // "Watch an ad for this hint" goes: the ad gives this one hint, never cheese, and nothing is free when no ad
+  // plays (docs/APP_STORE.md, "The cheese flow"). For now it says there isn't enough cheese.
   function cantAfford(cost){
     updateButtons();
     toast(`This hint costs ${cost} cheese. Solve levels without hints to earn more.`);
