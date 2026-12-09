@@ -8,7 +8,9 @@ Promise.all([
   // uses trap-lab.json instead, and ?lab=trapdoor-lab trapdoor-lab.json.
   new URLSearchParams(location.search).has('lab') ? fetch(`${(new URLSearchParams(location.search).get('lab') || '').match(/^[a-z-]+$/) ? new URLSearchParams(location.search).get('lab') : 'turn-lab'}.json`).then(r => r.ok ? r.json() : []).catch(() => []) : [],
   // the daily puzzles (data/dailies.json), kept apart from the castle's levels
-  fetch('dailies.json').then(r => r.ok ? r.json() : []).catch(() => [])
+  fetch('dailies.json').then(r => r.ok ? r.json() : []).catch(() => []),
+  // in the phone app, saved progress is copied in from the phone's storage first (js/native.js)
+  window.storageReady
 ]).then(([LEVELS, LEGACY, HARD_LIST, LAB, DAILIES]) => { (function(){
   for (const t of LAB) { const n = +String(t.name).split(' ')[1]; if (n > 0 && n <= LEVELS.length + 1) LEVELS[n - 1] = t; }   // a test level can also go just past the last one
   // The tester link: ?demo plays only the first room (the Meadow, levels 1-20), with its own saved progress,
@@ -103,13 +105,18 @@ Promise.all([
   const doneCount = () => LEVELS.filter((_,i)=>isDone(i)).length;
   // Levels unlock in order: everything up to one past your highest solved level. (Highest, not
   // "first unsolved", so rebuilding an earlier level never locks anyone out of where they'd reached.)
-  // Developer mode opens every level and shows the reset button. It is turned on once per browser by
+  // Developer mode opens every level and shows the reset button. Everything that belongs to it sits between dev
+  // markers, which the app's store builds cut out with what's between them (tools/app/strip-dev.js), so there DEV is
+  // just false. The website and the app's test builds keep it.
+  /*<dev>*/
+  // It is turned on once per browser by
   // opening the game with #dev=<passphrase>; only a SHA-256 fingerprint of the passphrase is in this
   // public code. Pull request previews follow the same rules, so locking can be tested there too.
   const DEV_HASH = '3ccd5f1d0d17131c97a09a91fdf8531b445c627418158b77d65afb954bfb25af';
   const devFlag = { get(){ try{ return localStorage.getItem('sam_dev')==='1'; }catch(e){ return false; } },
                     set(on){ try{ on ? localStorage.setItem('sam_dev','1') : localStorage.removeItem('sam_dev'); }catch(e){} } };
-  let DEV = !DEMO && devFlag.get();   // the tester link never opens every level
+  /*</dev>*/
+  let DEV = /*<dev>*/!DEMO && devFlag.get() || /*</dev>*/false;   // the tester link never opens every level
   const unlockedUpTo = () => {
     if(DEV) return LEVELS.length-1;
     let hi=-1; LEVELS.forEach((_,i)=>{ if(isDone(i)) hi=i; });
@@ -1067,7 +1074,7 @@ Promise.all([
     const came = r > 0 ? `From the ${room(r-1).name}` : 'Start here';
     return `<section class="room drawn-room" data-room="${r}">
       <div class="room-head"><span class="ic">${icon(rm.name, 22)}</span><b>${rm.name}</b><small>${LEVELS[from].w}×${LEVELS[from].h} · ${solvedIn(r)}/${rm.end-rm.start}</small>
-        ${DEV && rm.end <= LEVELS.length ? `<button class="devtest" data-r="${r}">Test</button>` : ''}</div>
+        ${/*<dev>*/DEV && rm.end <= LEVELS.length ? `<button class="devtest" data-r="${r}">Test</button>` : /*</dev>*/''}</div>
       <div class="room-body drawn" style="aspect-ratio:${RW}/${H.toFixed(0)}">
         <svg viewBox="0 0 ${RW} ${H.toFixed(0)}" preserveAspectRatio="xMidYMin meet">${roomGround(sc.ground, H, rnd)}${under}${ROAD_LOOKS[sc.path](geo.d)}${ROOM_ART.heads[rm.name] || plainWall()}<rect x="0" y="${WALL}" width="${RW}" height="10" fill="#2a140a" opacity=".1"/>${items}${sides}</svg>
         ${exit}<div class="entry-label">${came}</div>${nodeHtml}
@@ -1113,6 +1120,7 @@ Promise.all([
     m.querySelectorAll('.plan-room[data-r]').forEach(b => b.onclick = () => { view = { kind:'room', r: +b.dataset.r }; renderDots(); centerOn('.node.cur') || (m.scrollTop = 0); });
     // tapping a level picks it; its "Level N" button opens it
     m.querySelectorAll('.node:not(.locked)').forEach(d=>d.onclick=()=>pickLevel(+d.dataset.i));
+    /*<dev>*/
     // Developer mode: solve every level in a room but the last, and go to the last one, to try clearing it.
     m.querySelectorAll('.devtest').forEach(btn => btn.onclick = () => {
       const r = +btn.dataset.r, rm = room(r);
@@ -1122,9 +1130,10 @@ Promise.all([
       $('picker').classList.remove('show'); load(rm.end - 1);
       toast(`Developer: the ${rm.name} is solved except level ${rm.end}. Solve it to clear the room.`);
     });
+    /*</dev>*/
     if (view.kind !== 'room') setTimeout(markSeen, 1200);  // play each room's and area's flourish once
-    $('progress').textContent = `${doneCount()} solved` + (DEV ? ' · developer mode' : '');
-    $('resetProgress').classList.toggle('hidden', !DEV);
+    $('progress').textContent = `${doneCount()} solved` + (/*<dev>*/DEV ? ' · developer mode' : /*</dev>*/'');
+    /*<dev>*/$('resetProgress').classList.toggle('hidden', !DEV);/*</dev>*/
     $('lvlBtn').textContent = `Level ${li+1} ▾`;
   }
   // The level tapped on the map (null: none). It gets a ring, and the button by Close opens it.
@@ -1912,6 +1921,7 @@ Promise.all([
   const closePicker = () => { endTrip(); $('picker').classList.remove('show'); if (mapFromHome) { mapFromHome = false; showHome(); } };
   $('closePick').onclick = closePicker;
   $('howTo').onclick=()=>showGuide(INTRO);
+  /*<dev>*/
   // Developer mode only (hidden for players). Two taps to confirm.
   $('resetProgress').onclick=()=>{
     const b=$('resetProgress');
@@ -1919,6 +1929,7 @@ Promise.all([
     clearTimeout(b._t); b.classList.remove('armed'); b.textContent='Reset progress (testing)';
     solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); dailyLog={}; streak={n:0,last:0}; saveDaily(); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
   };
+  /*</dev>*/
   $('picker').onclick=e=>{ if(e.target.id==='picker') closePicker(); };
   $('goBtn').onclick=go; $('resetBtn').onclick=reset; $('hintBtn').onclick=hint;
   // After a win: back to the level picker instead of the next level. Reloading the level first
@@ -1929,6 +1940,7 @@ Promise.all([
   // The board fits the height the other rows leave; fit it again once the web fonts have loaded, in case the
   // fallback font made a row a different height.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (mode === 'edit') { buildBoard(); renderAnimals(); renderTray(); } });
+  /*<dev>*/
   // #dev=<passphrase> turns developer mode on for this browser; #dev=off turns it off.
   async function checkDevLink(){
     const m=/^#dev=(.+)$/.exec(location.hash);
@@ -1943,6 +1955,7 @@ Promise.all([
       if(hex===DEV_HASH){ devFlag.set(true); DEV=true; renderDots(); toast('Developer mode on: every level is open.'); }
     }catch(e){}
   }
+  /*</dev>*/
 
   // The daily puzzle (docs/APP_STORE.md, "Home screen and the daily puzzle"): one puzzle a day from data/dailies.json,
   // kept apart from the castle, played from the home screen's card once the castle gate (level 101) is reached. The
@@ -1956,11 +1969,13 @@ Promise.all([
   const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   // Each weekday's board looks like the part of the castle it's as hard as (Monday the cellars ... Sunday the throne room)
   const DAILY_BOARD = ['Throne room', 'Storeroom', 'Library', 'Chapel', 'Guard room', 'Royal chambers', 'Battlements'];
+  /*<dev>*/
   // Developer mode only: ?day=2026-12-16 plays as if today were that day (the time of day stays real), for screenshots
   // and checks.
   const TEST_DAY = (/^(\d{4})-(\d\d)-(\d\d)$/.exec(new URLSearchParams(location.search).get('day') || '') || []).slice(1).map(Number);
+  /*</dev>*/
   const clock = () => { const t = new Date();
-    return DEV && TEST_DAY.length ? new Date(TEST_DAY[0], TEST_DAY[1] - 1, TEST_DAY[2], t.getHours(), t.getMinutes(), t.getSeconds()) : t; };
+    return /*<dev>*/DEV && TEST_DAY.length ? new Date(TEST_DAY[0], TEST_DAY[1] - 1, TEST_DAY[2], t.getHours(), t.getMinutes(), t.getSeconds()) : /*</dev>*/t; };
   const dayNo = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);   // whole days, so summer time doesn't matter
   const dateOf = n => new Date(DAILY_ONE[0], DAILY_ONE[1] - 1, DAILY_ONE[2] + n - 1);
   const todayNo = () => dayNo(clock()) - dayNo(dateOf(1)) + 1;
@@ -2190,8 +2205,10 @@ Promise.all([
   else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }
   if (DEMO) load(li);
   else { load(li, true); homeCard = true; showHome(); }
+  /*<dev>*/
   checkDevLink();
   window.addEventListener('hashchange', checkDevLink);
+  /*</dev>*/
 })(); }).catch(e => {
   document.body.innerHTML = '<p style="padding:24px;font-family:system-ui">Sorry, the game failed to load: ' + e.message + '</p>';
 });
