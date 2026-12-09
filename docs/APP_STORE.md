@@ -267,8 +267,9 @@ daily card greyed with a lock ("Opens at the castle gate" before level 101, "Com
 built), Castle map, the sound button with a shop button beside it (for now a "coming soon" card), and all of
 "Getting around" below. Then the dailies' first four weeks (`data/dailies.json`), and playing them (the card, the
 daily screen, the result card, streaks; the ad for another run and streak savers show greyed as coming soon until the
-store and ads). Daily #1's date (`DAILY_ONE` in `js/game.js`) is a placeholder until launch day is set. Not built yet:
-the archive (and the card's "Archive" row) and the shop.
+store and ads). Daily #1's date (`DAILY_ONE` in `js/game.js`) is a placeholder until launch day is set. Then the archive
+(the card's "Archive" row and the panel; an archive puzzle gets 3 runs of its own, Matt, 9 December 2026). Not built
+yet: the shop and the Daily pass.
 
 **The home screen,** top to bottom (a simple stack of cards and buttons, so more can slot in later):
 1. **Pip and the title:** "Pipsqueak" over the night castle from the story cards, with a new full-body drawing of

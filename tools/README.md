@@ -41,7 +41,7 @@ They serve the built game from `web/target/site` (build it with `mvn -q package 
   clipped by its box (or a map tile's boss crown covering its icon), at 390×664 (an iPhone's browser), 360×640,
   375×667, 390×844 and 430×932: the story and how-to-play cards, a spread of levels (with their cards), the room,
   floor and castle maps, all nine floors' maps, the daily puzzle (its home card, a piece's card, the daily screen,
-  the result card, out of runs and "Keep your streak?", on test dates in developer mode), and the tester link's
+  the result card, out of runs and "Keep your streak?", and the archive, on test dates in developer mode), and the tester link's
   "Coming soon" map. Saves `fit-<size>-*.png`
   and exits with 1 if anything needs scrolling or is clipped. CI runs it on pull requests that change `web/` or
   `tools/screens/`. Give level numbers to check other levels. `OUT` sets another folder for the screenshots.

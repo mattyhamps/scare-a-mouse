@@ -1,5 +1,5 @@
 // Checks that the game fits a phone without scrolling: the level screen (header, tip, board, tray and the
-// Hint, Reset and Go buttons), the home screen, the daily puzzle (its home card, screen, result card and panels), the floor-map pop-ups (its bottom buttons, and all nine floors' maps) and the cards,
+// Hint, Reset and Go buttons), the home screen, the daily puzzle (its home card, screen, result card and panels, and the archive), the floor-map pop-ups (its bottom buttons, and all nine floors' maps) and the cards,
 // at 390×664 (an iPhone browser), 360×640 and the iPhone screens 375×667, 390×844 and 430×932. Takes a screenshot of
 // each and fails if anything needs scrolling, or if any text or icon is clipped by the box around it.
 // Usage: node tools/screens/fit.js [level ...]    (images go to tools/screens/out/fit-<w>x<h>-*.png)
@@ -77,6 +77,13 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     await openHomeOn(p, base, '2026-12-09'); await p.click('#homeDaily'); await p.waitForTimeout(400);
     await playDaily(p, { fails: 3, solve: false }); await check(p, 'daily-out', w, h);
     await openHomeOn(p, base, '2026-12-09', { set: { cm_streak: { n: 12, last: 1 } } }); await check(p, 'daily-streak', w, h);
+    // The archive (on 3 January 2027, so two months): the card's archive row, the panel, last month's long list, and an
+    // archive puzzle's result card.
+    await openHomeOn(p, base, '2027-01-03'); await check(p, 'home-archive', w, h);
+    await p.click('#homeArch'); await p.waitForTimeout(500); await check(p, 'archive', w, h);
+    await p.click('#arPrev'); await p.waitForTimeout(300); await check(p, 'archive-month', w, h);
+    await p.click('#arNext'); await p.waitForTimeout(300); await p.click('.ar-row[data-n="27"]'); await p.waitForTimeout(500);
+    await playDaily(p); await p.waitForTimeout(2600); await check(p, 'archive-solved', w, h);
     // The floor map, opened from home's Castle map button, then the castle view (Castle button).
     // From level 900: the room's map, the floor's map (Back) with its stairs buttons, then the whole castle.
     await openLevel(p, base, 900);
