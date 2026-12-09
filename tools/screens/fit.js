@@ -1,5 +1,5 @@
 // Checks that the game fits a phone without scrolling: the level screen (header, tip, board, tray and the
-// Hint, Reset and Go buttons), the floor-map pop-ups (its bottom buttons, and all nine floors' maps) and the cards,
+// Hint, Reset and Go buttons), the home screen, the floor-map pop-ups (its bottom buttons, and all nine floors' maps) and the cards,
 // at 390×664 (an iPhone browser), 360×640 and the iPhone screens 375×667, 390×844 and 430×932. Takes a screenshot of
 // each and fails if anything needs scrolling, or if any text or icon is clipped by the box around it.
 // Usage: node tools/screens/fit.js [level ...]    (images go to tools/screens/out/fit-<w>x<h>-*.png)
@@ -18,14 +18,17 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     let card = 0; document.querySelectorAll('.overlay.show .card').forEach(c => { card = Math.max(card, c.scrollHeight - c.clientHeight, c.getBoundingClientRect().bottom - innerHeight); });
     // the level screen's last row (the buttons) must be on screen
     const ctl = document.querySelector('.controls:not(.replay-controls)'), btn = ctl ? Math.max(0, ctl.getBoundingClientRect().bottom - innerHeight) : 0;
-    return { page, wide, card: Math.max(0, Math.round(card)), btn: Math.round(btn) };
+    // the home screen scrolls inside itself, so it must fit too
+    const home = document.querySelector('.home.show'), hs = home ? Math.max(0, home.scrollHeight - home.clientHeight) : 0;
+    return { page, wide, card: Math.max(0, Math.round(card)), btn: Math.round(btn), home: hs };
   });
   // Text or an icon cut off by its box: an element that hides its overflow (on the level screen or a pop-up that's
   // showing) whose content runs past it, or a word, icon or count poking out of it. Drawings that are cropped on
   // purpose are left out: the board and its pieces, the room drawings and the castle's scenery.
   const clipped = p => p.evaluate(() => {
-    const scope = [document.querySelector('.app'), ...document.querySelectorAll('.overlay.show .card')].filter(Boolean);
-    const DECOR = '.board, .board *, .room-body, .room-body *, .fog, .confetti, .confetti *, .plan .corridors, .plan .castle-wall, .plan .moat, svg *';
+    const home = document.querySelector('.home.show');
+    const scope = home ? [home] : [document.querySelector('.app'), ...document.querySelectorAll('.overlay.show .card')].filter(Boolean);
+    const DECOR = '.home-scene, .home-scene *, .board, .board *, .room-body, .room-body *, .fog, .confetti, .confetti *, .plan .corridors, .plan .castle-wall, .plan .moat, svg *';
     const shown = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
     const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : '')) + (e.textContent.trim() ? ` "${e.textContent.trim().slice(0, 24)}"` : '');
     const out = [];
@@ -48,20 +51,23 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     const o = await overflow(p), name = `fit-${w}x${h}-${what}.png`;
     await p.screenshot({ path: path.join(out, name) });
     // behind a pop-up only the pop-up itself counts
-    const worst = what.startsWith('level') ? Math.max(o.page, o.wide, o.btn) : Math.max(o.wide, o.card), cut = await clipped(p);
+    const worst = what.startsWith('level') ? Math.max(o.page, o.wide, o.btn) : what.startsWith('home') ? Math.max(o.wide, o.home) : Math.max(o.wide, o.card), cut = await clipped(p);
     console.log(`${w}x${h} ${what.padEnd(14)} ${worst ? 'NEEDS SCROLLING ' + JSON.stringify(o) : cut.length ? 'CLIPPED ' + cut.join('; ') : 'fits'}`);
     if (worst || cut.length) bad.push(`${w}x${h} ${what}`);
   };
   for (const [w, h] of SIZES) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    // How to play: the cards a new player sees before level 1.
+    // The home screen a new player opens on, then (after Play) the cards they see before level 1.
     await p.goto(base); await p.evaluate(() => localStorage.clear()); await p.goto(base); await p.waitForTimeout(1200);
+    await check(p, 'home-new', w, h); await p.click('#homeContinue'); await p.waitForTimeout(500);
     for (let k = 1; await p.$('#guide.show') && k < 10; k++) { await check(p, `intro-${k}`, w, h); await p.click('#guideNext'); await p.waitForTimeout(350); }
     for (const n of levels) {
       await openLevel(p, base, n, { showCards: true });
       for (let k = 1; await p.$('#guide.show') && k < 12; k++) { await check(p, k > 1 ? `card-${n}-${k}` : `card-${n}`, w, h); await p.click('#guideNext'); await p.waitForTimeout(400); }
       await check(p, `level-${n}`, w, h);
     }
+    // The home screen (tapping the game's name), before the castle gate and inside it, with a long level name.
+    for (const n of [12, 200]) { await openLevel(p, base, n); await p.click('#brand'); await p.waitForTimeout(500); await check(p, `home-${n}`, w, h); }
     // The floor map, opened from the Level button, then the castle view (Castle button).
     // From level 900: the room's map, the floor's map (Back) with its stairs buttons, then the whole castle.
     await openLevel(p, base, 900);

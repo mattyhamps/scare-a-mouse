@@ -651,3 +651,38 @@ svg.art{display:block;overflow:visible}
 .plan-room .pr-head{display:flex;flex-direction:column;align-items:center;gap:1px}
 @container (max-height:84px){ .plan-room .pr-head{gap:0} .plan-room .pr-head .pr-ic svg{width:19px;height:19px} }
 @container (max-height:54px){ .plan-room .pr-head{flex-direction:row;gap:6px} .plan-room:has(> .crown) .pr-head{padding-left:22px} }
+
+/* The home screen (js/game.js, showHome): a stack of cards on the page colour, in the middle of the screen. The
+   title card grows into spare height on tall phones, so there's no empty band at the bottom. */
+.home{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;display:none;justify-content:center;
+  --hh:clamp(110px, calc(100vh - 470px), 190px)}
+.home.show{display:flex}
+.home-col{width:100%;max-width:520px;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 16px)}
+.home-hero{position:relative;flex:1 1 auto;min-height:calc(var(--hh) + 56px);max-height:calc(var(--hh) + 120px);display:flex;flex-direction:column;
+  justify-content:space-evenly;background:var(--navy);box-shadow:0 5px 0 var(--navy-d);border-radius:18px;padding:10px 10px 8px;text-align:center;overflow:hidden}
+.home-hero h1{margin:0;font:700 34px var(--font-title);color:var(--paper);line-height:1.1}
+.home-scene{position:relative;height:var(--hh);flex:none;display:flex;justify-content:flex-end;align-items:flex-end;padding-right:2%}
+.home-scene svg.scene{height:100%;width:auto}
+.home-scene .pip{position:absolute;left:2%;bottom:-6px;width:calc(var(--hh) * .5);height:calc(var(--hh) * .5)}
+.home .btn{width:100%;margin:0}
+.home .home-continue{background:var(--green);color:var(--paper);box-shadow:0 5px 0 var(--green-d);padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.home .home-continue:active{box-shadow:0 1px 0 var(--green-d)}
+.home-continue b{font:700 24px var(--font-body);line-height:1.1}
+.home-continue small{font:500 15px var(--font-body);opacity:.95}
+.home-daily{background:var(--paper);color:var(--paper-ink);border-radius:16px;box-shadow:0 4px 0 var(--paper-d);padding:10px 12px;display:flex;align-items:center;gap:10px;text-align:left}
+.home-daily.locked{background:#cfc2a6;box-shadow:0 4px 0 #b3a586}
+.home-daily .hd-art{flex:none;width:44px;height:44px;display:grid;place-items:center;color:#857e72}
+.home-daily .hd-txt{display:flex;flex-direction:column;min-width:0}
+.home-daily b{font:600 18px var(--font-body);color:#6e4126}
+.home-daily small{font:500 13.5px var(--font-body);color:#6e4126;margin-top:1px}
+.home .home-map{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;padding:12px;background:var(--gold);color:var(--paper-ink);box-shadow:0 4px 0 var(--gold-d)}
+.home .home-map:active{box-shadow:0 1px 0 var(--gold-d)}
+.home-icons{display:flex;justify-content:center;gap:12px;padding-top:4px}
+.home-icons .soundbtn{width:46px;height:42px;display:grid;place-items:center;padding:0}
+.brand.home-link{cursor:pointer}
+.hdr-left{display:flex;align-items:center;gap:8px;min-width:0}
+.homebtn[hidden]{display:none}
+#guide{z-index:16}   /* a card opened from the home screen (the shop) shows over it */
+.home-icons .soundbtn.locked{background:#cfc2a6;box-shadow:0 4px 0 #b3a586}
+.home-icons .soundbtn.locked svg{filter:grayscale(1);opacity:.55}
