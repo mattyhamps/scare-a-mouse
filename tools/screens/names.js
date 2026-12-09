@@ -1,7 +1,7 @@
 // Checks that every level's name fits on one line in the header above the board on a phone: never cut off, nothing spilling past the screen (the name with its crown or flame and solved tick, the cheese
-// count, the top bar with the Level button).
+// count, the top bar with the Home button). The name comes after the level's number, as in the game ("102 · ...").
 // Usage: node tools/screens/names.js [width ...]      (default 360 and 390; exits with 1 if any name does not fit)
-// It opens the game once per width and puts each level's name, badges, Level button and a 4-digit cheese count into the
+// It opens the game once per width and puts each level's number, name, badges and a 4-digit cheese count into the
 // real header, the same way the game does, then measures it.
 const fs = require('fs'), path = require('path'), { serve, browser, openLevel, root } = require('./common');
 (async () => {
@@ -20,14 +20,14 @@ const fs = require('fs'), path = require('path'), { serve, browser, openLevel, r
     await openLevel(p, base, 950); const crown = await p.$eval('#lvlName svg', e => e.outerHTML);
     await openLevel(p, base, flameLevel); const flame = await p.$eval('#lvlName svg', e => e.outerHTML);
     const res = await p.evaluate(({ levels, hard, bosses, crown, flame }) => {
-      const name = document.getElementById('lvlName'), btn = document.getElementById('lvlBtn'), cheese = document.getElementById('cheese');
+      const name = document.getElementById('lvlName'), btn = document.getElementById('homeBtn'), cheese = document.getElementById('cheese');
       const header = btn.closest('header'), vw = document.documentElement.clientWidth;
       cheese.innerHTML = cheese.innerHTML.replace(/\d+\s*$/, '8888');
       const out = [], twoLines = new Set();
       levels.forEach((L, i) => { const n = i + 1, boss = bosses.includes(n), flamed = !boss && hard.includes(n);
         for (const solved of [false, true]) {
-          name.innerHTML = (boss ? crown : flamed ? flame : '') + '<span></span>' + (solved ? '<span class="tick">✓</span>' : '');
-          name.querySelector('span').textContent = L.name; btn.textContent = `Level ${n} ▾`;
+          name.innerHTML = (boss ? crown : flamed ? flame : '') + `<b class="lvnum">${n} · </b>` + '<span></span>' + (solved ? '<span class="tick">✓</span>' : '');
+          name.querySelector('span').textContent = L.name;
           const line = parseFloat(getComputedStyle(name).lineHeight) || 26, lines = Math.round(name.getBoundingClientRect().height / line);
           if (lines > 1) twoLines.add(n);
           const spill = [name.parentElement, header, cheese, btn].some(e => e.getBoundingClientRect().right > vw + 1);

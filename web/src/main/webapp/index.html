@@ -18,9 +18,11 @@
 <body>
 <div class="app">
   <header>
-    <div class="hdr-left"><button class="soundbtn homebtn" id="homeBtn" aria-label="Home"></button><div class="brand" id="brand"><span class="crest"></span><span id="gameName"></span></div></div>
+    <div class="brand" id="brand"><span class="crest"></span><span id="gameName"></span></div>
     <div class="hdr-right"><button class="soundbtn" id="soundBtn" aria-label="Sound on"></button>
-    <button class="lvlbtn" id="lvlBtn"></button></div>
+    <button class="lvlbtn homebtn" id="homeBtn" aria-label="Home"></button>
+    <!-- the tester link (?demo) has no home screen, so it keeps the Level button for the map -->
+    <button class="lvlbtn" id="lvlBtn" hidden></button></div>
   </header>
   <div class="roombar" id="roomBar" aria-hidden="true"></div>
   <div class="title"><h2 id="lvlName"></h2><span class="cheese" id="cheese"></span></div>
