@@ -200,7 +200,8 @@ secrets.
    access Full Access.
 3. **Your Team ID:** developer.apple.com → Account → Membership details: the 10-character Team ID.
 4. **An API key:** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → the +
-   button. Name it "GitHub builds", access **App Manager**. Note the **Key ID** and the **Issuer ID** shown above the
+   button. Name it "GitHub builds", access **Admin** (App Manager isn't enough: only an Admin key may let Xcode make
+   the App Store signing certificate, "cloud signing"). Note the **Key ID** and the **Issuer ID** shown above the
    list, then **Download API Key** (a `.p8` file; Apple lets you download it only once, so keep it somewhere safe).
 5. **Four secrets on GitHub:** the repository → Settings → Secrets and variables → Actions → New repository secret:
    - `APPLE_TEAM_ID`: the Team ID from step 3;

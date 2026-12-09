@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (the iPhone app: App Store step 2)._
+_Last updated: 9 December 2026 (the iPhone app: signing fixes for the first build)._
 
 ## Now
 
