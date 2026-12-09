@@ -720,3 +720,32 @@ body.daily .roombar{display:none}
 .daily-card .btn[hidden]{display:none}
 body.daily .controls:not(.replay-controls){grid-template-columns:1fr 1.4fr}
 .saver-bar{margin-bottom:12px}
+
+/* The daily card's archive row, and the archive panel (js/game.js, "The archive") */
+.home-daily{flex-direction:column;align-items:stretch;gap:0}
+.home-daily .hd-main{display:flex;align-items:center;gap:10px}
+.home-daily.open .hd-main,.home-daily .hd-arch{cursor:pointer}
+.home-daily .hd-arch{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:2px dashed #cfae78;font:600 14px var(--font-body);color:#6e4126}
+.home-daily .hd-arch[hidden],.dw-row[hidden]{display:none}
+.hd-arch .ha-lbl{margin-right:auto}
+.hd-arch .ha-chip{display:inline-flex;align-items:center;gap:2px;background:var(--paper-d);border-radius:9px;padding:2px 7px;color:var(--paper-ink)}
+.hd-arch .ha-chip svg{color:var(--green-d)}
+.hd-arch .ha-chip.more{color:#857e72}
+#archive{z-index:16}
+.card.archive{display:flex;flex-direction:column;max-height:calc(100dvh - 48px);box-sizing:border-box;padding:18px 16px}
+.card.archive h3{margin:0 0 4px}
+.card.archive .ar-note{margin:0 0 10px;font-size:14px;line-height:1.35}
+.ar-month{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ar-month b{font:600 18px var(--font-body)}
+.ar-step{width:44px;height:36px;border:0;border-radius:12px;background:var(--paper-d);box-shadow:0 3px 0 #cfae78;font:600 24px var(--font-body);color:var(--paper-ink);cursor:pointer;line-height:1}
+.ar-list{flex:1;min-height:90px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px 2px 6px;text-align:left}
+.ar-row{display:flex;align-items:center;gap:10px;background:#fffaf0;border-radius:12px;padding:8px 10px;box-shadow:0 2px 0 var(--paper-d);cursor:pointer;font:500 16px var(--font-body)}
+.ar-row b{flex:none;min-width:34px;font-weight:600}
+.ar-row .ar-day{flex:1;min-width:0}
+.ar-row .ar-play{background:var(--red);color:var(--paper);border-radius:10px;padding:4px 12px;font-weight:600}
+.ar-row .ar-done{display:inline-flex;align-items:center;gap:3px;color:var(--green-d);font-weight:600}
+.ar-row .ar-out{color:#857e72;font-size:14px}
+.ar-row.locked{background:#e6dbc2;color:#857e72;box-shadow:none}
+.card.archive .btn{flex:none}
+.card.archive .btn + .btn{margin-top:10px}
+.card.archive #arPass{margin-top:10px}

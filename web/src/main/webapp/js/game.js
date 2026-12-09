@@ -1994,8 +1994,14 @@ Promise.all([
 
   function renderDailyCard() {
     const n = todayNo(), D = dailyOf(n), open = dailyOpen() && !!D, c = $('homeDaily');
-    c.classList.toggle('locked', !open); c.classList.toggle('open', open); c.onclick = open ? openDaily : null;
+    c.classList.toggle('locked', !open); c.classList.toggle('open', open); $('homeDailyMain').onclick = open ? () => openDaily() : null;
     $('homeDailyAct').innerHTML = '';
+    // the archive row, under a dashed line: the last 3 days (a tick on solved ones) and "More", locked without the pass
+    const past = archiveDays().slice(0, ARCHIVE_FREE);
+    $('homeArch').hidden = !dailyOpen() || !past.length;
+    $('homeArch').innerHTML = '<span class="ha-lbl">Archive</span>' + past.map(k => `<span class="ha-chip">#${k}${dayWon(k) ? icon('tick', 14) : ''}</span>`).join('')
+      + `<span class="ha-chip more">${dailyPass() ? 'All' : icon('lock', 14) + 'More'}</span>`;
+    $('homeArch').onclick = openArchive;
     if (!open) {
       $('homeDailyArt').innerHTML = icon('lock', 30); $('homeDailyTitle').textContent = 'Daily puzzle';
       $('homeDailyNote').textContent = !dailyOpen() ? 'Opens at the castle gate' : 'New puzzles are on the way';
@@ -2008,11 +2014,14 @@ Promise.all([
     $('homeDailyAct').innerHTML = r.won ? `<span class="hd-done">${icon('tick', 20)}</span>Solved` : r.lost || r.runs >= DAILY_RUNS ? 'Out of runs' : '<button class="hd-play">Play</button>';
   }
 
-  function openDaily() {
-    const n = todayNo(), D = dailyOf(n); if (!D || !dailyOpen()) return;
-    hideHome(); homeCard = false; clearTimeout(timer); clearTimeout(backTimer);
-    const rec = dailyRec(n), day = dateOf(n).getDay();
-    daily = { n, rec, look: DAILY_BOARD[day] };
+  // Today's daily, or (arch) a past one from the archive: that gets 3 runs of its own (Matt, 9 December 2026), even on a
+  // day that was lost, and earns no streak or cheese.
+  function openDaily(n = todayNo(), arch = false) {
+    const D = dailyOf(n); if (!D || !dailyOpen() || (arch && !archiveOpen(n))) return;
+    hideHome(); $('archive').classList.remove('show'); homeCard = false; clearTimeout(timer); clearTimeout(backTimer);
+    const day = dateOf(n).getDay();
+    let rec = dailyRec(n); if (arch) { rec = rec.a || (rec.a = { runs: 0 }); }
+    daily = { n, rec, arch, look: DAILY_BOARD[day] };
     L = D; mapFromHome = false; selected = 0; selPlaced = null; hintPlan = null; hintShown = false;
     placed = rec.won && rec.placed ? rec.placed.map(p => ({ ...p })) : [];
     hints = { h: L.solution.map(() => 0), c: L.solution.map(() => false) };
@@ -2032,15 +2041,15 @@ Promise.all([
   }
   function dailyTip() {
     const r = daily.rec, left = Math.max(0, DAILY_RUNS - r.runs);
-    $('tip').textContent = `Daily #${daily.n} · ` + (r.won ? `solved in ${runsText(r.runs)}` : left ? `${left} of ${DAILY_RUNS} runs left` : 'no runs left');
+    $('tip').textContent = `Daily #${daily.n} · ` + (daily.arch ? 'archive · ' : '') + (r.won ? `solved in ${runsText(r.runs)}` : left ? `${left} of ${DAILY_RUNS} runs left` : 'no runs left');
   }
   function finishDaily(res) {
     const r = daily.rec;
     if (res.win) {
       mode = 'won'; r.won = true; r.placed = placed.map(p => ({ t: p.t, x: p.x, y: p.y }));
-      streak = { n: streak.last === daily.n - 1 ? streak.n + 1 : streak.last === daily.n ? streak.n : 1, last: daily.n };
+      if (!daily.arch) streak = { n: streak.last === daily.n - 1 ? streak.n + 1 : streak.last === daily.n ? streak.n : 1, last: daily.n };
       saveDaily(); dailyTip(); Sound.win();
-      setTimeout(() => addCheese(DAILY_CHEESE), 600);
+      if (!daily.arch) setTimeout(() => addCheese(DAILY_CHEESE), 600);
       setTimeout(() => { showDailyWin(); confetti($('dailyWin').querySelector('.card')); }, 350);
     } else {
       Sound.fail();
@@ -2059,6 +2068,9 @@ Promise.all([
     $('dwStreak').querySelector('span').textContent = s > 1 ? `${s} days in a row` : 'Day 1 of a new streak';
     $('dwCheese').innerHTML = `${icon('cheese', 24)}<span>+${DAILY_CHEESE} cheese</span>`;
     $('dwShare').textContent = 'Share'; $('dwNext').textContent = nextText();
+    // from the archive: no streak, no cheese and nothing to share, and a way back to the archive
+    $('dwStreak').hidden = $('dwCheese').hidden = daily.arch;
+    if (daily.arch) { $('dwShare').textContent = 'Daily archive'; $('dwNext').textContent = 'Archive puzzles don\'t count for your streak or earn cheese.'; }
     $('dailyWin').classList.add('show');
   }
   const shareText = () => `${GAME_NAME} Daily #${daily.n}: solved in ${runsText(daily.rec.runs)}, streak ${streak.last === daily.n ? streak.n : 1}`;
@@ -2067,7 +2079,7 @@ Promise.all([
       document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; } };
     return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(() => true, old) : Promise.resolve(old());
   }
-  $('dwShare').onclick = () => copyText(shareText()).then(ok => { const b = $('dwShare'); b.textContent = ok ? 'Copied!' : "Couldn't copy";
+  $('dwShare').onclick = () => daily.arch ? (showHome(), openArchive()) : copyText(shareText()).then(ok => { const b = $('dwShare'); b.textContent = ok ? 'Copied!' : "Couldn't copy";
     clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Share'; }, 2000); });
   $('dwHome').innerHTML = icon('home', 18) + ' Home';
   $('dwHome').onclick = () => showHome();
@@ -2076,12 +2088,51 @@ Promise.all([
   function showDailyOut() {
     const r = daily.rec;
     $('doBig').innerHTML = art('mouse', 64);
-    $('doText').textContent = r.lost ? `You used all ${DAILY_RUNS} runs on today's puzzle. ${nextText()}` : "Pip didn't make it out this time.";
+    $('doText').textContent = !r.lost ? "Pip didn't make it out this time." : daily.arch ? `You used all ${DAILY_RUNS} runs on this puzzle.` : `You used all ${DAILY_RUNS} runs on today's puzzle. ${nextText()}`;
     $('doAd').hidden = !!r.lost; $('doAd').innerHTML = 'Watch an ad for another run<small>Coming soon</small>';
     $('doNo').innerHTML = r.lost ? icon('home', 18) + ' Home' : 'Not now';
     $('dailyOut').classList.add('show');
   }
-  $('doNo').onclick = () => { if (!daily.rec.lost) { daily.rec.lost = true; saveDaily(); } showHome(); };
+  $('doNo').onclick = () => { const arch = daily.arch; if (!daily.rec.lost) { daily.rec.lost = true; saveDaily(); } showHome(); if (arch) openArchive(); };
+
+  // The archive (docs/APP_STORE.md, "The archive"): every past daily, a month at a time, newest first. Free players can
+  // play the last 3 days; the Daily pass (with the store) opens them all. A day solved as that day's daily stays
+  // "Solved" without the pass.
+  const ARCHIVE_FREE = 3;
+  const dailyPass = () => false;   // the Daily pass comes with the store
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const archiveDays = () => { const out = []; for (let k = Math.min(todayNo() - 1, DAILIES.length); k >= 1; k--) out.push(k); return out; };   // newest first
+  const archiveOpen = n => n >= 1 && n < todayNo() && !!dailyOf(n) && (dailyPass() || todayNo() - n <= ARCHIVE_FREE);
+  const dayWon = n => { const r = dailyLog[levelKey(dailyOf(n))] || {}; return !!(r.won || (r.a && r.a.won)); };
+  let arAt = null;   // the month showing: [year, month]
+  const monthOf = n => { const d = dateOf(n); return [d.getFullYear(), d.getMonth()]; };
+  function openArchive() {
+    const days = archiveDays(); if (!dailyOpen() || !days.length) return;
+    arAt = monthOf(days[0]); renderArchive(); $('archive').classList.add('show');
+  }
+  function renderArchive() {
+    const days = archiveDays(), first = monthOf(days[days.length - 1]), last = monthOf(days[0]);
+    const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    $('arNote').textContent = (dailyPass() ? 'Your Daily pass opens every past puzzle.' : `The last ${ARCHIVE_FREE} days are free. The Daily pass opens every past puzzle.`)
+      + " Archive puzzles don't count for your streak or earn cheese.";
+    $('arMonth').textContent = `${MONTHS[arAt[1]]} ${arAt[0]}`;
+    $('arPrev').style.visibility = same(arAt, first) ? 'hidden' : ''; $('arNext').style.visibility = same(arAt, last) ? 'hidden' : '';
+    $('arList').innerHTML = days.filter(k => same(monthOf(k), arAt)).map(k => {
+      const d = dateOf(k), r = (dailyLog[levelKey(dailyOf(k))] || {}), a = r.a || {}, open = archiveOpen(k);
+      const right = dayWon(k) ? `<span class="ar-done">${icon('tick', 18)}Solved</span>`
+        : !open ? icon('lock', 20) : a.lost || a.runs >= DAILY_RUNS ? '<span class="ar-out">Out of runs</span>' : '<span class="ar-play">Play</span>';
+      return `<div class="ar-row${open || dayWon(k) ? '' : ' locked'}" data-n="${k}"><b>#${k}</b><span class="ar-day">${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}</span>${right}</div>`;
+    }).join('');
+    $('arList').querySelectorAll('.ar-row').forEach(row => row.onclick = () => { const k = +row.dataset.n;
+      if (archiveOpen(k)) openDaily(k, true); else if (!dayWon(k)) passCard(); });
+    $('arPass').hidden = dailyPass(); $('arPass').textContent = 'Daily pass: every past puzzle $1.99';
+  }
+  const passCard = () => showGuide([{ art: icon('stall', 72), title: 'The Daily pass', text: 'Coming soon: the Daily pass opens every past puzzle in the archive.' }]);
+  const stepMonth = k => { const d = new Date(arAt[0], arAt[1] + k, 1); arAt = [d.getFullYear(), d.getMonth()]; renderArchive(); };
+  $('arPrev').innerHTML = '&lsaquo;'; $('arNext').innerHTML = '&rsaquo;';
+  $('arPrev').onclick = () => stepMonth(-1); $('arNext').onclick = () => stepMonth(1);
+  $('arPass').onclick = passCard;
+  $('arClose').onclick = () => $('archive').classList.remove('show');
   // Keep your streak? After a missed or lost day. Streak savers come with the shop.
   function showStreakSave() {
     $('ssBar').innerHTML = icon('paws', 26) + streak.n;
@@ -2110,7 +2161,7 @@ Promise.all([
   const continueTo = () => isDone(li) && li + 1 < LEVELS.length && isOpen(li + 1) ? li + 1 : li;
   function showHome() {
     if (DEMO || mode === 'running' || mode === 'replay') return;
-    endTrip(); ['picker', 'win', 'guide', 'dailyWin', 'dailyOut'].forEach(id => $(id).classList.remove('show'));
+    endTrip(); ['picker', 'win', 'guide', 'dailyWin', 'dailyOut', 'archive'].forEach(id => $(id).classList.remove('show'));
     const to = continueTo();
     $('homeContinue').querySelector('b').textContent = Object.keys(solved).length || li > 0 ? 'Continue' : 'Play';
     $('homeLevel').textContent = `Level ${to + 1}, ${LEVELS[to].name}`;

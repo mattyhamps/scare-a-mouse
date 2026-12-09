@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (playing the daily puzzle)._
+_Last updated: 9 December 2026 (the daily archive)._
 
 ## Now
 
@@ -89,10 +89,16 @@ _Last updated: 9 December 2026 (playing the daily puzzle)._
   (`DAILY_ONE` in `js/game.js`), so the preview has a daily today; set it to launch day (a Monday). The 28 dailies
   run out on 3 January 2027, then the card says new puzzles are on the way. Developer mode can play any day with
   `?day=2026-12-16`. `fit.js` checks the daily's screens and `names.js` its titles. No phone notifications.
-- **Still planned for home** (not built): the archive (a cream panel listing one month at a time; free players get
-  the last 3 days) and the shop button. The shop, the Daily pass, savers and
-  ads come with the store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily
-  puzzle".
+- **The daily archive is built** (#126, the last of the three PRs). The daily card has an "Archive" row under a dashed line:
+  the last 3 days as chips (a tick on solved ones) and a locked "More". It opens the cream "Daily archive" panel: the
+  note, the month with < and > (no < on the launch month, no > on the latest), and that month's dailies newest first
+  ("#43  Monday 7 Dec") with "Solved" and a tick, a red Play, or a lock (greyed: older than 3 days, no Daily pass).
+  Without the pass, "Daily pass: every past puzzle $1.99" (a coming-soon card for now) and Close. An archive puzzle gets
+  3 runs of its own, even on a day that was lost (Matt, 9 December 2026), and earns no streak or cheese; its result card
+  has no Share, and offers the archive and Home. Days solved as the daily stay "Solved". `fit.js` checks the row, the
+  panel, a long month and an archive result card.
+- **Still planned for home** (not built): the shop button. The shop, the Daily pass, savers and ads come with the
+  store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
   in App Store steps 4 and 5): a small "Need more cheese" panel with "Watch an ad: free", "Get cheese" and "Not
   now"; the help happens straight after the ad or purchase; the cheese shop (what you have, the packs, the kits
