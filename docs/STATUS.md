@@ -10,7 +10,7 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
 ## Now
 
 - The castle is finished: levels 1–1100, from the Outside (1–100) up to the Tower top (1100), with drawn rooms,
-  a castle map, bosses, flames on the 10 hardest levels of each floor, cheese and hints from 101, turn tiles
+  a castle map, bosses, flames on the 10 hardest levels of each floor, free hints in the Outside, cheese from 101, turn tiles
   (from 501), mousetraps (801) and trapdoors (951), and a finale card after 1100.
 - The harder, less repetitive castle (`docs/HARDER_CASTLE.md`) is done: every floor from 101 up is rebuilt at 10x10
   with the pattern rules, and the Outside has gentle versions of the patterns (#98).
@@ -56,6 +56,13 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   and three of them landed on the same machine, so it ran 11m40s against about 2m40s for the other two. New seeds take
   16, 60, 1 and 4 candidates (`LevelsCli seeds N N --replace --rounds 8`, new), and the test now warns about any recipe
   over two minutes of CPU time so the next slow seed shows up on the run page.
+- **Free hints in the Outside** (Matt, 8 December 2026): levels 1-100 (and the demo) have the Hint button, the same
+  hints as the castle's (per animal: its 3x3 patch, then its square) at no cost, from the start of each level; a
+  small "free" tag on the button says so. Matt dropped the planned wait (one failed run or 30 seconds). No
+  one-time card explaining them for now: with no wait there's no moment they unlock, and the tag says they're free;
+  add one if testers miss it. Still no cheese counter, no cheese earned and no ads before 101, and a level
+  solved with hints counts as usual. Level 101's "Cheese!" card now says hints cost cheese from here on (same gift
+  of 6, same prices).
 - **The game is called Pipsqueak** (Matt, 8 December 2026): "Pipsqueak: Puzzle Game" in the page title and the
   store, "Pipsqueak" in the header, the app name and the demo's thank-you card. The mouse is Pip. The name is in one
   place, the head of `index.html`, and `js/game.js` fills the header and cards from it. The repo and the saved-progress
@@ -129,8 +136,6 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
 
 ## Open decisions and to-dos
 
-- **Free hints in the Outside** (agreed, not built): "free while you learn". A free hint unlocks after one failed
-  run or 30 seconds on a level. No ads before 101.
 - **More help, a daily puzzle and the store** (Matt, 8 December 2026; not built yet, after the Capacitor step).
   The details are in `docs/APP_STORE.md` ("How the game earns"); every number is a starting point to tune once
   testers have played.
@@ -185,7 +190,8 @@ The steps are in CLAUDE.md ("Making levels"). What we learned building 101–110
 **The app and its economy**
 - The name is **Pipsqueak: Puzzle Game** ("Pipsqueak" where space is tight), and the mouse is Pip. iPhone first, then Android, from one Capacitor project.
   For puzzle fans aged about 15–45, with plain, friendly text. Matt publishes as an individual.
-- Cheese and hints start at 101, with a gift of 6 (new players start with 0). A hint costs 3 cheese for the
+- Hints are free in the Outside (1-100), from the start of each level. Cheese starts at 101, with a gift of 6 (new
+  players start with 0). From there a hint costs 3 cheese for the
   shaded area and 3 more for the exact square. Every level pays 1 cheese, flames too; bosses pay 3.
 - Help by ad is always available (one hint step or check per ad), rewarded ads only, always the player's choice.
   The store (cheese, kits and the Daily pass) is how players skip ads. No "remove ads" purchase, no unlimited
