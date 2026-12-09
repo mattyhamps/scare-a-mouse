@@ -296,7 +296,8 @@ Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, 
   "Your 12-day streak is about to end. Use a streak saver?", with "Use a streak saver (you have 1)" or, with none,
   "Get a streak saver" (opens the shop), and "Let it end".
 - **The streak's icon** is three of Pip's paw prints climbing, on the daily card, the result card and the
-  streak-saver panel. Not the flame: the flame means an extra-hard level.
+  streak-saver panel. Not the flame: the flame means an extra-hard level. The paws are red on cream and gold on
+  navy (the saver panel's streak bar), so they stand out on both.
 - **No phone notifications** for now: they need a permission prompt and more privacy work.
 
 **The archive** (Matt, 9 December 2026):
