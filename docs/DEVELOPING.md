@@ -257,6 +257,26 @@ If you change the rules in `Simulator` or the builder, run `mvn verify -Dbuilder
 (the build does this automatically when those files change): the physics tests show what changed and
 `LevelsTest` lists any level that no longer passes. Regenerate those with `make N --write`.
 
+**Daily puzzles.** One full 10x10 puzzle a day, the same for everyone, easiest on Monday and hardest on Sunday
+(`DailyRecipes`). They are kept apart from the castle, in `data/dailies.json` in weekday order (daily 1 is a Monday), so
+the game can start Daily #1 on any date. Each daily reuses the recipe of a castle level that scored about as hard as its
+weekday should be (`Difficulty`): Monday like the Cellars (16), Tuesday the First floor (17.5), Wednesday the Second
+floor (19.5), Thursday the Third and Fourth floors (21), Friday the Royal floor and Tower stairs (22), Saturday the Towers
+(23.5) and Sunday the flame levels (25). Recipes with a tip, lessons and breathers are never used, so a daily can use any
+piece but never brings one in. They are made four weeks (28) at a time (Matt, 9 December 2026):
+
+1. `LevelsCli daily-plan FROM TO` picks each daily's castle recipe and saves it to `data/daily-recipes.txt`.
+2. Push the branch and build them with the Build levels workflow's `dailies` option
+   (`gh workflow run build-levels.yml --ref BRANCH -f dailies=true -f from=29 -f to=56`): each machine builds several
+   levels for its dailies (`daily-pool`, falling back to simpler recipes when slow, like the castle), then
+   `daily-arrange` picks one per daily, the closest to its weekday's score and unlike the days before.
+3. Download the `dailies` artifact (`gh run download RUN -n dailies -D data`) and commit `dailies.json` and
+   `daily-recipes.txt`.
+
+`DailiesTest` checks every daily passes its recipe's rules, none repeats a castle level or another daily (mirrors and
+turns included), they come 28 at a time, each is within 2 of its weekday's score, and on average each weekday is harder
+than the day before. The castle's files are never touched.
+
 ## Look and feel
 
 The game is drawn in a flat medieval style: flat two-tone colours, no outlines and no gradients,

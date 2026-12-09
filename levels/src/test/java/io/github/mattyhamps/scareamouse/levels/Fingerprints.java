@@ -84,6 +84,17 @@ final class Fingerprints {
         for (int n = 4; n <= levels.size(); n++) {
             now.add(of(levels.get(n - 1), LevelRules.forLevel(n)));
         }
+        try {   // and the daily puzzles (DailiesTest)
+            List<Level> dailies = DailiesTest.read();
+            for (int d = 1; d <= dailies.size(); d++) {
+                Recipe r = DailyRecipes.recipe(d);
+                if (r != null) {
+                    now.add(of(dailies.get(d - 1), r.rules()));
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
         Set<String> keep = new TreeSet<>();
         for (String f : known) {
             if (now.contains(f)) {

@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (the home screen built)._
+_Last updated: 9 December 2026 (the first four weeks of daily puzzles made)._
 
 ## Now
 
@@ -66,7 +66,16 @@ _Last updated: 9 December 2026 (the home screen built)._
   tapping "Pipsqueak" comes back to it, as does a small house on every view of the map, and the level's number is on the title row ("102 · Pantry Ledger"). The
   demo, with no home screen, keeps the Level button. `fit.js` checks it at all five sizes, and the screenshot
   tools tap Continue when the game opens on it.
-- **Still planned for home** (not built): the daily puzzle itself (levels made in advance by the level maker, easy
+- **The daily puzzles: the first four weeks are made** (Matt, 9 December 2026), the first of three PRs (then
+  playing them, then the archive). 28 full 10x10 dailies in `data/dailies.json`, apart from the castle (levels.json
+  unchanged), each reusing the recipe of a castle level as hard as its weekday: Monday like the Cellars up to Sunday
+  like the flame levels. `LevelsCli daily-plan`, `daily-pool` and `daily-arrange`, and the Build levels workflow's
+  `dailies` option, make the next four weeks; `DailiesTest` checks them (rules, no repeats with the castle or each
+  other, the weekday ramp). Daily #1 is planned for launch day and can move. Not in the game yet. A castle level's score is one
+  sample of its recipe: level 333's recipe scored 25 but mostly builds 18-21, so Daily 28 uses level 979's instead
+  (it builds 23-26), and Daily 16 was pooled again for more choice. All 28 are within 1 of their weekday's aim
+  except Wednesday's Daily 10 (21.5 for 19.5).
+- **Still planned for home** (not built): playing the dailies (easy
   Monday to hard Sunday; runs left in the tip, Reset and Go only, a result card with Share, streaks with a
   paw-print icon and streak savers, 2 cheese a daily, the weekday as the title), the archive (a cream panel listing
   one month at a time; free players get the last 3 days) and the shop button. The shop, the Daily pass, savers and

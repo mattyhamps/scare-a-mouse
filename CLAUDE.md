@@ -97,6 +97,8 @@ tests on or off. Leave the full runs to CI.
 4. `LevelsCli hard --write` updates `data/hard-levels.json` (the flame marks), then run the tests.
 5. A new room also needs its drawings (room-art.json, see `tools/README.md`), a layout in `ROOM_SCENES`
    and a board look in `BOARDS` (`web/src/main/webapp/js/game.js`). The tests check all three.
+6. The daily puzzles are made the same way, four weeks at a time, apart from the castle (`data/dailies.json`):
+   `LevelsCli daily-plan FROM TO`, then the Build levels workflow with `-f dailies=true`. See `docs/DEVELOPING.md`, "Daily puzzles".
 
 ## Looking at the game
 
