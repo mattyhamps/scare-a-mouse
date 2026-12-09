@@ -6,8 +6,10 @@ Promise.all([
   fetch('hard-levels.json').then(r => r.ok ? r.json() : []).catch(() => []),
   // Testing only: ?lab swaps in the levels from turn-lab.json (each named "Test <level number>"); ?lab=trap-lab
   // uses trap-lab.json instead, and ?lab=trapdoor-lab trapdoor-lab.json.
-  new URLSearchParams(location.search).has('lab') ? fetch(`${(new URLSearchParams(location.search).get('lab') || '').match(/^[a-z-]+$/) ? new URLSearchParams(location.search).get('lab') : 'turn-lab'}.json`).then(r => r.ok ? r.json() : []).catch(() => []) : []
-]).then(([LEVELS, LEGACY, HARD_LIST, LAB]) => { (function(){
+  new URLSearchParams(location.search).has('lab') ? fetch(`${(new URLSearchParams(location.search).get('lab') || '').match(/^[a-z-]+$/) ? new URLSearchParams(location.search).get('lab') : 'turn-lab'}.json`).then(r => r.ok ? r.json() : []).catch(() => []) : [],
+  // the daily puzzles (data/dailies.json), kept apart from the castle's levels
+  fetch('dailies.json').then(r => r.ok ? r.json() : []).catch(() => [])
+]).then(([LEVELS, LEGACY, HARD_LIST, LAB, DAILIES]) => { (function(){
   for (const t of LAB) { const n = +String(t.name).split(' ')[1]; if (n > 0 && n <= LEVELS.length + 1) LEVELS[n - 1] = t; }   // a test level can also go just past the last one
   // The tester link: ?demo plays only the first room (the Meadow, levels 1-20), with its own saved progress,
   // no developer mode, and a thank-you screen once the Meadow is cleared. The rest of the castle shows as coming soon.
@@ -116,7 +118,8 @@ Promise.all([
   const isOpen = i => i <= unlockedUpTo();
   let li = Math.min(store.get('cm_level', 0), unlockedUpTo());
   let L, placed, selected, selPlaced=null, hints, mode, cell, animalEls, timer, hintShown, backTimer, hintPlan=null;
-  let mapFromHome = false;   // the map was opened from the home screen: closing it without picking a level goes back home
+  let mapFromHome = false;
+  let daily = null;   // the daily puzzle being played (see "The daily puzzle" below), or null in the castle   // the map was opened from the home screen: closing it without picking a level goes back home
   // edge: thickness of the castle wall around the board, in px. Boards bigger than 7x7 get a thinner
   // wall so their squares stay big enough to tap. P(v) is the pixel offset of column or row v.
   let edge = 0, boardTheme = '';
@@ -306,7 +309,7 @@ Promise.all([
     for (const k in old) { const lvl = LEVELS.find(l => levelKey(l) === k); if (!lvl) continue;
       hintBook[k] = { h: lvl.solution.map((_, j) => Math.max(0, Math.min(2, old[k] - 2 * j))), c: lvl.solution.map(() => false) }; }
     store.set('cm_hints3', hintBook); }
-  function showCheese(bump){ const e=$('cheese'); e.hidden = !hasCheese(li); e.innerHTML=`${icon('cheese', 16)} ${cheese}`; if(bump){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
+  function showCheese(bump){ const e=$('cheese'); e.hidden = !daily && !hasCheese(li); e.innerHTML=`${icon('cheese', 16)} ${cheese}`; if(bump){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
   function addCheese(n){ cheese = Math.max(0, cheese + n); store.set('cm_cheese', cheese); showCheese(n > 0); }
   if (!seenAreas) { seenAreas = AREAS.map((_,a)=>a).filter(a => roomsOf(a).length && areaReached(a)); store.set('cm_seen_areas', seenAreas); }
   const markSeen = () => {
@@ -410,6 +413,9 @@ Promise.all([
     lock: '<path d="M7 11 L7 7 C7 2 17 2 17 7 L17 11" fill="none" stroke="#857e72" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#d9a43a"/><rect x="11" y="14" width="2.4" height="5" rx="1" fill="#2b1d14"/>',
     up: '<path d="M12 4 L20 13 L15 13 L15 20 L9 20 L9 13 L4 13 Z" fill="currentColor"/>',
     down: '<path d="M12 20 L20 11 L15 11 L15 4 L9 4 L9 11 L4 11 Z" fill="currentColor"/>',
+    // the daily's streak: three of Pip's paw prints, climbing
+    paws: [[5.5,18.5],[12,12],[18.5,5.5]].map(([x,y]) => `<ellipse cx="${x}" cy="${y+1.1}" rx="2.3" ry="1.9" fill="currentColor"/>` + [[-2.3,-1.2],[-0.8,-2.6],[0.8,-2.6],[2.3,-1.2]].map(([dx,dy]) => `<circle cx="${x+dx}" cy="${y+dy}" r="0.85" fill="currentColor"/>`).join('')).join(''),
+    tick: '<path d="M3.5 12.5 L9.5 18.5 L20.5 6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>',
     castle: '<path d="M2 22 L2 9 L5 9 L5 11 L7 11 L7 9 L10 9 L10 4 L12 2 L14 4 L14 9 L17 9 L17 11 L19 11 L19 9 L22 9 L22 22 Z" fill="currentColor"/><path d="M9.5 22 L9.5 17 C9.5 14 14.5 14 14.5 17 L14.5 22 Z" fill="#b8862a"/>',
   };
   const icon = (k, px) => `<svg class="icon" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true">${ICONS[k] || ICONS._}</svg>`;
@@ -1307,7 +1313,7 @@ Promise.all([
   }
   function load(i, quiet){   // quiet: don't show the level's card (the map is about to open over it)
     if(!isOpen(i)) i=unlockedUpTo();
-    clearTimeout(timer); clearTimeout(backTimer);
+    clearTimeout(timer); clearTimeout(backTimer); leaveDaily();
     li=i; store.set('cm_level',li); L=LEVELS[li]; mapFromHome = false;
     const saved = solved[levelKey(L)];
     placed = Array.isArray(saved) ? saved.map(p=>({...p})) : []; selected=0; mode='edit'; hintPlan=null; selPlaced=null; hints = hintBook[levelKey(L)] || { h: L.solution.map(() => 0), c: L.solution.map(() => false) }; hintShown = hints.h.some(n => n > 0) || hints.c.some(Boolean);
@@ -1338,7 +1344,7 @@ Promise.all([
     edge = Math.round(cell*ef);
     b.style.width=(cell*L.w+2*edge)+'px'; b.style.height=(cell*L.h+2*edge)+'px';
     // dress the board for the room this level is in
-    const theme = BOARDS[room(roomIndexOf(li)).name];
+    const theme = BOARDS[daily ? daily.look : room(roomIndexOf(li)).name];
     ['--floor-a','--floor-b','--stone-l','--stone','--stone-d'].forEach((v,k)=> theme ? b.style.setProperty(v, theme[k]) : b.style.removeProperty(v));
     boardTheme = theme && theme[5] ? ` walls-${theme[5]}` : '';
     b.className='board edit armed' + boardTheme;
@@ -1430,6 +1436,8 @@ Promise.all([
     $('hintBtn').innerHTML = free ? `Hint<span class="free">free</span>` : price ? `Hint · ${price} ${icon('cheese', 18)}` : 'Hint';
     $('resetBtn').disabled = mode==='running' || mode==='replay' || (mode==='edit' && !placed.length);
     $('goBtn').textContent = mode==='running' ? 'Running…' : 'Go!';
+    // a daily that's solved or out of runs can't be played again
+    if (daily && mode !== 'running' && dailyOver()) $('goBtn').disabled = $('resetBtn').disabled = true;
   }
 
   // Shows step f of a run (moving every animal from where it was at step f-1). The animals glide for
@@ -1491,6 +1499,7 @@ Promise.all([
   let lastRun = null;   // the winning run, for the instant replay
   function go(){
     if(mode==='running' || mode==='won' || mode==='replay') return;
+    if (daily) { if (dailyOver()) return; daily.rec.runs++; saveDaily(); dailyTip(); }   // every Go uses one of the daily's runs
     clearTimeout(backTimer);
     clearHint();
     mode='running'; updateButtons(); renderTray();
@@ -1541,14 +1550,22 @@ Promise.all([
   }
 
   let clearedRoom;   // set when the last win cleared a room: the map then plays the door opening
-  function confetti(){
-    const card = $('win').querySelector('.card');
+  function confetti(card = $('win').querySelector('.card')){
     for (let k=0;k<26;k++){ const c=document.createElement('span'); c.className='confetti';
       c.innerHTML=[`<svg width="12" height="18"><rect width="12" height="18" rx="2" fill="#a8353a"/></svg>`, icon('sparkle', 18), icon('cheese', 18), `<svg width="14" height="14"><circle cx="7" cy="7" r="7" fill="#2f4f8f"/></svg>`, `<svg width="16" height="10"><rect width="16" height="10" rx="2" fill="#7a9a4a"/></svg>`][k%5]; c.style.left=`${Math.random()*100}%`;
       c.style.animationDelay=`${300+Math.random()*700}ms`; card.appendChild(c); setTimeout(()=>c.remove(),3000); }
   }
 
+  // Why a run failed, and how long to leave the board before it goes back to the start.
+  function failNote(res){
+    const last=(res.bumps||[])[res.frames.length-1]||[];
+    return [res.caught ? 'Pip got caught!'
+        : res.loop ? 'The animals are stuck going back and forth.'
+        : last.length ? 'Stuck! Two animals tried to move into the same square.'
+        : 'Pip is still in the castle.', last.length || res.caught ? 2600 : 1400];
+  }
   function finish(res){
+    if (daily) return finishDaily(res);
     if(res.win){
       mode='won';
       const rIdx = roomIndexOf(li), wasCleared = roomCleared(rIdx), first = !isDone(li);
@@ -1581,12 +1598,8 @@ Promise.all([
       setTimeout(()=>$('win').classList.add('show'), 350);
     } else {
       mode='failed'; Sound.fail();
-      const last=(res.bumps||[])[res.frames.length-1]||[];
-      toast(res.caught ? 'Pip got caught!'
-          : res.loop ? 'The animals are stuck going back and forth.'
-          : last.length ? 'Stuck! Two animals tried to move into the same square.'
-          : 'Pip is still in the castle.');
-      backTimer=setTimeout(()=>{ if(mode==='failed') backToStart(); }, last.length || res.caught ? 2600 : 1400);
+      const [msg, wait] = failNote(res); toast(msg);
+      backTimer=setTimeout(()=>{ if(mode==='failed') backToStart(); }, wait);
     }
     updateButtons();
   }
@@ -1596,7 +1609,7 @@ Promise.all([
     mode='edit'; $('board').className='board edit' + boardTheme;
     setTraps(null, 0); renderTray(); renderAnimals(); updateButtons();
   }
-  function reset(){ placed=[]; selected=0; selPlaced=null; clearHint(); backToStart(); }
+  function reset(){ if (daily && dailyOver()) return; placed=[]; selected=0; selPlaced=null; clearHint(); backToStart(); }
 
   // Drag and drop (tap still works: tap a tray animal to select it, tap a placed animal to send it back).
   let drag=null;
@@ -1904,7 +1917,7 @@ Promise.all([
     const b=$('resetProgress');
     if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='Tap again to erase all progress'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('armed'); b.textContent='Reset progress (testing)'; },3000); return; }
     clearTimeout(b._t); b.classList.remove('armed'); b.textContent='Reset progress (testing)';
-    solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
+    solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); dailyLog={}; streak={n:0,last:0}; saveDaily(); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
   };
   $('picker').onclick=e=>{ if(e.target.id==='picker') closePicker(); };
   $('goBtn').onclick=go; $('resetBtn').onclick=reset; $('hintBtn').onclick=hint;
@@ -1931,8 +1944,160 @@ Promise.all([
     }catch(e){}
   }
 
+  // The daily puzzle (docs/APP_STORE.md, "Home screen and the daily puzzle"): one puzzle a day from data/dailies.json,
+  // kept apart from the castle, played from the home screen's card once the castle gate (level 101) is reached. The
+  // dailies are stored in weekday order from a Monday (easy Monday, hard Sunday), so Daily #1 is launch day and must be
+  // a Monday. A new puzzle comes at midnight, local time. Each day's puzzle gets 3 runs (each Go is one): solving it
+  // earns 2 cheese, however many runs it took, and keeps the streak going; running out of runs or missing a day ends it.
+  // The daily screen has the weekday as its title, no room bar and no Hint: just Reset and Go. Ads ("another run") and
+  // streak savers come with the store, so for now they show greyed out as coming soon.
+  const DAILY_ONE = [2026, 12, 7];   // Daily #1 (year, month, day): a Monday. A placeholder until launch day is set.
+  const DAILY_RUNS = 3, DAILY_CHEESE = 2;
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  // Each weekday's board looks like the part of the castle it's as hard as (Monday the cellars ... Sunday the throne room)
+  const DAILY_BOARD = ['Throne room', 'Storeroom', 'Library', 'Chapel', 'Guard room', 'Royal chambers', 'Battlements'];
+  // Developer mode only: ?day=2026-12-16 plays as if today were that day (the time of day stays real), for screenshots
+  // and checks.
+  const TEST_DAY = (/^(\d{4})-(\d\d)-(\d\d)$/.exec(new URLSearchParams(location.search).get('day') || '') || []).slice(1).map(Number);
+  const clock = () => { const t = new Date();
+    return DEV && TEST_DAY.length ? new Date(TEST_DAY[0], TEST_DAY[1] - 1, TEST_DAY[2], t.getHours(), t.getMinutes(), t.getSeconds()) : t; };
+  const dayNo = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);   // whole days, so summer time doesn't matter
+  const dateOf = n => new Date(DAILY_ONE[0], DAILY_ONE[1] - 1, DAILY_ONE[2] + n - 1);
+  const todayNo = () => dayNo(clock()) - dayNo(dateOf(1)) + 1;
+  const dailyOf = n => n >= 1 && n <= DAILIES.length ? DAILIES[n - 1] : null;
+  const dailyOpen = () => !DEMO && unlockedUpTo() >= CHEESE_FROM;
+  const untilMidnight = () => { const t = clock(), m = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
+    const mins = Math.max(1, Math.ceil((m - t) / 60000)), h = Math.floor(mins / 60); return h ? `${h}h ${mins % 60}m` : `${mins}m`; };
+  const nextText = () => daily && todayNo() > daily.n ? "Today's puzzle is ready." : dailyOf(todayNo() + 1) ? `Next puzzle in ${untilMidnight()}` : 'More puzzles are on the way.';
+  const runsText = k => `${k} run${k === 1 ? '' : 's'}`;
+  // Saved: each daily's runs and result (by the puzzle's layout, like the castle's levels), and the streak:
+  // n days in a row, the last one daily number `last`.
+  let dailyLog = store.get('cm_daily', {}), streak = store.get('cm_streak', { n: 0, last: 0 });
+  const saveDaily = () => { store.set('cm_daily', dailyLog); store.set('cm_streak', streak); };
+  const dailyRec = n => { const k = levelKey(dailyOf(n)); return dailyLog[k] || (dailyLog[k] = { n, runs: 0 }); };
+  const dailyOver = () => daily.rec.won || daily.rec.runs >= DAILY_RUNS;
+  // The streak is about to end: the day after its last day was missed or lost (and there was a puzzle that day).
+  // Until the player lets it end (or, with the store, uses a streak saver) it still shows.
+  const streakAtRisk = () => { const next = dailyOf(streak.last + 1);
+    return streak.n > 0 && !!next && (streak.last < todayNo() - 1 || !!(dailyLog[levelKey(next)] || {}).lost); };
+  // The furthest level reached in the castle (developer mode aside): a daily with a piece the player hasn't met there
+  // yet shows that piece's card first.
+  const reached = () => { let hi = -1; LEVELS.forEach((_, i) => { if (isDone(i)) hi = i; }); return hi + 1; };
+  const PIECE_CARDS = [[l => l.turns, 500], [l => l.traps, 800], [l => l.traps, 807], [l => l.trapdoors, 950]];
+  const newPieceCards = l => PIECE_CARDS.filter(([has, at]) => (has(l) || []).length && reached() < at).map(([, at]) => NEW_CARDS[at]);
+  // A little calendar page with the day of the month: the daily card's picture.
+  const calendarArt = d => `<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="17.5" rx="2.6" fill="#e0cb9c"/>
+    <rect x="2.5" y="3.5" width="19" height="17" rx="2.6" fill="#fffaf0"/><path d="M2.5 9 V6.1 A2.6 2.6 0 0 1 5.1 3.5 H18.9 A2.6 2.6 0 0 1 21.5 6.1 V9 Z" fill="#a8353a"/>
+    <rect x="6.5" y="1.5" width="2" height="4" rx="1" fill="#857e72"/><rect x="15.5" y="1.5" width="2" height="4" rx="1" fill="#857e72"/>
+    <text x="12" y="18.4" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-weight="600" font-size="9.5" fill="#2b1d14">${d.getDate()}</text></svg>`;
+  const streakChip = n => `<span class="streak-chip">${icon('paws', 16)}${n}</span>`;
+
+  function renderDailyCard() {
+    const n = todayNo(), D = dailyOf(n), open = dailyOpen() && !!D, c = $('homeDaily');
+    c.classList.toggle('locked', !open); c.classList.toggle('open', open); c.onclick = open ? openDaily : null;
+    $('homeDailyAct').innerHTML = '';
+    if (!open) {
+      $('homeDailyArt').innerHTML = icon('lock', 30); $('homeDailyTitle').textContent = 'Daily puzzle';
+      $('homeDailyNote').textContent = !dailyOpen() ? 'Opens at the castle gate' : 'New puzzles are on the way';
+      return;
+    }
+    const r = dailyLog[levelKey(D)] || {};
+    $('homeDailyArt').innerHTML = calendarArt(dateOf(n));
+    $('homeDailyTitle').innerHTML = `<span class="hd-title">Daily #${n}${streak.n ? ' ' + streakChip(streak.n) : ''}</span>`;
+    $('homeDailyNote').innerHTML = `${WEEKDAYS[dateOf(n).getDay()]}<br>Next puzzle in ${untilMidnight()}`;
+    $('homeDailyAct').innerHTML = r.won ? `<span class="hd-done">${icon('tick', 20)}</span>Solved` : r.lost || r.runs >= DAILY_RUNS ? 'Out of runs' : '<button class="hd-play">Play</button>';
+  }
+
+  function openDaily() {
+    const n = todayNo(), D = dailyOf(n); if (!D || !dailyOpen()) return;
+    hideHome(); homeCard = false; clearTimeout(timer); clearTimeout(backTimer);
+    const rec = dailyRec(n), day = dateOf(n).getDay();
+    daily = { n, rec, look: DAILY_BOARD[day] };
+    L = D; mapFromHome = false; selected = 0; selPlaced = null; hintPlan = null; hintShown = false;
+    placed = rec.won && rec.placed ? rec.placed.map(p => ({ ...p })) : [];
+    hints = { h: L.solution.map(() => 0), c: L.solution.map(() => false) };
+    mode = dailyOver() ? 'won' : 'edit';
+    document.body.classList.add('daily'); $('hintBtn').hidden = true;
+    $('lvlName').textContent = `${WEEKDAYS[day]}'s puzzle`;
+    $('tip').classList.remove('boss', 'hinting'); dailyTip();
+    showCheese(); buildBoard(); renderTray(); renderAnimals(); updateButtons();
+    if (rec.won) showDailyWin();
+    else if (rec.runs >= DAILY_RUNS) showDailyOut();
+    else { const cards = newPieceCards(L); if (cards.length) showGuide(cards); }
+  }
+  function leaveDaily() {
+    if (!daily) return;
+    daily = null; document.body.classList.remove('daily'); $('hintBtn').hidden = false;
+    ['dailyWin', 'dailyOut'].forEach(id => $(id).classList.remove('show'));
+  }
+  function dailyTip() {
+    const r = daily.rec, left = Math.max(0, DAILY_RUNS - r.runs);
+    $('tip').textContent = `Daily #${daily.n} · ` + (r.won ? `solved in ${runsText(r.runs)}` : left ? `${left} of ${DAILY_RUNS} runs left` : 'no runs left');
+  }
+  function finishDaily(res) {
+    const r = daily.rec;
+    if (res.win) {
+      mode = 'won'; r.won = true; r.placed = placed.map(p => ({ t: p.t, x: p.x, y: p.y }));
+      streak = { n: streak.last === daily.n - 1 ? streak.n + 1 : streak.last === daily.n ? streak.n : 1, last: daily.n };
+      saveDaily(); dailyTip(); Sound.win();
+      setTimeout(() => addCheese(DAILY_CHEESE), 600);
+      setTimeout(() => { showDailyWin(); confetti($('dailyWin').querySelector('.card')); }, 350);
+    } else {
+      Sound.fail();
+      const [msg, wait] = failNote(res); toast(msg);
+      if (r.runs < DAILY_RUNS) { mode = 'failed'; backTimer = setTimeout(() => { if (mode === 'failed') backToStart(); }, wait); }
+      else { mode = 'won'; backTimer = setTimeout(showDailyOut, wait); }   // that was the last run
+    }
+    updateButtons();
+  }
+  // The result card: also what reopening a solved daily shows.
+  function showDailyWin() {
+    const r = daily.rec, s = streak.last === daily.n ? streak.n : 0;
+    $('dwBig').innerHTML = art('mouse', 64) + holeArt(70);
+    $('dwTitle').textContent = `Solved in ${runsText(r.runs)}!`;
+    $('dwStreak').innerHTML = `${icon('paws', 26)}<span></span>`;
+    $('dwStreak').querySelector('span').textContent = s > 1 ? `${s} days in a row` : 'Day 1 of a new streak';
+    $('dwCheese').innerHTML = `${icon('cheese', 24)}<span>+${DAILY_CHEESE} cheese</span>`;
+    $('dwShare').textContent = 'Share'; $('dwNext').textContent = nextText();
+    $('dailyWin').classList.add('show');
+  }
+  const shareText = () => `${GAME_NAME} Daily #${daily.n}: solved in ${runsText(daily.rec.runs)}, streak ${streak.last === daily.n ? streak.n : 1}`;
+  function copyText(t) {
+    const old = () => { try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; } };
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(() => true, old) : Promise.resolve(old());
+  }
+  $('dwShare').onclick = () => copyText(shareText()).then(ok => { const b = $('dwShare'); b.textContent = ok ? 'Copied!' : "Couldn't copy";
+    clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Share'; }, 2000); });
+  $('dwHome').innerHTML = icon('home', 18) + ' Home';
+  $('dwHome').onclick = () => showHome();
+  // Out of runs: first the offer of another run (an ad, with the store), then "Not now" ends the day's puzzle.
+  // Reopening it later just says so.
+  function showDailyOut() {
+    const r = daily.rec;
+    $('doBig').innerHTML = art('mouse', 64);
+    $('doText').textContent = r.lost ? `You used all ${DAILY_RUNS} runs on today's puzzle. ${nextText()}` : "Pip didn't make it out this time.";
+    $('doAd').hidden = !!r.lost; $('doAd').innerHTML = 'Watch an ad for another run<small>Coming soon</small>';
+    $('doNo').innerHTML = r.lost ? icon('home', 18) + ' Home' : 'Not now';
+    $('dailyOut').classList.add('show');
+  }
+  $('doNo').onclick = () => { if (!daily.rec.lost) { daily.rec.lost = true; saveDaily(); } showHome(); };
+  // Keep your streak? After a missed or lost day. Streak savers come with the shop.
+  function showStreakSave() {
+    $('ssBar').innerHTML = icon('paws', 26) + streak.n;
+    $('ssText').textContent = `Your ${streak.n}-day streak is about to end. Use a streak saver?`;
+    $('ssGet').innerHTML = 'Get a streak saver<small>Coming soon</small>';
+    $('streakSave').classList.add('show');
+  }
+  $('ssEnd').onclick = () => { streak = { n: 0, last: streak.last }; saveDaily(); $('streakSave').classList.remove('show'); renderDailyCard(); };
+  // the countdowns stay current
+  setInterval(() => {
+    if ($('home').classList.contains('show')) renderDailyCard();
+    if ($('dailyWin').classList.contains('show')) $('dwNext').textContent = nextText();
+  }, 20000);
+
   // The home screen (docs/APP_STORE.md, "Home screen and the daily puzzle"): Pip and the castle, Continue, the daily
-  // puzzle's card (greyed until the daily is built: before level 101 it opens at the castle gate, then "Coming soon"),
+  // puzzle's card (greyed with a lock before level 101: it opens at the castle gate),
   // the castle map and the sound button. The level stays loaded underneath, so Continue carries on where you were.
   // The game always opens here (Matt, 9 December 2026), even the very first time: a new player's Continue reads
   // "Play" and starts level 1 with its story. The tester link (?demo) never shows it, and keeps the Level button for
@@ -1945,22 +2110,21 @@ Promise.all([
   const continueTo = () => isDone(li) && li + 1 < LEVELS.length && isOpen(li + 1) ? li + 1 : li;
   function showHome() {
     if (DEMO || mode === 'running' || mode === 'replay') return;
-    endTrip(); ['picker', 'win', 'guide'].forEach(id => $(id).classList.remove('show'));
+    endTrip(); ['picker', 'win', 'guide', 'dailyWin', 'dailyOut'].forEach(id => $(id).classList.remove('show'));
     const to = continueTo();
     $('homeContinue').querySelector('b').textContent = Object.keys(solved).length || li > 0 ? 'Continue' : 'Play';
     $('homeLevel').textContent = `Level ${to + 1}, ${LEVELS[to].name}`;
     const gate = unlockedUpTo() < CHEESE_FROM;
-    $('homeDailyArt').innerHTML = icon('lock', 30);
-    $('homeDailyNote').textContent = gate ? 'Opens at the castle gate' : 'Coming soon';
-    $('homeDaily').classList.add('locked');
+    renderDailyCard();
     $('homeShop').classList.toggle('locked', gate);
     $('home').classList.add('show');
+    if (dailyOpen() && streakAtRisk()) showStreakSave();
   }
   const hideHome = () => $('home').classList.remove('show');
   $('homeScene').innerHTML = CASTLE_SCENE + PIP_LOOKING_UP;
   $('homeMap').innerHTML = icon('castle', 22) + ' Castle map';
   $('homeContinue').onclick = () => { hideHome(); const to = continueTo();
-    if (to !== li) { homeCard = false; load(to); }   // the next level, with its card
+    if (to !== li || daily) { homeCard = false; load(to); }   // the next level, with its card (or back from the daily)
     else if (homeCard) { homeCard = false; showNewCard(li); } };
   $('homeMap').onclick = () => { hideHome(); homeCard = false; openPicker(); mapFromHome = true; };
   // the map's own Home button, on every view of the map (Matt, 9 December 2026)
