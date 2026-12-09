@@ -14,6 +14,11 @@ name: Build levels
 #   back to simpler versions of it (no decoys, then no turn tile, then no walls, then one fewer to place) instead of
 #   staying empty; the arrange log lists the levels picked from a simpler recipe (data/recipe-steps.txt).
 # From the command line: gh workflow run build-levels.yml --ref BRANCH -f from=201 -f to=350
+#
+# With "dailies" on, it builds daily puzzles FROM..TO instead (DailyRecipes, four weeks at a time, Matt, 9 December 2026):
+# plan their recipes first (LevelsCli daily-plan FROM TO) and push the branch. The artifact is then "dailies", with
+# data/dailies.json and data/daily-recipes.txt (gh run download RUN -n dailies -D data). The castle is left alone.
+#   gh workflow run build-levels.yml --ref BRANCH -f dailies=true -f from=29 -f to=56
 
 on:
   workflow_dispatch:
@@ -36,6 +41,10 @@ on:
       making:
         description: 'All the levels being rebuilt, as FROM-TO, when this run re-pools only some of them (default: from-to)'
         default: ''
+      dailies:
+        description: 'Build daily puzzles FROM..TO instead of castle levels'
+        type: boolean
+        default: false
       arrange:
         description: 'Arrange the levels at the end (off when re-pooling a few slots, to add to an earlier run)'
         type: boolean
@@ -78,11 +87,18 @@ jobs:
       - uses: ./.github/actions/maven
       - run: mvn -B -q -o -pl levels -am package -DskipTests
       - name: Pool for levels ${{ matrix.shard.from }}-${{ matrix.shard.to }}
+        if: ${{ !inputs.dailies }}
         timeout-minutes: 335   # stops in time to save the slots already pooled
         run: |
           java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
             pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --making ${{ inputs.making || format('{0}-{1}', inputs.from, inputs.to) }} \
             --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
+      - name: Pool for dailies ${{ matrix.shard.from }}-${{ matrix.shard.to }}
+        if: ${{ inputs.dailies }}
+        timeout-minutes: 335
+        run: |
+          java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
+            daily-pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -104,14 +120,30 @@ jobs:
           pattern: shard-*
           merge-multiple: true   # every slot's files in one folder
       - name: Arrange the pooled levels
+        if: ${{ !inputs.dailies }}
         run: |
           set -o pipefail   # fail when arrange does, not just when tee does
           java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
             arrange ${{ inputs.from }} ${{ inputs.to }} --dir shards --write | tee data/build.log
       - name: Flames
+        if: ${{ !inputs.dailies }}
         run: java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli hard --write
+      - name: Arrange the dailies
+        if: ${{ inputs.dailies }}
+        run: |
+          set -o pipefail
+          java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
+            daily-arrange ${{ inputs.from }} ${{ inputs.to }} --dir shards --write | tee data/daily-build.log
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && inputs.dailies
+        with:
+          name: dailies
+          path: |
+            data/dailies.json
+            data/daily-recipes.txt
+            data/daily-build.log
+      - uses: actions/upload-artifact@v7
+        if: always() && !inputs.dailies
         with:
           name: levels
           path: |
