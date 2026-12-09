@@ -1,0 +1,98 @@
+name: Build dailies
+
+# Builds a range of daily puzzles (DailyRecipes, docs/APP_STORE.md "Daily puzzle") on many machines at once, four weeks
+# at a time (Matt, 9 December 2026). Plan their recipes first (LevelsCli daily-plan FROM TO) and push the branch. It
+# changes nothing in the repository: the result is an artifact ("dailies") with data/dailies.json and
+# data/daily-recipes.txt, to download (gh run download RUN -n dailies -D data) and commit on that branch.
+# From the command line: gh workflow run build-dailies.yml --ref BRANCH -f from=29 -f to=56
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'First daily to build'
+        required: true
+      to:
+        description: 'Last daily to build'
+        required: true
+      machines:
+        description: 'How many machines (at most 20)'
+        default: '14'
+      per:
+        description: 'Levels to build for each daily'
+        default: '6'
+      timeout:
+        description: 'Seconds per daily (it keeps what it found by then)'
+        default: '900'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.split.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/maven
+        with:
+          download: 'true'
+      - name: Split the dailies between the machines
+        id: split
+        run: |
+          m=${{ inputs.machines }}; [ "$m" -gt 20 ] && m=20
+          shards=$(python3 tools/levels/split.py ${{ inputs.from }} ${{ inputs.to }} "$m")
+          echo "$shards"
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/maven
+      - run: mvn -B -q -o -pl levels -am package -DskipTests
+      - name: Pool for dailies ${{ matrix.shard.from }}-${{ matrix.shard.to }}
+        timeout-minutes: 335
+        run: |
+          java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
+            daily-pool ${{ matrix.shard.from }} ${{ matrix.shard.to }} --per ${{ inputs.per }} --timeout ${{ inputs.timeout }} --dir out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shard-${{ matrix.shard.from }}
+          path: out
+
+  merge:
+    needs: build
+    if: always() && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/maven
+      - run: mvn -B -q -o -pl levels -am package -DskipTests
+      - uses: actions/download-artifact@v8
+        with:
+          path: shards
+          pattern: shard-*
+          merge-multiple: true
+      - name: Arrange the dailies
+        run: |
+          set -o pipefail
+          java -cp "engine/target/classes:levels/target/classes:levels/target/lib/*" io.github.mattyhamps.scareamouse.levels.LevelsCli \
+            daily-arrange ${{ inputs.from }} ${{ inputs.to }} --dir shards --write | tee data/daily-build.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dailies
+          path: |
+            data/dailies.json
+            data/daily-recipes.txt
+            data/daily-build.log

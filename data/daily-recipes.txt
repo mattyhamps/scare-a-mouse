@@ -1,0 +1,30 @@
+# The daily puzzles' recipes (DailyRecipes): daily, the castle level whose recipe it uses,
+# and the step of Recipe.simpler it was built from (0: as planned). Daily 1 is a Monday.
+1 152 0
+2 313 0
+3 358 0
+4 685 0
+5 1033 0
+6 975 0
+7 351 0
+8 169 0
+9 294 0
+10 424 0
+11 709 0
+12 958 0
+13 993 0
+14 492 0
+15 104 0
+16 340 0
+17 463 0
+18 742 0
+19 970 0
+20 1021 0
+21 646 0
+22 116 0
+23 252 0
+24 471 0
+25 769 0
+26 1000 0
+27 1056 0
+28 333 0

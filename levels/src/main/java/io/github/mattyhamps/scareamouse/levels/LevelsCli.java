@@ -79,6 +79,15 @@ public final class LevelsCli {
                 MakeCommand.probe(Integer.parseInt(args[1]), Integer.parseInt(args[2]),
                         Long.parseLong(option(args, "--timeout", "30")));
                 break;
+            case "daily-plan":   // the daily puzzles (DailyCommand): pick each daily's castle recipe for its weekday
+                DailyCommand.plan(levels, args);
+                break;
+            case "daily-pool":   // several levels for each daily, each built on its own
+                DailyCommand.pool(levels, args);
+                break;
+            case "daily-arrange":   // one level per daily, saved to data/dailies.json with --write
+                DailyCommand.arrange(levels, args);
+                break;
             case "hard": {   // the extra-hard levels (marked with a flame in the game); --write saves them
                 List<Integer> hard = Difficulty.hardLevels(levels);
                 System.out.println(hard.size() + " extra-hard levels: " + hard);
@@ -149,6 +158,6 @@ public final class LevelsCli {
     }
 
     private static void usage() {
-        System.out.println("Usage: audit | check N | hard [--write] | techniques [N] [--from N] [--csv PATH] | probe FROM TO [--timeout SEC] | seeds FROM TO [--timeout SEC] [--replace] [--rounds R] | make N [--seed S] [--threads T] [--timeout SEC] [--name NAME] [--tip TIP] [--write]  [--file PATH]");
+        System.out.println("Usage: audit | check N | hard [--write] | techniques [N] [--from N] [--csv PATH] | probe FROM TO [--timeout SEC] | seeds FROM TO [--timeout SEC] [--replace] [--rounds R] | daily-plan FROM TO | daily-pool FROM TO [--per N] [--timeout SEC] [--dir DIR] | daily-arrange FROM TO [--dir DIR] [--write] | make N [--seed S] [--threads T] [--timeout SEC] [--name NAME] [--tip TIP] [--write]  [--file PATH]");
     }
 }
