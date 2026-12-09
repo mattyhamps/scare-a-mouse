@@ -187,14 +187,58 @@ changes first (their own pull requests, after the Capacitor step).
    - A pass that comes in a kit must restore like the pass alone (Apple requires it). So a kit with the pass is
      a non-consumable, or grants the pass as a RevenueCat entitlement; either way restoring gives back the pass,
      never the kit's items again.
-2. **A small shop:** opened from the cheese count and from the "not enough cheese" message. Show Matt a mockup
-   first.
+2. **A small shop:** opened from the cheese count and from the "not enough cheese" panel, as in "The cheese
+   flow" below (Matt approved the mockups).
 3. **Bought cheese and held items go straight into native storage,** and a purchase is never lost if the app
    closes mid-way.
 4. **Store details:** the products in App Store Connect, with names and descriptions.
 
 Check: buy each product in the sandbox (TestFlight), with the cheese and items added once and only once, and
-restore the pass on a second device.
+restore the pass on a second device. Also: a cancelled purchase, an Ask to Buy purchase left pending, and a
+purchase confirmed while the app was closed.
+
+### The cheese flow (Matt approved the mockups, 9 December 2026)
+
+How a player meets the shop and the ads. Small panels over the level, in the game's paper-card style; the level
+stays where it was. Every wording below is from the mockups and can be tuned with testers.
+
+1. **Running out.** Tapping Hint, Check or Sweep without enough cheese (and no held item of that kind, which is
+   always used first) opens a small panel, not a full screen: the title "Need more cheese", a navy strip with the
+   cheese icon and "1 of 3 for a hint", the line "Need 3 cheese. You have 1.", then three buttons:
+   - **"Watch an ad: free"** (gold, the main button);
+   - **"Get cheese"** (opens the shop);
+   - **"Not now"** (plain text, closes the panel).
+
+   It never shows in the Outside (1-100), where hints are free.
+2. **The help happens straight away.** After the ad, or after a purchase that covers it, the panel (or the shop)
+   closes and the hint, check or sweep the player tapped is given on the same level: no extra tap. A short line
+   says so ("Thanks for watching! Here is your hint."). The ad never gives cheese, so the count stays the same.
+   If no ad can load, the help is given anyway ("No ad right now, so this one's on us.").
+3. **The shop ("Cheese shop").** Opened by tapping the cheese count in the header or "Get cheese", and nothing else.
+   - At the top, "You have": cheese, hints, checks, sweeps, and "Daily pass" once owned.
+   - **Cheese:** 15 cheese "About 5 hints' worth", 40 cheese "About 13 hints' worth" (a hint step is 3 cheese).
+   - **Kits** ("kept until you use them"): Puzzle, Explorer and Big Bundle, each listing what's in it in game
+     terms (for example "15 hints, 15 checks, 5 sweeps, 30 cheese + the Daily pass"). The shop shows each kit's
+     with-pass product, or once the player owns the pass, its cheaper without-pass product with no pass line.
+   - **"Best value"** (a small red tag and outline) on the Explorer Kit: the most per dollar, about 35 cheese'
+     worth per dollar against 33 for the Big Bundle and 28 for the Puzzle Kit (counting a hint or sweep as 3
+     cheese and a check as 1, the pass left out). Recheck if prices change.
+   - **Daily puzzle:** the Daily pass alone, "Unlimited daily runs, forever". The row goes once the pass is owned.
+   - **"Restore purchases" and "Close"** stay at the bottom. On short screens (360x640) the list scrolls inside the
+     panel, and the title, "You have" and the buttons stay put.
+   - Prices come from the store, in the player's own currency, never written into the game.
+4. **The daily puzzle, out of runs:** the same kind of panel, "Out of runs", with "3 of 3 runs used today", then
+   **"Watch an ad for another run"** (main), **"Daily pass: unlimited runs, forever"** with its price, and "Not now".
+   The ad gives one run.
+5. **The shop never opens on its own:** never on the win screen, never at launch, no reminders, no badges asking
+   for attention. It only opens when the player taps the cheese count or "Get cheese".
+6. **Failed and pending purchases** get a plain panel with one "OK":
+   - Pending (for example a parent approving with Ask to Buy): "Waiting for approval. Someone needs to OK this
+     purchase. Your cheese arrives as soon as they do, even if you close the game."
+   - Failed or cancelled: "That didn't go through. The purchase didn't finish, so nothing was charged. You can
+     try again any time."
+   - **Nothing is ever charged without being given:** a purchase is added only once the store confirms it, it is
+     saved before the panel closes, and one confirmed while the game was closed is added the next time it opens.
 
 ## Step 5: rewarded ads (part of 1.0)
 

@@ -56,6 +56,12 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   and three of them landed on the same machine, so it ran 11m40s against about 2m40s for the other two. New seeds take
   16, 60, 1 and 4 candidates (`LevelsCli seeds N N --replace --rounds 8`, new), and the test now warns about any recipe
   over two minutes of CPU time so the next slow seed shows up on the run page.
+- **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
+  in App Store steps 4 and 5): a small "Need more cheese" panel with "Watch an ad: free", "Get cheese" and "Not
+  now"; the help happens straight after the ad or purchase; the cheese shop (what you have, the packs, the kits
+  with "Best value" on the Explorer Kit, the Daily pass, Restore); the daily's out-of-runs panel; plain panels for
+  pending and failed purchases; and the shop never opens on its own. Details in `docs/APP_STORE.md`, "The cheese
+  flow".
 - **Free hints in the Outside** (Matt, 8 December 2026): levels 1-100 (and the demo) have the Hint button, the same
   hints as the castle's (per animal: its 3x3 patch, then its square) at no cost, from the start of each level; a
   small "free" tag on the button says so. Matt dropped the planned wait (one failed run or 30 seconds). No
