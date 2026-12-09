@@ -75,7 +75,7 @@ _Last updated: 9 December 2026 (playing the daily puzzle)._
   sample of its recipe: level 333's recipe scored 25 but mostly builds 18-21, so Daily 28 uses level 979's instead
   (it builds 23-26), and Daily 16 was pooled again for more choice. All 28 are within 1 of their weekday's aim
   except Wednesday's Daily 10 (21.5 for 19.5).
-- **Playing the daily puzzle is built** (the second of the three PRs). From level 101 the home card shows "Daily #N"
+- **Playing the daily puzzle is built** (#125, the second of the three PRs). From level 101 the home card shows "Daily #N"
   with a calendar page, the weekday, the streak (Pip's paw prints, red on cream), "Next puzzle in 6h 12m", and a red
   Play, "Solved" with a tick, or "Out of runs"; before 101 it stays greyed with a lock. The daily screen: the weekday
   as the title ("Wednesday's puzzle"), no room bar, "Daily #N · 2 of 3 runs left" in the tip, Reset and Go only, and
