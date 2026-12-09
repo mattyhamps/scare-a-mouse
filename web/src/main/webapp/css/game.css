@@ -687,3 +687,7 @@ svg.art{display:block;overflow:visible}
 #guide{z-index:16}   /* a card opened from the home screen (the shop) shows over it */
 .home-icons .soundbtn.locked{background:#cfc2a6;box-shadow:0 4px 0 #b3a586}
 .home-icons .soundbtn.locked svg{filter:grayscale(1);opacity:.55}
+.pick-nav button.nav-home{flex:none;width:52px;padding:0;display:grid;place-items:center;color:var(--paper-ink);background:var(--paper-d);border:0;box-shadow:0 4px 0 #cfae78}
+.pick-nav button.nav-home:active{box-shadow:0 1px 0 #cfae78}
+.pick-nav button[hidden]{display:none}
+.pick-nav button.nav-castle{flex:none;padding:0 12px}

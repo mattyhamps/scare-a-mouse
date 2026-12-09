@@ -294,6 +294,8 @@ levels, the archive, the shop button and the rest of the daily's card.
   has Castle map. The level's number moved to the title row, before the name ("102 · Pantry Ledger"), since players
   and testers go by the number. The win card's buttons ("Next level", "All levels") are unchanged, and the tester
   link (`?demo`), which has no home screen, keeps the Level button for the map.
+- **The map has a Home button too** (Matt, 9 December 2026): a small house at the left of the map's top row, on
+  every view (a room, a floor and the whole castle), next to Castle and Back. Not on the tester link.
 - The game always opens on home, even the very first time (Matt, 9 December 2026). A new player's Continue reads
   "Play" ("Level 1, Shoo!") and starts level 1 with the story cards.
 - The demo (`?demo`) skips home and opens on the Meadow as now.
