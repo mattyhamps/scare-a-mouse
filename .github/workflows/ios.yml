@@ -11,7 +11,8 @@ name: iPhone app
 #
 # One-time setup (docs/APP_STORE.md, "Step 2: the one-time setup"): the bundle ID com.pipsqueak.puzzle registered, the
 # app created in App Store Connect, and four repository secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and
-# ASC_KEY_P8 (the whole .p8 file). Signing is automatic: Xcode makes the certificate and profile with the API key.
+# ASC_KEY_P8 (the whole .p8 file). Signing is automatic: when uploading, Xcode makes the distribution certificate and
+# profile with the API key, so no iPhone needs registering.
 
 on:
   workflow_dispatch:
@@ -77,18 +78,15 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
-      - name: Build and sign the app
+      # Built without signing: with automatic signing, an archive is signed for development, and that needs a
+      # registered iPhone (the first run failed with "Your team has no devices"). The upload step signs it for the
+      # App Store instead, with a distribution certificate and profile Xcode makes through the API key.
+      - name: Build the app
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" \
-            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
-            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
-      - name: Upload to TestFlight
+          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive             DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO
+      - name: Sign and upload to TestFlight
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
