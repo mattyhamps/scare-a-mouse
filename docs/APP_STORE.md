@@ -39,9 +39,10 @@ show screenshots of visual changes first, as usual.
   - **Earning (from 101):** 1 per first solve with no hints, 3 on a boss, and 2 for clearing a room. Flame levels
     still show that they're extra hard (the flame on the map, by the level number and in the tip) but pay
     the same 1 cheese as any other level (Matt). Using any hint on a level means that level earns nothing.
-  - **Help by ad is always there.** When a player can't afford a hint step or a check, the button offers "Watch
-    an ad" for it. The ad gives that one hint step or check, never cheese. If no ad can load (offline, or no ad to
-    show), give it anyway.
+  - **Help by ad is always there.** When a player can't afford a hint step, a check or a sweep, the button offers
+    "Watch an ad" for it. The ad gives that one hint step, check or sweep, never cheese. **Nothing is free when an
+    ad doesn't play** (Matt, 9 December 2026), so going offline can't be used for free help: offline, the player is
+    told ads and the shop need the internet; with no ad to show, they can try again or buy cheese (see "The cheese flow" in step 4).
   - **Rewarded ads only:** never a forced ad between levels. Ads are only ever chosen by the player.
   - **The store** (it replaces the old Wedge, Wheel and Cheese cellar packs and the starter offer). Keep it small:
     - Cheese: 15 for $0.99, 40 for $1.99.
@@ -52,8 +53,8 @@ show screenshots of visual changes first, as usual.
     - **Daily pass** alone $1.99: unlimited daily runs, forever. It doesn't remove ads: ads are only ever the
       player's choice, and "no ads" would mean free hints.
     - **Held items:** bundled hints, checks and sweeps are kept until used. A held hint is one hint step (worth
-      3 cheese), the same as one ad pays for, so "Hint x5" means five steps. The buttons show the count, and a
-      held item is used before cheese. Sweep stays once per level.
+      3 cheese), the same as one ad pays for, so "Hint x5" means five steps. The buttons show the count ("Hint
+      x3"), and a held item is used before cheese. Sweep stays once per level.
   - **No "remove ads" purchase and no unlimited hints:** either would make cheese worthless.
   - **Maybe later, not at launch:** "Big appetite", a one-time purchase (about $2.99) where clean solves
     pay 2 cheese instead of 1. Also cosmetics bought with cheese (hats for the mouse, a golden hole), to
@@ -66,6 +67,8 @@ show screenshots of visual changes first, as usual.
     yet, that piece's pop-up card shows (the same card the castle uses).
   - Easiest on Monday, hardest on Sunday.
   - 3 runs; the score is the runs used. Extra runs only by watching an ad (or unlimited with the Daily pass).
+  - **No help in the daily** (Matt, 9 December 2026): no Hint button, and Check and Sweep are off too. The only
+    help is an extra run, by ad or the Daily pass. The shared result counts runs only.
   - Cheese for solving, a streak counter, and a streak saver to buy.
   - Sharing: a short text result to paste, for example "Pipsqueak Daily #45: solved in 1 run, streak 12" (no
     emoji).
@@ -187,14 +190,69 @@ changes first (their own pull requests, after the Capacitor step).
    - A pass that comes in a kit must restore like the pass alone (Apple requires it). So a kit with the pass is
      a non-consumable, or grants the pass as a RevenueCat entitlement; either way restoring gives back the pass,
      never the kit's items again.
-2. **A small shop:** opened from the cheese count and from the "not enough cheese" message. Show Matt a mockup
-   first.
+2. **A small shop:** opened from the cheese count and from the "not enough cheese" panel, as in "The cheese
+   flow" below (Matt approved the mockups).
 3. **Bought cheese and held items go straight into native storage,** and a purchase is never lost if the app
    closes mid-way.
 4. **Store details:** the products in App Store Connect, with names and descriptions.
 
 Check: buy each product in the sandbox (TestFlight), with the cheese and items added once and only once, and
-restore the pass on a second device.
+restore the pass on a second device. Also: a cancelled purchase, an Ask to Buy purchase left pending, and a
+purchase confirmed while the app was closed.
+
+### The cheese flow (Matt approved the mockups and decided the details, 9 December 2026)
+
+How a player meets the shop and the ads. Small panels over the level, in the game's paper-card style; the level
+stays where it was. Every wording below is from the mockups and can be tuned with testers.
+
+1. **Running out.** When a player can't afford help and holds no kit item of that kind (a held item is always used
+   first), the button says so before it's tapped: Hint shows **"Hint · ad"** with a small play icon instead of "Hint ·
+   3", and stays tappable; the same for Check and Sweep. With a held item it shows the count ("Hint x3") as planned.
+   Tapping it opens a small panel, not a full screen: the title "Need more cheese", a navy strip with the
+   cheese icon and "1 of 3 for a hint", the line "Need 3 cheese. You have 1.", then three buttons:
+   - **"Watch an ad: free"** (gold, the main button);
+   - **"Get cheese"** (opens the shop);
+   - **"Not now"** (plain text, closes the panel).
+
+   It never shows in the Outside (1-100), where hints are free.
+2. **The help happens straight away.** After the ad, or after a purchase that covers it, the panel (or the shop)
+   closes and the hint, check or sweep the player tapped is given on the same level: no extra tap. A short line
+   says so ("Thanks for watching! Here is your hint."). The ad never gives cheese, so the count stays the same.
+   **Nothing is ever free when an ad doesn't play**, so going offline can't be used for free help:
+   - Offline: a panel titled "You're offline", "Ads and the shop need an internet connection.", with one "OK".
+     No "Get cheese": buying needs the internet too, so it would only fail.
+   - Online but no ad available: a panel titled "Just a moment", "There's no ad to show right now. Try again in a
+     moment.", with "Try again", "Get cheese" and "Not now".
+3. **The shop ("Cheese shop").** Opened by tapping the market icon or the cheese count in the header, or "Get
+   cheese", and nothing else.
+   - **The market icon:** a small drawn market stall (a red and white striped awning over a counter with a wedge of
+     cheese) in a paper pill, just left of the cheese count on the level's title row, from level 101 on. No icon
+     before 101. `tools/screens/names.js` with the icon in the header: every level name still fits at 360px and
+     390px, with a 4-digit cheese count and the crown or flame.
+   - At the top, "You have": cheese, hints, checks, sweeps, and "Daily pass" once owned.
+   - **Cheese:** 15 cheese "About 5 hints' worth", 40 cheese "About 13 hints' worth" (a hint step is 3 cheese).
+   - **Kits** ("kept until you use them"): Puzzle, Explorer and Big Bundle, each listing what's in it in game
+     terms (for example "15 hints, 15 checks, 5 sweeps, 30 cheese + the Daily pass"). The shop shows each kit's
+     with-pass product, or once the player owns the pass, its cheaper without-pass product with no pass line.
+   - **"Best value"** (a small red tag and outline) on the Explorer Kit: the most per dollar, about 35 cheese'
+     worth per dollar against 33 for the Big Bundle and 28 for the Puzzle Kit (counting a hint or sweep as 3
+     cheese and a check as 1, the pass left out). Recheck if prices change.
+   - **Daily puzzle:** the Daily pass alone, "Unlimited daily runs, forever". The row goes once the pass is owned.
+   - **"Restore purchases" and "Close"** stay at the bottom. On short screens (360x640) the list scrolls inside the
+     panel, and the title, "You have" and the buttons stay put.
+   - Prices come from the store, in the player's own currency, never written into the game.
+4. **The daily puzzle, out of runs** (the daily has no Hint, Check or Sweep, so this is its only help): the same kind of panel, "Out of runs", with "3 of 3 runs used today", then
+   **"Watch an ad for another run"** (main), **"Daily pass: unlimited runs, forever"** with its price, and "Not now".
+   The ad gives one run.
+5. **The shop never opens on its own:** never on the win screen, never at launch, no reminders, no badges asking
+   for attention. It only opens when the player taps the market icon, the cheese count or "Get cheese".
+6. **Failed and pending purchases** get a plain panel with one "OK":
+   - Pending (for example a parent approving with Ask to Buy): "Waiting for approval. Someone needs to OK this
+     purchase. Your cheese arrives as soon as they do, even if you close the game."
+   - Failed or cancelled: "That didn't go through. The purchase didn't finish, so nothing was charged. You can
+     try again any time."
+   - **Nothing is ever charged without being given:** a purchase is added only once the store confirms it, it is
+     saved before the panel closes, and one confirmed while the game was closed is added the next time it opens.
 
 ## Step 5: rewarded ads (part of 1.0)
 
@@ -202,8 +260,8 @@ Ads ship in 1.0 with the store, not in a later update (Matt, 8 December 2026), s
 holds from the first version.
 
 1. **AdMob rewarded ads,** non-personalized, wired into the place left in step 1: "Watch an ad for this
-   hint" (and for a check, and the daily's extra runs). The ad gives that one hint step, check or run. If no ad
-   loads, give it anyway.
+   hint" (and for a check, and the daily's extra runs). The ad gives that one hint step, check or run. Nothing is
+   free when no ad plays: offline or with no ad to show, the panels in "The cheese flow" (step 4) say so.
 2. **Google's consent screen** for EU and UK players (AdMob's UMP SDK).
 3. **An `app-ads.txt` file** on Matt's website.
 4. **Update the privacy policy and Apple's privacy labels** for the ads (see "Privacy checklist" below).
