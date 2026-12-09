@@ -57,10 +57,10 @@ _Last updated: 9 December 2026 (the home screen built)._
   16, 60, 1 and 4 candidates (`LevelsCli seeds N N --replace --rounds 8`, new), and the test now warns about any recipe
   over two minutes of CPU time so the next slow seed shows up on the run page.
 - **The home screen is built** (Matt chose it as the first slice, 9 December 2026): Pip looking up at the castle
-  under "Pipsqueak", Continue with the level's number and name, the daily puzzle's card greyed with a lock ("Opens
-  at the castle gate" before level 101, then "Coming soon"), Castle map and the sound button. The game opens on it
-  from the second launch on; the first launch goes straight into level 1's story, the demo never shows it, and
-  tapping "Pipsqueak" in the header comes back to it. `fit.js` checks it at all five sizes, and the screenshot
+  under "Pipsqueak", Continue with the level's number and name ("Play" for a new player), the daily puzzle's card greyed
+  with a lock ("Opens at the castle gate" before level 101, then "Coming soon"), Castle map, and the sound and shop
+  buttons (the shop says "Coming soon" until the store). The game always opens on it, even the first time; the demo
+  never shows it. A home button at the left of a level's header (or tapping "Pipsqueak") comes back to it. `fit.js` checks it at all five sizes, and the screenshot
   tools tap Continue when the game opens on it.
 - **Still planned for home** (not built): the daily puzzle itself (levels made in advance by the level maker, easy
   Monday to hard Sunday; runs left in the tip, Reset and Go only, a result card with Share, streaks with a

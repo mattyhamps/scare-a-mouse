@@ -264,7 +264,8 @@ Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, 
 
 **Built so far** (the first slice, Matt, 9 December 2026): the home screen with Pip and the title, Continue, the
 daily card greyed with a lock ("Opens at the castle gate" before level 101, "Coming soon" after, until the daily is
-built), Castle map and the sound button, and all of "Getting around" below. Not built yet: the daily puzzle and its
+built), Castle map, the sound button with a shop button beside it (for now a "coming soon" card), and all of
+"Getting around" below. Not built yet: the daily puzzle and its
 levels, the archive, the shop button and the rest of the daily's card.
 
 **The home screen,** top to bottom (a simple stack of cards and buttons, so more can slot in later):
@@ -279,12 +280,15 @@ levels, the archive, the shop button and the rest of the daily's card.
    archive. Before level 101 the card is greyed with a lock: "Daily puzzle · Opens at the castle gate", not playable.
 4. **Castle map** (gold): opens the existing floor and room map.
 5. **The shop,** from level 101 on: a bigger button with the market stall, "Cheese shop · 12 cheese".
-6. **A row of small icons** at the bottom: sound for now, with room for settings, achievements and more later.
+6. **A row of small icons** at the bottom: sound and the shop (the market stall; Matt, 9 December 2026), with room
+   for settings, achievements and more later. Until the store is built, the shop button shows a "The cheese shop ·
+   Coming soon" card.
 
 **Getting around:**
-- Tapping "Pipsqueak" in a level's header goes home. The Level button still opens the map.
-- The very first launch skips home and goes straight into level 1 with the story cards. From the second launch on,
-  the game opens on home.
+- A home button (a house) at the left of a level's header goes home, and so does tapping "Pipsqueak" (Matt,
+  9 December 2026: easier to get home). The Level button still opens the map.
+- The game always opens on home, even the very first time (Matt, 9 December 2026). A new player's Continue reads
+  "Play" ("Level 1, Shoo!") and starts level 1 with the story cards.
 - The demo (`?demo`) skips home and opens on the Meadow as now.
 
 **Playing the daily:**

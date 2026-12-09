@@ -57,8 +57,9 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
   };
   for (const [w, h] of SIZES) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    // How to play: the cards a new player sees before level 1.
+    // The home screen a new player opens on, then (after Play) the cards they see before level 1.
     await p.goto(base); await p.evaluate(() => localStorage.clear()); await p.goto(base); await p.waitForTimeout(1200);
+    await check(p, 'home-new', w, h); await p.click('#homeContinue'); await p.waitForTimeout(500);
     for (let k = 1; await p.$('#guide.show') && k < 10; k++) { await check(p, `intro-${k}`, w, h); await p.click('#guideNext'); await p.waitForTimeout(350); }
     for (const n of levels) {
       await openLevel(p, base, n, { showCards: true });
