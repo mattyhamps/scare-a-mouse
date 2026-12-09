@@ -106,7 +106,8 @@ _Last updated: 9 December 2026 (the iPhone app: signing fixes for the first buil
   The first run showed automatic signing needs a registered iPhone or an Admin API key, so signing is now manual
   (Matt, 9 December 2026): Matt's own App Store certificate and profile (`tools/app/signing.ps1`, renewed yearly), an
   App Manager key only for uploading, and the secrets in an "app-store" environment that only main may use and that
-  waits for Matt's approval. The app builds on GitHub; the upload hasn't worked yet. Nothing in the
+  waits for Matt's approval. The first build reached TestFlight on 9 December 2026; the signing expires on 9 December
+  2027 (renew it by late November). Next: Matt checks it on his iPhone. Nothing in the
   game changed.
 - **Still planned for home** (not built): the shop button. The shop, the Daily pass, savers and ads come with the
   store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily puzzle".

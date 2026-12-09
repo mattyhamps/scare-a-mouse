@@ -232,6 +232,7 @@ certificate and profile expire after a year and must be made again (steps 5-8, a
    iPhone.
 
 **Every year** (the run's log says when the profile expires): steps 5-8 again, after moving the old folder away.
+**The current certificate and profile expire on 9 December 2027.** Renew them by late November 2027.
 
 Then check the list above on the phone: it works in airplane mode, progress survives closing the app and restarting
 the phone, and the board's squares are easy enough to tap (item 6).
