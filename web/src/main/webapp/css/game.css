@@ -375,7 +375,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .piece.used{opacity:.25;cursor:default}
 .tray .empty{color:var(--muted);font-size:14px}
 .controls{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}
-.controls.nohint{grid-template-columns:1fr 1.4fr}  /* before the castle there's no Hint button */
+/* the Outside's hints are free: a small tag on the button's corner */
+#hintBtn{position:relative}
+#hintBtn .free{position:absolute;top:-7px;right:-4px;font-size:11px;line-height:1;padding:3px 6px 4px;border-radius:9px;background:var(--gold,#f2b84b);color:#2a2230;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .controls .btn{white-space:nowrap;padding-left:6px;padding-right:6px}
 /* short screens (a phone's browser): tighter spacing, so more of the height goes to the board */
 @media (max-height:760px){

@@ -283,13 +283,15 @@ Promise.all([
   let seenRooms = store.get('cm_seen_rooms', null), seenAreas = store.get('cm_seen_areas', null);
   if (!seenRooms) { seenRooms = []; for (let r=0; roomExists(r); r++) if (roomReached(r)) seenRooms.push(r); store.set('cm_seen_rooms', seenRooms); }
   if (!doorsSeen) { doorsSeen = []; for (let r=0; roomExists(r); r++) if (roomCleared(r)) doorsSeen.push(r); store.set('cm_doors2', doorsSeen); }
-  // Cheese starts at the castle (Matt): before level 101 there's no cheese, no counter and no Hint button,
-  // so the Outside is played on your own. Level 101's card gives a gift of 6 (once) and explains hints.
+  // Cheese starts at the castle (Matt): before level 101 there's no cheese and no counter, and hints are free
+  // while you learn (see freeHints). Level 101's card gives a gift of 6 (once) and says hints cost cheese now.
   // From there a level solved the first time with no hints earns 1 (a boss level 3; nothing if you used a
   // hint), and clearing a room earns 2. It buys hints (see HINT_PRICE below). (docs/APP_STORE.md)
   const CHEESE_FROM = 100, CHEESE_GIFT = 6;   // level 101, the first level in the castle
   const hasCheese = i => i >= CHEESE_FROM;
   const START_CHEESE = 0;
+  // Free hints in the Outside (Matt): the same hints as the castle's, at no cost and from the start of each level.
+  const freeHints = i => i < CHEESE_FROM;
   let cheese = store.get('cm_cheese', null);
   if (cheese === null) { cheese = START_CHEESE; store.set('cm_cheese', cheese); }
   // Hints are bought per animal: tap one of your animals, then Hint. Its first hint costs 3 and shades the
@@ -1214,7 +1216,7 @@ Promise.all([
   ];
   // The castle's first level brings in cheese and hints (Matt): its card gives the gift, once.
   const CHEESE_CARD = { art: `<span>${icon('cheese',44)}</span><span class="g-gift">+${CHEESE_GIFT}</span><span>${icon('arrow',26)}</span><span class="g-go">Hint</span>`, title: 'Cheese!',
-    text: `Welcome to the castle! Here are ${CHEESE_GIFT} cheese to start. Stuck? Spend cheese on a hint: ${HINT_PRICE[0]} cheese shades where an animal goes, and ${HINT_PRICE[1]} more shows the exact square. Solve levels without hints to earn more.` };
+    text: `Welcome to the castle! Here are ${CHEESE_GIFT} cheese to start. From here on, hints cost cheese: ${HINT_PRICE[0]} shades where an animal goes, and ${HINT_PRICE[1]} more shows the exact square. Solve levels without hints to earn more.` };
   // Standoffs (rule 4) aren't a new piece, but a level that needs one on purpose would be unfair without it (Matt):
   // the card shows on the first such level. STANDOFF_AT is that level's index; it's set when the castle is rebuilt.
   const STANDOFF_CARD = { art: `<span>${art('dog',40)}</span><span>${icon('arrow',22)}</span><span class="g-sq"></span><span class="g-flip">${icon('arrow',22)}</span><span>${art('bear',40)}</span>`,
@@ -1401,9 +1403,9 @@ Promise.all([
   function updateButtons(){
     $('goBtn').disabled = mode==='running' || mode==='replay';
     const j = hintTarget(), price = j === null ? 0 : hintPrice(j);
-    $('hintBtn').hidden = !hasCheese(li); $('hintBtn').parentElement.classList.toggle('nohint', !hasCheese(li));
+    const free = freeHints(li);
     $('hintBtn').disabled = mode!=='edit' || !price;
-    $('hintBtn').innerHTML = price ? `Hint · ${price} ${icon('cheese', 18)}` : 'Hint';
+    $('hintBtn').innerHTML = free ? `Hint<span class="free">free</span>` : price ? `Hint · ${price} ${icon('cheese', 18)}` : 'Hint';
     $('resetBtn').disabled = mode==='running' || mode==='replay' || (mode==='edit' && !placed.length);
     $('goBtn').textContent = mode==='running' ? 'Running…' : 'Go!';
   }
@@ -1671,7 +1673,9 @@ Promise.all([
   function hintTarget(){
     const sol = L.solution, pick = selPlaced !== null ? placed[selPlaced] : null;
     const t = pick ? pick.t : remaining()[Math.max(0, Math.min(selected, remaining().length - 1))];
-    if (!t) return null;
+    // Every animal placed and none picked: the first animal of the solution that isn't on its square yet and
+    // still has a hint to give (the tip names it).
+    if (!t) { const j = sol.findIndex((_, k) => !slotFilled(k) && hintPrice(k) > 0); return j >= 0 ? j : null; }
     if (pick) { const j = sol.findIndex((_, k) => onItsSquare(pick, k)); if (j >= 0) return j; }
     const open = sol.map((s, k) => s.t === t && !slotFilled(k) ? k : -1).filter(k => k >= 0);
     if (!open.length) return null;
@@ -1700,14 +1704,14 @@ Promise.all([
     toast(`This hint costs ${cost} cheese. Solve levels without hints to earn more.`);
   }
   function hint(){
-    if (!hasCheese(li)) return;
+    const free = freeHints(li);
     if(mode==='failed') backToStart();
     if(mode!=='edit') return;
     const sol=L.solution, j = hintTarget();
     if (j === null || !hintPrice(j)) { updateButtons(); return; }
-    const cost = hintPrice(j);
+    const cost = free ? 0 : hintPrice(j);
     if (cheese < cost && !DEV) { cantAfford(cost); return; }
-    if (cheese >= cost) addCheese(-cost);
+    if (cost && cheese >= cost) addCheese(-cost);
     hintShown = true;
     if (slotFilled(j)) {
       // already right: the hint confirms it, and this animal needs no more hints
