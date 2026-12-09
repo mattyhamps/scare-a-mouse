@@ -89,7 +89,7 @@ _Last updated: 9 December 2026 (the daily archive)._
   (`DAILY_ONE` in `js/game.js`), so the preview has a daily today; set it to launch day (a Monday). The 28 dailies
   run out on 3 January 2027, then the card says new puzzles are on the way. Developer mode can play any day with
   `?day=2026-12-16`. `fit.js` checks the daily's screens and `names.js` its titles. No phone notifications.
-- **The daily archive is built** (the last of the three PRs). The daily card has an "Archive" row under a dashed line:
+- **The daily archive is built** (#126, the last of the three PRs). The daily card has an "Archive" row under a dashed line:
   the last 3 days as chips (a tick on solved ones) and a locked "More". It opens the cream "Daily archive" panel: the
   note, the month with < and > (no < on the launch month, no > on the latest), and that month's dailies newest first
   ("#43  Monday 7 Dec") with "Solved" and a tick, a red Play, or a lock (greyed: older than 3 days, no Daily pass).
