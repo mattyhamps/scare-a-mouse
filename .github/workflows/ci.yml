@@ -113,6 +113,9 @@ jobs:
           node-version: '22'
       - name: Check the JavaScript build of the engine
         run: node web/test/check-engine.js web/target/site/js/engine.js
+      # the app's store builds cut developer mode out (docs/APP_STORE.md, "Privacy checklist"): check that still works
+      - name: Check that a store build strips developer mode
+        run: cp -r web/target/site "$RUNNER_TEMP/release-site" && node tools/app/strip-dev.js "$RUNNER_TEMP/release-site"
       - uses: actions/upload-artifact@v7
         with:
           name: site

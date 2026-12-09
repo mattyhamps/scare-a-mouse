@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (the daily archive)._
+_Last updated: 9 December 2026 (the iPhone app: App Store step 2)._
 
 ## Now
 
@@ -97,6 +97,14 @@ _Last updated: 9 December 2026 (the daily archive)._
   3 runs of its own, even on a day that was lost (Matt, 9 December 2026), and earns no streak or cheese; its result card
   has no Share, and offers the archive and Home. Days solved as the daily stay "Solved". `fit.js` checks the row, the
   panel, a long month and an archive result card.
+- **The iPhone app (App Store step 2) is built, not yet run on a phone** (#127, Matt, 9 December 2026). `app/` is a
+  Capacitor 8 project with the iOS app (iPhone only, portrait, iOS 16+, bundle ID `com.pipsqueak.puzzle`, display
+  name "Pipsqueak"). Progress is kept in the phone's own storage (`js/native.js`; nothing changes on the website).
+  Release builds strip developer mode (`tools/app/strip-dev.js`, also checked in CI); the privacy manifest is in. Icon
+  "D Board" (Pip on the board with an arrow to the hole) and a launch screen of Pip on the brown page, drawn by
+  `tools/app/icons.js`. The "iPhone app" workflow builds a test or release build and uploads it to TestFlight; it needs
+  Matt's one-time setup first (`docs/APP_STORE.md`, "Step 2: the one-time setup"), so it hasn't run yet. Nothing in the
+  game changed.
 - **Still planned for home** (not built): the shop button. The shop, the Daily pass, savers and ads come with the
   store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
@@ -183,9 +191,10 @@ _Last updated: 9 December 2026 (the daily archive)._
    each pull request shows the byte-for-byte method check (`tools/refactor/check_moves.py`) and the same-output check
    (`tools/refactor/same_output.sh`). Then the renames pull request (done).
 2. **The App Store:** ship the castle as **Pipsqueak: Puzzle Game**, iPhone first, then Android from the same Capacitor
-   project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Next is
-   step 2, Capacitor. Matt's to-do: enroll in the Apple Developer Program ($99 a year) and the other items listed
-   there.
+   project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Step 2,
+   the Capacitor app, is built (see "Now"); Matt is enrolled in the Apple Developer Program. Next: Matt's one-time
+   setup (`docs/APP_STORE.md`, "Step 2: the one-time setup"), the first TestFlight build and the checks on his
+   iPhone, then step 3 (native touches).
 3. **Rework the scores** later (deferred by Matt).
 4. **Beyond the castle (past 1100):** on hold while the app ships. Ideas: the Kingdom (a map of named places) or a
    sky bridge to the Far tower; rooms of 25–30 named levels that keep getting harder. `trap-lab.json` stays (#60).
@@ -212,7 +221,7 @@ _Last updated: 9 December 2026 (the daily archive)._
   (README, GIFs, the write-ups, a few chosen code files such as the simulator and a test), and publish the built
   site on the showcase repo's GitHub Pages so the play link stays free. The README says "All rights reserved".
 - **The name is Pipsqueak** (Matt, 8 December 2026). It's in one place in the code (the head of `index.html`), and
-  the Capacitor step uses a neutral bundle ID, not tied to the name (`docs/APP_STORE.md`).
+  the app's bundle ID is `com.pipsqueak.puzzle` (Matt, 9 December 2026, replacing the planned neutral ID).
 - **Room boundaries:** the first levels of a room are compared with the old levels of the room before ("prefer
   different" and the style rule look 8 levels back). It only nudges the choice; left as is.
 - **Before release** (from Matt's legal and App Store checklist): keep "CastleMouse" and "Castle Mouse" out of the

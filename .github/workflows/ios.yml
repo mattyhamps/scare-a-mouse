@@ -1,0 +1,115 @@
+name: iPhone app
+
+# Builds the iPhone app and uploads it to TestFlight (docs/APP_STORE.md, step 2). Run it by hand from the Actions tab,
+# on main, and pick the kind of build:
+#   test     keeps developer mode (still behind the passphrase), for Matt and testers on TestFlight.
+#   release  strips developer mode out entirely (tools/app/strip-dev.js fails the run if any trace is left). Only a
+#            release build is ever submitted to the App Store; a test build never is (docs/APP_STORE.md, "Privacy
+#            checklist", item 1). It goes through TestFlight first like any build.
+# The run's summary says which build number is which kind, so the right one is picked in App Store Connect.
+# From the command line: gh workflow run ios.yml --ref main -f kind=test
+#
+# One-time setup (docs/APP_STORE.md, "Step 2: the one-time setup"): the bundle ID com.pipsqueak.puzzle registered, the
+# app created in App Store Connect, and four repository secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and
+# ASC_KEY_P8 (the whole .p8 file). Signing is automatic: Xcode makes the certificate and profile with the API key.
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'test (keeps developer mode) or release (for the App Store)'
+        type: choice
+        options: [test, release]
+        default: test
+
+concurrency:
+  group: ios
+  cancel-in-progress: false
+
+jobs:
+  # The game's site, built on Linux like the website (macOS minutes cost more), and stripped for a release build.
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/maven
+        with:
+          download: 'true'
+      - name: Build the site
+        run: mvn -B -q package -DskipTests -pl web -am
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Strip developer mode (release builds)
+        if: inputs.kind == 'release'
+        run: node tools/app/strip-dev.js web/target/site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-site
+          path: web/target/site
+
+  app:
+    needs: site
+    runs-on: macos-latest
+    env:
+      BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-site
+          path: web/target/site
+      # Apple only takes builds made with a recent Xcode
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Put the site into the iOS project
+        working-directory: app
+        run: |
+          npm ci
+          npx cap sync ios
+      - name: The App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
+      - name: Build and sign the app
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - name: Upload to TestFlight
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - name: Say which build this is
+        run: echo "Build $BUILD is a **${{ inputs.kind }}** build, from ${GITHUB_SHA::7}. It shows in TestFlight once Apple has processed it (about 10-30 minutes)." >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
