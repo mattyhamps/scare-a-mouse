@@ -60,7 +60,8 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   (Continue, the daily card with its archive row, Castle map, the shop, a row of small icons), "Pipsqueak" in the
   header goes home, the first launch goes straight to level 1, and the demo skips home. The daily: runs left in the
   tip, Reset and Go only, a result card with Share, streaks and streak savers, no notifications. The Daily pass
-  also opens the archive of every past daily (free players: the last 3 days; no streak, share or cheese). Four
+  also opens the archive of every past daily (free players: the last 3 days; no streak, share or cheese), a
+  full-screen calendar where a tile's colour shows solved in 1 run, solved, playable or locked. Four
   choices are still open (daily cheese, how savers are bought, the daily's title, Pip's drawing). Details in
   `docs/APP_STORE.md`, "Home screen and the daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store

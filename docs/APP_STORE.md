@@ -297,10 +297,24 @@ Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, 
 **The archive** (Matt, 9 December 2026):
 - Every past daily since launch, playable any time **with the Daily pass**. Free players can play the **last 3 days**.
 - Archive puzzles don't count toward the streak or the shared result, and earn no cheese.
-- Opened from the daily card's "Archive" row: a "Daily archive" panel listing past dailies newest first (number and
-  weekday, "Play" or "Solved"), the free ones open and older ones locked. The note says "The last 3 days are free.
-  The Daily pass opens every past puzzle. Archive puzzles don't count for your streak or earn cheese." Without the
-  pass, a "Daily pass: every past puzzle" button with its price; with it, every day is open.
+- **The archive screen** (Matt, 9 December 2026; laid out like Coffee Golf's archive, Matt's reference, but in
+  Pipsqueak's own paper-card style, colours and drawings). Opened from the daily card's "Archive" row, as a full
+  screen, top to bottom:
+  - a small "Daily archive" kicker, then the month as a big title ("December 2026") with < and > buttons on each
+    side; no > on the current month, and no < before the launch month;
+  - one summary line for that month: "7 solved · 12 runs";
+  - one big navy calendar card (like the board's frame): a weekday header row starting on Monday, so Sunday, the
+    hardest day, is the last column, then chunky rounded day tiles with the date. **The colour tells the state**,
+    with no ticks or text: gold = solved in 1 run; green = solved in more runs; cream = playable, not solved yet;
+    greyed blue with a small lock = locked (no Daily pass and older than 3 days); dark and empty = before launch or
+    in the future. Today has a cream outline. A tiny legend sits in the card's corner: "1 run · Solved · Locked";
+  - one big red Play button for the selected day ("Play Monday, #43"). It starts on today, or the newest unsolved
+    day the player can open; tapping a tile selects it (a red ring, the tile lifted a little). Locked, future and
+    before-launch tiles can't be selected;
+  - without the pass, a slim "Daily pass: every past puzzle $1.99" line under Play (it opens the shop);
+  - "Close" at the bottom.
+  It fits a 360x640 screen without scrolling, with a six-week month. Days solved as that day's daily keep their
+  colour without the pass. Paging to another month keeps the selected day until a tile there is tapped.
 
 **Still open (Matt to pick; my suggestion first):**
 1. Cheese for solving a daily: 2 however many runs it took (as in the mockup), or more for fewer runs.
