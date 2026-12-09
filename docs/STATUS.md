@@ -57,7 +57,8 @@ _Last updated: 9 December 2026 (the home screen built)._
   16, 60, 1 and 4 candidates (`LevelsCli seeds N N --replace --rounds 8`, new), and the test now warns about any recipe
   over two minutes of CPU time so the next slow seed shows up on the run page.
 - **The home screen is built** (Matt chose it as the first slice, 9 December 2026): Pip looking up at the castle
-  under "Pipsqueak", Continue with the level's number and name ("Play" for a new player), the daily puzzle's card greyed
+  under "Pipsqueak", Continue with the level's number and name ("Play" for a new player; the next level once the
+  current one is solved), the daily puzzle's card greyed
   with a lock ("Opens at the castle gate" before level 101, then "Coming soon"), Castle map, and the sound and shop
   buttons (the shop is greyed before 101, "opens at the castle gate", then says "Coming soon" until the
   store). Closing a map opened from home goes back home. The game always opens on it, even the first time; the demo

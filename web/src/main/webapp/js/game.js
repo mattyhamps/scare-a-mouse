@@ -1940,11 +1940,15 @@ Promise.all([
   // game's name, comes back here. The shop button beside the sound button says the shop
   // is coming (it comes with the store, docs/APP_STORE.md step 4); before level 101 it's greyed and opens at the gate.
   let homeCard = false;   // the level's card still to show when Continue is tapped (the game opened on home)
+  // Continue's level: the one you're on, or, once it's solved, the next one (Matt, 9 December 2026: after a win,
+  // home offers the next level, as the win card's "Next level" does). The last level stays put.
+  const continueTo = () => isDone(li) && li + 1 < LEVELS.length && isOpen(li + 1) ? li + 1 : li;
   function showHome() {
     if (DEMO || mode === 'running' || mode === 'replay') return;
     endTrip(); ['picker', 'win', 'guide'].forEach(id => $(id).classList.remove('show'));
+    const to = continueTo();
     $('homeContinue').querySelector('b').textContent = Object.keys(solved).length || li > 0 ? 'Continue' : 'Play';
-    $('homeLevel').textContent = `Level ${li + 1}, ${L.name}`;
+    $('homeLevel').textContent = `Level ${to + 1}, ${LEVELS[to].name}`;
     const gate = unlockedUpTo() < CHEESE_FROM;
     $('homeDailyArt').innerHTML = icon('lock', 30);
     $('homeDailyNote').textContent = gate ? 'Opens at the castle gate' : 'Coming soon';
@@ -1955,7 +1959,9 @@ Promise.all([
   const hideHome = () => $('home').classList.remove('show');
   $('homeScene').innerHTML = CASTLE_SCENE + PIP_LOOKING_UP;
   $('homeMap').innerHTML = icon('castle', 22) + ' Castle map';
-  $('homeContinue').onclick = () => { hideHome(); if (homeCard) { homeCard = false; showNewCard(li); } };
+  $('homeContinue').onclick = () => { hideHome(); const to = continueTo();
+    if (to !== li) { homeCard = false; load(to); }   // the next level, with its card
+    else if (homeCard) { homeCard = false; showNewCard(li); } };
   $('homeMap').onclick = () => { hideHome(); homeCard = false; openPicker(); mapFromHome = true; };
   // the map's own Home button, on every view of the map (Matt, 9 December 2026)
   $('pickHome').innerHTML = icon('home', 22);

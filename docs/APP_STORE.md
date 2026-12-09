@@ -273,7 +273,9 @@ levels, the archive, the shop button and the rest of the daily's card.
    Pip standing beside it, looking up at the castle (Matt OK'd the mockup's drawing, 9 December 2026; on a
    360x640 screen it may need to be a little bigger). This card grows to fill spare height on tall phones, and the
    whole stack sits in the middle of the screen, with no empty band at the bottom.
-2. **Continue,** the biggest button (green): "Continue" and, under it, "Level 102, Pantry Ledger".
+2. **Continue,** the biggest button (green): "Continue" and, under it, "Level 102, Pantry Ledger". Once the level
+   you're on is solved (say you go home from the win card), it offers the next level instead, as "Next level"
+   does (Matt, 9 December 2026).
 3. **The daily card:** "Daily #45" with a small streak chip (Pip's paw prints and 12), "Next puzzle in 6h 12m", and a red
    "Play", or "Solved" with a tick once done. Under a dashed line, an **"Archive"** row: the last 3 days as chips
    (#44, #43, #42, a tick on solved ones) and a locked "More" (with the Daily pass: "All"). Tapping it opens the
