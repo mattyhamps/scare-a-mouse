@@ -303,24 +303,17 @@ Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, 
 - Every past daily since launch, playable any time **with the Daily pass**. Free players can play the **last 3 days**.
 - Archive puzzles don't count toward the streak or the shared result, and earn no cheese.
 - **The archive panel** (Matt, 9 December 2026; kept simple): the cream "Daily archive" panel, like the shop,
-  opened from the daily card's "Archive" row. It stays a panel, with no navy. Top to bottom:
+  opened from the daily card's "Archive" row. It's a list, one month at a time. Top to bottom:
   - the title and a short note: "The last 3 days are free. The Daily pass opens every past puzzle. Archive puzzles
     don't count for your streak or earn cheese." (with the pass: "Your Daily pass opens every past puzzle. ...");
-  - the month ("December 2026") with < and > to move between months; no > on the current month, and no < on the
-    launch month;
-  - a simple 7-column grid, weeks starting on Monday, one small square per day with its date:
-    - solved: a green tick (the same tick as the home card), however many runs it took;
-    - playable: plain;
-    - locked (no Daily pass and older than 3 days): greyed, with a small lock;
-    - before launch or in the future: faint;
-    - today: an outline.
-    No runs and no summary line on the calendar;
-  - under the grid, a line for the tapped day: "#43 · Sunday · Play". Only Play starts it; tapping a day just picks
-    it (a red outline). Before a day is tapped, the line says "Tap a day to play it". Locked, future and
-    before-launch days can't be picked;
+  - the month ("December 2026") with < and > to change month; no > on the current month, and no < on the launch
+    month;
+  - that month's dailies as a scrolling list, newest first (from yesterday back): the number, then the weekday with
+    the date beside it ("#43  Monday 7 Dec"), and on the right "Solved" with a green tick, a red "Play", or a lock
+    (greyed row: no Daily pass and older than 3 days). Days solved as that day's daily keep "Solved" without the
+    pass;
   - without the pass, "Daily pass: every past puzzle $1.99" (it opens the shop), then "Close".
-  It fits a 360x640 screen without scrolling, with a six-week month. Days solved as that day's daily keep their tick
-  without the pass.
+  It fits a 360x640 screen; only the list scrolls.
 
 **Decided** (Matt, 9 December 2026, taking the suggestions):
 1. **Cheese for a daily:** 2 for solving it, however many runs it took.
