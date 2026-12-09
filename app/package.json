@@ -1,0 +1,19 @@
+{
+  "name": "pipsqueak-app",
+  "private": true,
+  "description": "The phone app: the built site (web/target/site) inside a Capacitor iOS project.",
+  "scripts": {
+    "sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/preferences": "^8.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  },
+  "overrides": {
+    "tar": "^8.1.6"
+  }
+}

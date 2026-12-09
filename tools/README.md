@@ -27,6 +27,9 @@ Node scripts using Playwright (`npm install -g playwright` and `npx playwright i
 If Node can't find Playwright, set `NODE_PATH` to the folder `npm root -g` prints.
 They serve the built game from `web/target/site` (build it with `mvn -q package -DskipTests -pl web -am`).
 
+- `node tools/app/strip-dev.js DIR`: cuts developer mode out of a copy of the built site, for the app's store
+  builds, and fails if any trace is left (CI runs it on every build of the site).
+- `node tools/app/icons.js`: draws the app's icon and launch screen into the iOS project, from the game's own Pip.
 - `node tools/screens/play.js 501 650`: plays each level with its intended solution and says whether the
   mouse escapes; saves a screenshot.
 - `node tools/screens/room.js 501`: a tall screenshot of the room map that level 501 is in.

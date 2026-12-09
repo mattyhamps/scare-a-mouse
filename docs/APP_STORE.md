@@ -145,8 +145,9 @@ Check: before and after screenshots at both sizes (level screen, floor map, a ca
 
 1. **An iOS app with Capacitor** around the built site (`web/target/site`). All levels, art and sounds are
    bundled inside the app, and nothing is loaded from the website, so it works offline. Apple rejects
-   apps that feel like a repackaged website (guideline 4.2). Use a neutral bundle ID, not tied to the game's
-   name (Matt), so a later rename never needs a new app.
+   apps that feel like a repackaged website (guideline 4.2). **The bundle ID is `com.pipsqueak.puzzle`** (Matt,
+   9 December 2026: Pipsqueak is staying, and no personal name in it). It replaces the earlier plan of a neutral ID;
+   it can never change, so a later rename would keep it.
    - **Minimum iOS version: 16 or later.** The floor-map tiles use CSS container queries (Safari 16+) to fit their
      icon, name and count; on older iOS the short tiles would cut off again.
    - The fonts (Fredoka and Almendra) are bundled in the site's `fonts/` folder, so nothing loads from Google.
@@ -170,6 +171,48 @@ Check: before and after screenshots at both sizes (level screen, floor map, a ca
 
 Check: the app runs offline on Matt's iPhone through TestFlight, progress survives closing the app and
 restarting the phone, and the web version is unchanged.
+
+**Built** (Matt, 9 December 2026):
+- `app/`: a Capacitor 8 project (Capacitor 9's tools need Node 24; the build uses Node 22) with the iOS app in
+  `app/ios`, using Swift Package Manager (no CocoaPods). It takes the built site from `web/target/site`. **iPhone only**
+  for 1.0, portrait only, iOS 16 or later. Display name "Pipsqueak".
+- Saved progress: `js/native.js` loads the phone's storage (Capacitor Preferences) into the game's storage before the
+  game starts, and sends every change back. The game's code is unchanged. On the first launch it keeps anything the
+  web view had saved. On the website it does nothing.
+- Developer mode: everything that belongs to it is between dev markers in `js/game.js`, `css/game.css` and
+  `index.html`. `tools/app/strip-dev.js` cuts it out of a copy of the built site for release builds, and fails if any
+  trace is left; CI runs it on every build of the site, so a change that breaks it shows at once.
+- `PrivacyInfo.xcprivacy`: no tracking, nothing collected, UserDefaults with reason CA92.1.
+- The icon is "D Board" (Matt's pick of four, 9 December 2026): Pip on the cream board with a red arrow to the hole.
+  The launch screen is Pip on the game's brown page. Both are drawn by `tools/app/icons.js` from the game's own Pip.
+- `.github/workflows/ios.yml` ("iPhone app", run by hand) builds a **test** or **release** build, signs it and uploads it
+  to TestFlight. The build number is the run number; the run's summary says which kind it is.
+
+### Step 2: the one-time setup (Matt)
+
+Do these once, in order. Never paste a key into a chat, an issue or the repository: it only goes into GitHub's
+secrets.
+1. **Register the bundle ID:** developer.apple.com → Account → Certificates, Identifiers & Profiles → Identifiers →
+   the + button → App IDs → App. Description "Pipsqueak", Bundle ID "Explicit": `com.pipsqueak.puzzle`. Leave the
+   capabilities as they are (Game Center comes in step 3). Continue, then Register.
+2. **Create the app:** App Store Connect → Apps → the + button → New App. Platform iOS, name "Pipsqueak: Puzzle
+   Game", primary language English (U.S.), the bundle ID from step 1, SKU `pipsqueak1` (any label of your own), user
+   access Full Access.
+3. **Your Team ID:** developer.apple.com → Account → Membership details: the 10-character Team ID.
+4. **An API key:** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → the +
+   button. Name it "GitHub builds", access **App Manager**. Note the **Key ID** and the **Issuer ID** shown above the
+   list, then **Download API Key** (a `.p8` file; Apple lets you download it only once, so keep it somewhere safe).
+5. **Four secrets on GitHub:** the repository → Settings → Secrets and variables → Actions → New repository secret:
+   - `APPLE_TEAM_ID`: the Team ID from step 3;
+   - `ASC_KEY_ID`: the Key ID;
+   - `ASC_ISSUER_ID`: the Issuer ID;
+   - `ASC_KEY_P8`: open the `.p8` file in Notepad and paste all of it, including the BEGIN and END lines.
+6. **The first build:** the Actions tab → "iPhone app" → Run workflow, on main, kind "test". After it's green and Apple
+   has processed it (10-30 minutes), it's in App Store Connect → the app → TestFlight. Add yourself as an internal
+   tester there and install the TestFlight app on your iPhone.
+
+Then check the list above on the phone: it works in airplane mode, progress survives closing the app and restarting
+the phone, and the board's squares are easy enough to tap (item 6).
 
 ## Step 3: native touches
 

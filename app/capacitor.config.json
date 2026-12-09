@@ -1,0 +1,9 @@
+{
+  "appId": "com.pipsqueak.puzzle",
+  "appName": "Pipsqueak",
+  "webDir": "../web/target/site",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#4a3328"
+  }
+}

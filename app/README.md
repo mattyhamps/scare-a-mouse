@@ -1,0 +1,12 @@
+# The phone app
+
+The game's built site (`web/target/site`) inside a Capacitor 8 project. Only iOS for now (`ios/`); Android comes later
+from the same project. The plan and the one-time setup are in `docs/APP_STORE.md`, step 2.
+
+- **Build on GitHub:** the "iPhone app" workflow (`.github/workflows/ios.yml`) builds a test or release build and
+  uploads it to TestFlight. Building for iPhone needs a Mac, so it's only done there.
+- **After changing the site or a plugin:** `mvn -q package -DskipTests -pl web -am`, then here `npm ci` and
+  `npx cap sync ios` (the workflow does both). The copied site (`ios/App/App/public`) isn't committed.
+- **The icon and launch screen:** `node tools/app/icons.js`.
+- **Store builds** strip developer mode first: `node tools/app/strip-dev.js web/target/site` (the workflow's release
+  kind does it).
