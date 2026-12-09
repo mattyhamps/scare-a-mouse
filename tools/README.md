@@ -29,6 +29,8 @@ They serve the built game from `web/target/site` (build it with `mvn -q package 
 
 - `node tools/app/strip-dev.js DIR`: cuts developer mode out of a copy of the built site, for the app's store
   builds, and fails if any trace is left (CI runs it on every build of the site).
+- `tools/app/signing.ps1`: Matt's iPhone app signing (the certificate, the profile and GitHub's secrets), done once a
+  year; see `docs/APP_STORE.md`, "Step 2: the one-time setup".
 - `node tools/app/icons.js`: draws the app's icon and launch screen into the iOS project, from the game's own Pip.
 - `node tools/screens/play.js 501 650`: plays each level with its intended solution and says whether the
   mouse escapes; saves a screenshot.
