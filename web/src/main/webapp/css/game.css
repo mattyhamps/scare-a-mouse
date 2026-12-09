@@ -684,10 +684,39 @@ svg.art{display:block;overflow:visible}
 .lvlbtn[hidden]{display:none}
 .homebtn{display:inline-flex;align-items:center;gap:5px}
 .title h2 .lvnum{font:inherit;color:inherit;white-space:nowrap}
-#guide{z-index:16}   /* a card opened from the home screen (the shop) shows over it */
+#guide,#streakSave{z-index:16}   /* a card opened from the home screen (the shop, keep your streak) shows over it */
 .home-icons .soundbtn.locked{background:#cfc2a6;box-shadow:0 4px 0 #b3a586}
 .home-icons .soundbtn.locked svg{filter:grayscale(1);opacity:.55}
 .pick-nav button.nav-home{flex:none;width:52px;padding:0;display:grid;place-items:center;color:var(--paper-ink);background:var(--paper-d);border:0;box-shadow:0 4px 0 #cfae78}
 .pick-nav button.nav-home:active{box-shadow:0 1px 0 #cfae78}
 .pick-nav button[hidden]{display:none}
 .pick-nav button.nav-castle{flex:none;padding:0 12px}
+
+/* The daily puzzle (js/game.js, "The daily puzzle"). Its level screen has no room bar and no Hint button. */
+body.daily .roombar{display:none}
+.home-daily.open{cursor:pointer}
+.home-daily .hd-txt{flex:1}
+.home-daily .hd-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.home-daily .hd-act{flex:none;display:flex;align-items:center;gap:4px;font:600 16px var(--font-body);color:#6e4126}
+.home-daily .hd-play{background:var(--red);color:var(--paper);border:0;border-radius:12px;box-shadow:0 3px 0 var(--red-d);padding:8px 16px;font:600 17px var(--font-body);cursor:pointer}
+.home-daily .hd-play:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-d)}
+.home-daily .hd-done{color:var(--green-d)}
+.home-daily .hd-done svg,.dw-row svg{flex:none}
+/* the streak: Pip's paw prints, red on cream (gold on navy on the streak-saver panel) */
+.streak-chip{display:inline-flex;align-items:center;gap:3px;background:#f6dfa6;color:var(--red);border-radius:10px;padding:1px 7px 1px 4px;font:600 14px var(--font-body);line-height:1.4}
+.daily-card .big{display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.daily-card h3{margin:6px 0 8px}
+.dw-rows{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.dw-row{display:flex;align-items:center;justify-content:center;gap:6px;font:600 17px var(--font-body)}
+.dw-row.streak-row{color:var(--red)}
+.dw-row.streak-row span{color:var(--paper-ink)}
+.daily-card .dw-next{margin:12px 0 10px;font-size:15px;color:#6e4126}
+.daily-card .btn + .btn{margin-top:12px}
+.daily-card .btn.soon{display:flex;flex-direction:column;align-items:center;gap:1px;opacity:.55}
+.daily-card .btn.soon small{font:500 13px var(--font-body)}
+.daily-card .btn.go{display:flex;align-items:center;justify-content:center;gap:8px}
+.saver-bar{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--navy);color:var(--gold);border-radius:14px;padding:8px 12px;font:600 20px var(--font-body);box-shadow:0 4px 0 var(--navy-d)}
+#dailyWin .card{position:relative;overflow:hidden}
+.daily-card .btn[hidden]{display:none}
+body.daily .controls:not(.replay-controls){grid-template-columns:1fr 1.4fr}
+.saver-bar{margin-bottom:12px}

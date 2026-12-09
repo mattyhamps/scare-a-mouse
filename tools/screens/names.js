@@ -1,5 +1,5 @@
 // Checks that every level's name fits on one line in the header above the board on a phone: never cut off, nothing spilling past the screen (the name with its crown or flame and solved tick, the cheese
-// count, the top bar with the Home button). The name comes after the level's number, as in the game ("102 · ...").
+// count, the top bar with the Home button), and the daily puzzle's titles ("Wednesday's puzzle"). The name comes after the level's number, as in the game ("102 · ...").
 // Usage: node tools/screens/names.js [width ...]      (default 360 and 390; exits with 1 if any name does not fit)
 // It opens the game once per width and puts each level's number, name, badges and a 4-digit cheese count into the
 // real header, the same way the game does, then measures it.
@@ -34,6 +34,13 @@ const fs = require('fs'), path = require('path'), { serve, browser, openLevel, r
           if (name.scrollWidth > name.clientWidth + 1 || lines > 1 || spill || header.scrollWidth > header.clientWidth + 1)
             out.push({ n, name: L.name, kind: boss ? 'boss' : flamed ? 'flame' : 'plain', solved });
         } });
+      // the daily puzzle's title: its weekday, with no number
+      for (const day of ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']) {
+        name.textContent = `${day}'s puzzle`;
+        const line = parseFloat(getComputedStyle(name).lineHeight) || 26, lines = Math.round(name.getBoundingClientRect().height / line);
+        if (name.scrollWidth > name.clientWidth + 1 || lines > 1 || [name.parentElement, header, cheese, btn].some(e => e.getBoundingClientRect().right > vw + 1))
+          out.push({ n: 'daily', name: name.textContent, kind: 'daily', solved: false });
+      }
       return { out, twoLines: [...twoLines] }; }, { levels, hard: [...hard], bosses: BOSSES, crown, flame });
     const cut = res.out;
     console.log(`${W}px: ${cut.length} do not fit`);

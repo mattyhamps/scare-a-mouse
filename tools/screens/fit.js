@@ -1,10 +1,10 @@
 // Checks that the game fits a phone without scrolling: the level screen (header, tip, board, tray and the
-// Hint, Reset and Go buttons), the home screen, the floor-map pop-ups (its bottom buttons, and all nine floors' maps) and the cards,
+// Hint, Reset and Go buttons), the home screen, the daily puzzle (its home card, screen, result card and panels), the floor-map pop-ups (its bottom buttons, and all nine floors' maps) and the cards,
 // at 390×664 (an iPhone browser), 360×640 and the iPhone screens 375×667, 390×844 and 430×932. Takes a screenshot of
 // each and fails if anything needs scrolling, or if any text or icon is clipped by the box around it.
 // Usage: node tools/screens/fit.js [level ...]    (images go to tools/screens/out/fit-<w>x<h>-*.png)
 // Build the site first: mvn -q package -DskipTests -pl web -am
-const fs = require('fs'), path = require('path'), { serve, browser, openLevel, openMap } = require('./common');
+const fs = require('fs'), path = require('path'), { serve, browser, openLevel, openMap, openHomeOn, playDaily } = require('./common');
 const SIZES = [[390, 664], [360, 640], [375, 667], [390, 844], [430, 932]];
 // A spread of boards: small early ones, 10×10 with a long name and tip, a boss, a moving level, a card.
 const LEVELS = process.argv.slice(2).map(Number).filter(Boolean);
@@ -27,7 +27,7 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
   // purpose are left out: the board and its pieces, the room drawings and the castle's scenery.
   const clipped = p => p.evaluate(() => {
     const home = document.querySelector('.home.show');
-    const scope = home ? [home] : [document.querySelector('.app'), ...document.querySelectorAll('.overlay.show .card')].filter(Boolean);
+    const scope = [home || document.querySelector('.app'), ...document.querySelectorAll('.overlay.show .card')].filter(Boolean);
     const DECOR = '.home-scene, .home-scene *, .board, .board *, .room-body, .room-body *, .fog, .confetti, .confetti *, .plan .corridors, .plan .castle-wall, .plan .moat, svg *';
     const shown = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
     const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : '')) + (e.textContent.trim() ? ` "${e.textContent.trim().slice(0, 24)}"` : '');
@@ -68,6 +68,15 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     }
     // The home screen (tapping the game's name), before the castle gate and inside it, with a long level name.
     for (const n of [12, 200]) { await openLevel(p, base, n); await p.click('#brand'); await p.waitForTimeout(500); await check(p, `home-${n}`, w, h); }
+    // The daily puzzle, on test dates (developer mode): the home card with a streak, the turn tiles' card before a daily that
+    // has them, the daily screen, its result card (solved on the second run), out of runs, and keep your streak.
+    await openHomeOn(p, base, '2026-12-11', { set: { cm_streak: { n: 11, last: 4 } } }); await check(p, 'home-daily', w, h);
+    await p.click('#homeDaily'); await p.waitForTimeout(500); await check(p, 'daily-card', w, h);
+    await p.click('#guideNext'); await p.waitForTimeout(400); await check(p, 'level-daily', w, h);
+    await playDaily(p, { fails: 1 }); await p.waitForTimeout(2600); await check(p, 'daily-solved', w, h);   // after the confetti
+    await openHomeOn(p, base, '2026-12-09'); await p.click('#homeDaily'); await p.waitForTimeout(400);
+    await playDaily(p, { fails: 3, solve: false }); await check(p, 'daily-out', w, h);
+    await openHomeOn(p, base, '2026-12-09', { set: { cm_streak: { n: 12, last: 1 } } }); await check(p, 'daily-streak', w, h);
     // The floor map, opened from home's Castle map button, then the castle view (Castle button).
     // From level 900: the room's map, the floor's map (Back) with its stairs buttons, then the whole castle.
     await openLevel(p, base, 900);

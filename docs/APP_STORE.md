@@ -265,8 +265,10 @@ Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, 
 **Built so far** (the first slice, Matt, 9 December 2026): the home screen with Pip and the title, Continue, the
 daily card greyed with a lock ("Opens at the castle gate" before level 101, "Coming soon" after, until the daily is
 built), Castle map, the sound button with a shop button beside it (for now a "coming soon" card), and all of
-"Getting around" below. Not built yet: the daily puzzle and its
-levels, the archive, the shop button and the rest of the daily's card.
+"Getting around" below. Then the dailies' first four weeks (`data/dailies.json`), and playing them (the card, the
+daily screen, the result card, streaks; the ad for another run and streak savers show greyed as coming soon until the
+store and ads). Daily #1's date (`DAILY_ONE` in `js/game.js`) is a placeholder until launch day is set. Not built yet:
+the archive (and the card's "Archive" row) and the shop.
 
 **The home screen,** top to bottom (a simple stack of cards and buttons, so more can slot in later):
 1. **Pip and the title:** "Pipsqueak" over the night castle from the story cards, with a new full-body drawing of

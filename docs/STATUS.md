@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (the first four weeks of daily puzzles made)._
+_Last updated: 9 December 2026 (playing the daily puzzle)._
 
 ## Now
 
@@ -71,14 +71,26 @@ _Last updated: 9 December 2026 (the first four weeks of daily puzzles made)._
   unchanged), each reusing the recipe of a castle level as hard as its weekday: Monday like the Cellars up to Sunday
   like the flame levels. `LevelsCli daily-plan`, `daily-pool` and `daily-arrange`, and the Build levels workflow's
   `dailies` option, make the next four weeks; `DailiesTest` checks them (rules, no repeats with the castle or each
-  other, the weekday ramp). Daily #1 is planned for launch day and can move. Not in the game yet. A castle level's score is one
+  other, the weekday ramp). Daily #1 is planned for launch day and can move. A castle level's score is one
   sample of its recipe: level 333's recipe scored 25 but mostly builds 18-21, so Daily 28 uses level 979's instead
   (it builds 23-26), and Daily 16 was pooled again for more choice. All 28 are within 1 of their weekday's aim
   except Wednesday's Daily 10 (21.5 for 19.5).
-- **Still planned for home** (not built): playing the dailies (easy
-  Monday to hard Sunday; runs left in the tip, Reset and Go only, a result card with Share, streaks with a
-  paw-print icon and streak savers, 2 cheese a daily, the weekday as the title), the archive (a cream panel listing
-  one month at a time; free players get the last 3 days) and the shop button. The shop, the Daily pass, savers and
+- **Playing the daily puzzle is built** (#125, the second of the three PRs). From level 101 the home card shows "Daily #N"
+  with a calendar page, the weekday, the streak (Pip's paw prints, red on cream), "Next puzzle in 6h 12m", and a red
+  Play, "Solved" with a tick, or "Out of runs"; before 101 it stays greyed with a lock. The daily screen: the weekday
+  as the title ("Wednesday's puzzle"), no room bar, "Daily #N · 2 of 3 runs left" in the tip, Reset and Go only, and
+  the board dressed like the part of the castle its weekday matches (Monday the Storeroom ... Sunday the Throne room).
+  Each Go uses a run (saved at once, so reloading doesn't give one back). Solving shows the result card ("Solved in 2
+  runs!", the streak, +2 cheese, Share, which copies "Pipsqueak Daily #45: solved in 2 runs, streak 12", "Next
+  puzzle in ...", Home); reopening a solved daily shows it again. Out of runs: "Watch an ad for another run" greyed as
+  coming soon, and "Not now"; then "Keep your streak?" (streak savers greyed as coming soon, "Let it end"), which also
+  shows after a missed day. A piece the player hasn't met in the castle yet (turn tiles, mousetraps, trapdoors) gets
+  its card first. A new puzzle at midnight, local time. **Daily #1 is a placeholder, Monday 7 December 2026**
+  (`DAILY_ONE` in `js/game.js`), so the preview has a daily today; set it to launch day (a Monday). The 28 dailies
+  run out on 3 January 2027, then the card says new puzzles are on the way. Developer mode can play any day with
+  `?day=2026-12-16`. `fit.js` checks the daily's screens and `names.js` its titles. No phone notifications.
+- **Still planned for home** (not built): the archive (a cream panel listing one month at a time; free players get
+  the last 3 days) and the shop button. The shop, the Daily pass, savers and
   ads come with the store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily
   puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
