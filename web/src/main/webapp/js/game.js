@@ -116,6 +116,7 @@ Promise.all([
   const isOpen = i => i <= unlockedUpTo();
   let li = Math.min(store.get('cm_level', 0), unlockedUpTo());
   let L, placed, selected, selPlaced=null, hints, mode, cell, animalEls, timer, hintShown, backTimer, hintPlan=null;
+  let mapFromHome = false;   // the map was opened from the home screen: closing it without picking a level goes back home
   // edge: thickness of the castle wall around the board, in px. Boards bigger than 7x7 get a thinner
   // wall so their squares stay big enough to tap. P(v) is the pixel offset of column or row v.
   let edge = 0, boardTheme = '';
@@ -1304,7 +1305,7 @@ Promise.all([
   function load(i, quiet){   // quiet: don't show the level's card (the map is about to open over it)
     if(!isOpen(i)) i=unlockedUpTo();
     clearTimeout(timer); clearTimeout(backTimer);
-    li=i; store.set('cm_level',li); L=LEVELS[li];
+    li=i; store.set('cm_level',li); L=LEVELS[li]; mapFromHome = false;
     const saved = solved[levelKey(L)];
     placed = Array.isArray(saved) ? saved.map(p=>({...p})) : []; selected=0; mode='edit'; hintPlan=null; selPlaced=null; hints = hintBook[levelKey(L)] || { h: L.solution.map(() => 0), c: L.solution.map(() => false) }; hintShown = hints.h.some(n => n > 0) || hints.c.some(Boolean);
     levelTitle();
@@ -1892,7 +1893,8 @@ Promise.all([
   $('playBtn').onclick=rpPlay;
   $('speed1').onclick=()=>{ rp.slow=false; rpShow(); };
   $('speedHalf').onclick=()=>{ rp.slow=true; rpShow(); };
-  $('closePick').onclick=()=>{ endTrip(); $('picker').classList.remove('show'); };
+  const closePicker = () => { endTrip(); $('picker').classList.remove('show'); if (mapFromHome) { mapFromHome = false; showHome(); } };
+  $('closePick').onclick = closePicker;
   $('howTo').onclick=()=>showGuide(INTRO);
   // Developer mode only (hidden for players). Two taps to confirm.
   $('resetProgress').onclick=()=>{
@@ -1901,7 +1903,7 @@ Promise.all([
     clearTimeout(b._t); b.classList.remove('armed'); b.textContent='Reset progress (testing)';
     solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
   };
-  $('picker').onclick=e=>{ if(e.target.id==='picker') { endTrip(); $('picker').classList.remove('show'); } };
+  $('picker').onclick=e=>{ if(e.target.id==='picker') closePicker(); };
   $('goBtn').onclick=go; $('resetBtn').onclick=reset; $('hintBtn').onclick=hint;
   // After a win: back to the level picker instead of the next level. Reloading the level first
   // puts it back in normal play, showing the winning setup, if the picker is closed without choosing.
@@ -1932,7 +1934,7 @@ Promise.all([
   // The game always opens here (Matt, 9 December 2026), even the very first time: a new player's Continue reads
   // "Play" and starts level 1 with its story. The tester link (?demo) never shows it. The home button at the left of
   // the level's header, or the game's name, comes back here. The shop button beside the sound button says the shop
-  // is coming (it comes with the store, docs/APP_STORE.md step 4).
+  // is coming (it comes with the store, docs/APP_STORE.md step 4); before level 101 it's greyed and opens at the gate.
   let homeCard = false;   // the level's card still to show when Continue is tapped (the game opened on home)
   function showHome() {
     if (DEMO || mode === 'running' || mode === 'replay') return;
@@ -1943,15 +1945,18 @@ Promise.all([
     $('homeDailyArt').innerHTML = icon('lock', 30);
     $('homeDailyNote').textContent = gate ? 'Opens at the castle gate' : 'Coming soon';
     $('homeDaily').classList.add('locked');
+    $('homeShop').classList.toggle('locked', gate);
     $('home').classList.add('show');
   }
   const hideHome = () => $('home').classList.remove('show');
   $('homeScene').innerHTML = CASTLE_SCENE + PIP_LOOKING_UP;
   $('homeMap').innerHTML = icon('castle', 22) + ' Castle map';
   $('homeContinue').onclick = () => { hideHome(); if (homeCard) { homeCard = false; showNewCard(li); } };
-  $('homeMap').onclick = () => { hideHome(); homeCard = false; openPicker(); };
+  $('homeMap').onclick = () => { hideHome(); homeCard = false; openPicker(); mapFromHome = true; };
   $('homeShop').innerHTML = icon('stall', 24);
-  $('homeShop').onclick = () => showGuide([{ art: icon('stall', 72), title: 'The cheese shop', text: 'Coming soon: cheese, kits and the Daily pass.' }]);
+  // before level 101 the shop button is greyed like the daily's card: there's no cheese until the castle gate
+  $('homeShop').onclick = () => showGuide([{ art: icon('stall', 72), title: 'The cheese shop',
+    text: unlockedUpTo() < CHEESE_FROM ? 'The cheese shop opens at the castle gate.' : 'Coming soon: cheese, kits and the Daily pass.' }]);
   $('homeBtn').innerHTML = icon('home', 20);
   if (DEMO) $('homeBtn').hidden = true;
   else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }

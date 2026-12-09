@@ -279,12 +279,16 @@ levels, the archive, the shop button and the rest of the daily's card.
    (#44, #43, #42, a tick on solved ones) and a locked "More" (with the Daily pass: "All"). Tapping it opens the
    archive. Before level 101 the card is greyed with a lock: "Daily puzzle · Opens at the castle gate", not playable.
 4. **Castle map** (gold): opens the existing floor and room map.
-5. **The shop,** from level 101 on: a bigger button with the market stall, "Cheese shop · 12 cheese".
+5. **The shop:** a bigger button with the market stall, "Cheese shop · 12 cheese", once the store is built. For now
+   it's the stall button beside sound (below).
 6. **A row of small icons** at the bottom: sound and the shop (the market stall; Matt, 9 December 2026), with room
-   for settings, achievements and more later. Until the store is built, the shop button shows a "The cheese shop ·
-   Coming soon" card.
+   for settings, achievements and more later. **Before level 101 the shop button shows greyed out**, like the
+   daily's locked card, not hidden; tapping it says "The cheese shop opens at the castle gate." From 101 on it opens
+   the shop (until the store is built, a "The cheese shop · Coming soon" card).
 
 **Getting around:**
+- The map opened from home goes back to home when it's closed without picking a level (Close or a tap outside);
+  picking a level plays it.
 - A home button (a house) at the left of a level's header goes home, and so does tapping "Pipsqueak" (Matt,
   9 December 2026: easier to get home). The Level button still opens the map.
 - The game always opens on home, even the very first time (Matt, 9 December 2026). A new player's Continue reads
@@ -470,10 +474,11 @@ in Play Console when each part starts, since they change from time to time.
 - **Step 2 (Capacitor):**
   - The same bundled site, Capacitor Preferences for saved progress (it uses Android's own storage), and the
     same first-launch copy from browser storage.
-  - **The back button:** Android phones have a back gesture or button, and Google expects it to work. With
-    Capacitor's App plugin (`backButton`): close the open pop-up first (a card, the map, the win card), then
-    on the level screen open the map, and from the map leave the app (never lose progress). Show Matt how it
-    behaves before building more on it.
+  - **The back button** (Matt, 9 December 2026): Android phones have a back gesture or button, and Google
+    expects it to work. With Capacitor's App plugin (`backButton`): first close whatever is open (the map, a
+    card, the win card or any panel), as its Close button would (so a map opened from home goes back home);
+    with nothing open, Back on a level goes to the home screen; and Back on the home screen leaves the app
+    (progress is always saved). Show Matt how it behaves before building more on it.
   - **Screen sizes:** Android phones come in many shapes, from small (360×640) to tall (about 360×800 and
     412×915) and foldables and tablets. Add the tall sizes to `tools/screens/fit.js`. On tablets the game
     keeps its 520px-wide column in the middle (it already does in a browser).

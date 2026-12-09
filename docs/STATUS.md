@@ -59,7 +59,8 @@ _Last updated: 9 December 2026 (the home screen built)._
 - **The home screen is built** (Matt chose it as the first slice, 9 December 2026): Pip looking up at the castle
   under "Pipsqueak", Continue with the level's number and name ("Play" for a new player), the daily puzzle's card greyed
   with a lock ("Opens at the castle gate" before level 101, then "Coming soon"), Castle map, and the sound and shop
-  buttons (the shop says "Coming soon" until the store). The game always opens on it, even the first time; the demo
+  buttons (the shop is greyed before 101, "opens at the castle gate", then says "Coming soon" until the
+  store). Closing a map opened from home goes back home. The game always opens on it, even the first time; the demo
   never shows it. A home button at the left of a level's header (or tapping "Pipsqueak") comes back to it. `fit.js` checks it at all five sizes, and the screenshot
   tools tap Continue when the game opens on it.
 - **Still planned for home** (not built): the daily puzzle itself (levels made in advance by the level maker, easy
