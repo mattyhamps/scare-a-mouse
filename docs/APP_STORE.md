@@ -41,8 +41,8 @@ show screenshots of visual changes first, as usual.
     the same 1 cheese as any other level (Matt). Using any hint on a level means that level earns nothing.
   - **Help by ad is always there.** When a player can't afford a hint step, a check or a sweep, the button offers
     "Watch an ad" for it. The ad gives that one hint step, check or sweep, never cheese. **Nothing is free when an
-    ad doesn't play** (Matt, 9 December 2026), so going offline can't be used for free help: offline, or with no ad
-    to show, the player is told so and can try again later or buy cheese (see "The cheese flow" in step 4).
+    ad doesn't play** (Matt, 9 December 2026), so going offline can't be used for free help: offline, the player is
+    told ads and the shop need the internet; with no ad to show, they can try again or buy cheese (see "The cheese flow" in step 4).
   - **Rewarded ads only:** never a forced ad between levels. Ads are only ever chosen by the player.
   - **The store** (it replaces the old Wedge, Wheel and Cheese cellar packs and the starter offer). Keep it small:
     - Cheese: 15 for $0.99, 40 for $1.99.
@@ -219,9 +219,10 @@ stays where it was. Every wording below is from the mockups and can be tuned wit
    closes and the hint, check or sweep the player tapped is given on the same level: no extra tap. A short line
    says so ("Thanks for watching! Here is your hint."). The ad never gives cheese, so the count stays the same.
    **Nothing is ever free when an ad doesn't play**, so going offline can't be used for free help:
-   - Offline: a panel "You're offline", "Ads need an internet connection.", with "Get cheese" and "Not now".
-   - Online but no ad available: a panel "No ad right now", "No ad right now. Try again in a moment.", with "Try
-     again", "Get cheese" and "Not now".
+   - Offline: a panel titled "You're offline", "Ads and the shop need an internet connection.", with one "OK".
+     No "Get cheese": buying needs the internet too, so it would only fail.
+   - Online but no ad available: a panel titled "Just a moment", "There's no ad to show right now. Try again in a
+     moment.", with "Try again", "Get cheese" and "Not now".
 3. **The shop ("Cheese shop").** Opened by tapping the market icon or the cheese count in the header, or "Get
    cheese", and nothing else.
    - **The market icon:** a small drawn market stall (a red and white striped awning over a counter with a wedge of

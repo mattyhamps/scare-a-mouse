@@ -63,7 +63,8 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   pending and failed purchases; and the shop never opens on its own. Then (Matt, 9 December 2026): no help in the
   daily (no Hint, Check or Sweep; extra runs only); a market-stall icon left of the cheese count opens the shop
   (from 101; every name still fits, checked with names.js); "Hint · ad" when you can't afford a hint; and nothing
-  is free when an ad doesn't play (offline or no ad: a panel says so, with "Get cheese"). Details in
+  is free when an ad doesn't play (offline: "You're offline" with one OK; no ad to show: "Just a moment" with Try
+  again, Get cheese and Not now). Details in
   `docs/APP_STORE.md`, "The cheese flow".
 - **Free hints in the Outside** (Matt, 8 December 2026): levels 1-100 (and the demo) have the Hint button, the same
   hints as the castle's (per animal: its 3x3 patch, then its square) at no cost, from the start of each level; a
