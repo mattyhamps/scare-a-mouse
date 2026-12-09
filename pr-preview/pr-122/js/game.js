@@ -404,6 +404,8 @@ Promise.all([
     sparkle: '<path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#d9a43a"/>',
     flame: '<path d="M12 1.5 C13.5 5.5 19 8 19 14.5 A7 7 0 0 1 5 14.5 C5 10.5 7.5 9 8.5 5.5 C10 7.5 10.5 8.5 12 1.5 Z" fill="#d9622a"/><path d="M12 1.5 C13.5 5.5 19 8 19 14.5 A7 7 0 0 1 12 21.5 Z" fill="#b84a22"/><path d="M12 10 C13.2 12.4 15.6 13.6 15.6 16.6 A3.6 3.6 0 0 1 8.4 16.6 C8.4 14.2 10.6 13.2 12 10 Z" fill="#f0c04a"/>',
     crown: '<path d="M2 18 L3 7 L8 12 L12 4 L16 12 L21 7 L22 18 Z" fill="#d9a43a"/><path d="M12 4 L16 12 L21 7 L22 18 L12 18 Z" fill="#b8862a"/><rect x="2" y="18" width="20" height="3" rx="1" fill="#b8862a"/><circle cx="12" cy="13" r="1.6" fill="#a8353a"/>',
+    home: '<path d="M2.5 11.5 L12 3 L21.5 11.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10.5 V21 H10 V15.5 H14 V21 H19 V10.5 L12 4.5 Z" fill="currentColor"/>',
+    stall: '<rect x="4" y="9" width="2" height="8" fill="#6e4126"/><rect x="18" y="9" width="2" height="8" fill="#6e4126"/><path d="M8.5 15.4 L8.5 13.2 L14 11.2 L15.5 12.8 L15.5 15.4 Z" fill="#d9a43a"/><rect x="2.5" y="15" width="19" height="6.5" rx="1.6" fill="#8a5a32"/><rect x="2.5" y="15" width="19" height="2" rx="1" fill="#a86c3c"/><path d="M1.6 3.4 H22.4 V8.4 H1.6 Z" fill="#ffffff"/><path d="M1.6 3.4 H5.8 V8.4 H1.6 Z M9.9 3.4 H14.1 V8.4 H9.9 Z M18.2 3.4 H22.4 V8.4 H18.2 Z" fill="#a8353a"/><path d="M1.6 8.4 A2.08 2.08 0 0 0 5.8 8.4 Z M9.9 8.4 A2.08 2.08 0 0 0 14.1 8.4 Z M18.2 8.4 A2.08 2.08 0 0 0 22.4 8.4 Z" fill="#a8353a"/><path d="M5.8 8.4 A2.08 2.08 0 0 0 9.9 8.4 Z M14.1 8.4 A2.08 2.08 0 0 0 18.2 8.4 Z" fill="#ffffff"/><path d="M1.6 8.4 V3.4 H22.4 V8.4 A2.08 2.08 0 0 1 18.2 8.4 A2.08 2.08 0 0 1 14.1 8.4 A2.08 2.08 0 0 1 9.9 8.4 A2.08 2.08 0 0 1 5.8 8.4 A2.08 2.08 0 0 1 1.6 8.4 Z" fill="none" stroke="#6e4126" stroke-width="1.1" stroke-linejoin="round"/>',
     lock: '<path d="M7 11 L7 7 C7 2 17 2 17 7 L17 11" fill="none" stroke="#857e72" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="#d9a43a"/><rect x="11" y="14" width="2.4" height="5" rx="1" fill="#2b1d14"/>',
     up: '<path d="M12 4 L20 13 L15 13 L15 20 L9 20 L9 13 L4 13 Z" fill="currentColor"/>',
     down: '<path d="M12 20 L20 11 L15 11 L15 4 L9 4 L9 11 L4 11 Z" fill="currentColor"/>',
@@ -1927,12 +1929,15 @@ Promise.all([
   // The home screen (docs/APP_STORE.md, "Home screen and the daily puzzle"): Pip and the castle, Continue, the daily
   // puzzle's card (greyed until the daily is built: before level 101 it opens at the castle gate, then "Coming soon"),
   // the castle map and the sound button. The level stays loaded underneath, so Continue carries on where you were.
-  // The game opens here from the second launch on; the very first launch goes straight into level 1 and its story,
-  // and the tester link (?demo) never shows it. Tapping the game's name in the header comes back here.
+  // The game always opens here (Matt, 9 December 2026), even the very first time: a new player's Continue reads
+  // "Play" and starts level 1 with its story. The tester link (?demo) never shows it. The home button at the left of
+  // the level's header, or the game's name, comes back here. The shop button beside the sound button says the shop
+  // is coming (it comes with the store, docs/APP_STORE.md step 4).
   let homeCard = false;   // the level's card still to show when Continue is tapped (the game opened on home)
   function showHome() {
     if (DEMO || mode === 'running' || mode === 'replay') return;
     endTrip(); ['picker', 'win', 'guide'].forEach(id => $(id).classList.remove('show'));
+    $('homeContinue').querySelector('b').textContent = Object.keys(solved).length || li > 0 ? 'Continue' : 'Play';
     $('homeLevel').textContent = `Level ${li + 1}, ${L.name}`;
     const gate = unlockedUpTo() < CHEESE_FROM;
     $('homeDailyArt').innerHTML = icon('lock', 30);
@@ -1945,10 +1950,12 @@ Promise.all([
   $('homeMap').innerHTML = icon('castle', 22) + ' Castle map';
   $('homeContinue').onclick = () => { hideHome(); if (homeCard) { homeCard = false; showNewCard(li); } };
   $('homeMap').onclick = () => { hideHome(); homeCard = false; openPicker(); };
-  if (!DEMO) { $('brand').classList.add('home-link'); $('brand').setAttribute('role', 'button'); $('brand').setAttribute('aria-label', 'Home'); $('brand').onclick = showHome; }
-  const firstLaunch = !store.get('cm_launched', false) && !Object.keys(solved).length;
-  store.set('cm_launched', true);
-  if (DEMO || firstLaunch) load(li);
+  $('homeShop').innerHTML = icon('stall', 24);
+  $('homeShop').onclick = () => showGuide([{ art: icon('stall', 72), title: 'The cheese shop', text: 'Coming soon: cheese, kits and the Daily pass.' }]);
+  $('homeBtn').innerHTML = icon('home', 20);
+  if (DEMO) $('homeBtn').hidden = true;
+  else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }
+  if (DEMO) load(li);
   else { load(li, true); homeCard = true; showHome(); }
   checkDevLink();
   window.addEventListener('hashchange', checkDevLink);
