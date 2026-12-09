@@ -1096,7 +1096,8 @@ Promise.all([
     if (view.kind === 'castle') centerOn('.band-floor.reveal') || centerOn('.band-floor.here');
     $('pickTitle').textContent = title;
     // Castle button on every map but the castle; in a room, a second button back to its floor
-    $('pickNav').hidden = view.kind === 'castle';
+    // the top row: Home (not on the tester link, which has no home screen), Castle (except on the castle itself) and Back
+    $('pickNav').hidden = DEMO && view.kind === 'castle'; $('pickHome').hidden = DEMO; $('pickCastle').hidden = view.kind === 'castle';
     $('howToWrap').hidden = view.kind !== 'castle';
     $('pickCastle').onclick = () => { view = { kind:'castle' }; renderDots(); };
     $('pickBack').hidden = !back || back.kind === 'castle';
@@ -1286,9 +1287,11 @@ Promise.all([
     else if (lead.length) showGuide(lead);
   }
 
-  // The level's name above the board: the crown on a boss or the flame on an extra-hard level before it, a tick after it once solved.
+  // The level's name above the board, after its number ("102 · Pantry Ledger": players and testers go by the number,
+  // and the header has no Level button any more): the crown on a boss or the flame on an extra-hard level before it,
+  // a tick after it once solved.
   function levelTitle() {
-    const h = $('lvlName'); h.innerHTML = (isBoss(li) ? icon('crown', 20) : isHard(li) ? icon('flame', 20) : '') + '<span></span>' + (isDone(li) ? '<span class="tick">✓</span>' : '');
+    const h = $('lvlName'); h.innerHTML = (isBoss(li) ? icon('crown', 20) : isHard(li) ? icon('flame', 20) : '') + `<b class="lvnum">${li + 1} · </b>` + '<span></span>' + (isDone(li) ? '<span class="tick">✓</span>' : '');
     h.querySelector('span').textContent = L.name;
   }
   // The room bar under the header: one segment per level in the room, filled up to where you are (your place in the
@@ -1932,15 +1935,20 @@ Promise.all([
   // puzzle's card (greyed until the daily is built: before level 101 it opens at the castle gate, then "Coming soon"),
   // the castle map and the sound button. The level stays loaded underneath, so Continue carries on where you were.
   // The game always opens here (Matt, 9 December 2026), even the very first time: a new player's Continue reads
-  // "Play" and starts level 1 with its story. The tester link (?demo) never shows it. The home button at the left of
-  // the level's header, or the game's name, comes back here. The shop button beside the sound button says the shop
+  // "Play" and starts level 1 with its story. The tester link (?demo) never shows it, and keeps the Level button for
+  // the map. The Home button at the top right of a level (where the Level button was; the map is on home), or the
+  // game's name, comes back here. The shop button beside the sound button says the shop
   // is coming (it comes with the store, docs/APP_STORE.md step 4); before level 101 it's greyed and opens at the gate.
   let homeCard = false;   // the level's card still to show when Continue is tapped (the game opened on home)
+  // Continue's level: the one you're on, or, once it's solved, the next one (Matt, 9 December 2026: after a win,
+  // home offers the next level, as the win card's "Next level" does). The last level stays put.
+  const continueTo = () => isDone(li) && li + 1 < LEVELS.length && isOpen(li + 1) ? li + 1 : li;
   function showHome() {
     if (DEMO || mode === 'running' || mode === 'replay') return;
     endTrip(); ['picker', 'win', 'guide'].forEach(id => $(id).classList.remove('show'));
+    const to = continueTo();
     $('homeContinue').querySelector('b').textContent = Object.keys(solved).length || li > 0 ? 'Continue' : 'Play';
-    $('homeLevel').textContent = `Level ${li + 1}, ${L.name}`;
+    $('homeLevel').textContent = `Level ${to + 1}, ${LEVELS[to].name}`;
     const gate = unlockedUpTo() < CHEESE_FROM;
     $('homeDailyArt').innerHTML = icon('lock', 30);
     $('homeDailyNote').textContent = gate ? 'Opens at the castle gate' : 'Coming soon';
@@ -1951,14 +1959,19 @@ Promise.all([
   const hideHome = () => $('home').classList.remove('show');
   $('homeScene').innerHTML = CASTLE_SCENE + PIP_LOOKING_UP;
   $('homeMap').innerHTML = icon('castle', 22) + ' Castle map';
-  $('homeContinue').onclick = () => { hideHome(); if (homeCard) { homeCard = false; showNewCard(li); } };
+  $('homeContinue').onclick = () => { hideHome(); const to = continueTo();
+    if (to !== li) { homeCard = false; load(to); }   // the next level, with its card
+    else if (homeCard) { homeCard = false; showNewCard(li); } };
   $('homeMap').onclick = () => { hideHome(); homeCard = false; openPicker(); mapFromHome = true; };
+  // the map's own Home button, on every view of the map (Matt, 9 December 2026)
+  $('pickHome').innerHTML = icon('home', 22);
+  $('pickHome').onclick = () => { mapFromHome = false; homeCard = false; showHome(); };
   $('homeShop').innerHTML = icon('stall', 24);
   // before level 101 the shop button is greyed like the daily's card: there's no cheese until the castle gate
   $('homeShop').onclick = () => showGuide([{ art: icon('stall', 72), title: 'The cheese shop',
     text: unlockedUpTo() < CHEESE_FROM ? 'The cheese shop opens at the castle gate.' : 'Coming soon: cheese, kits and the Daily pass.' }]);
-  $('homeBtn').innerHTML = icon('home', 20);
-  if (DEMO) $('homeBtn').hidden = true;
+  $('homeBtn').innerHTML = icon('home', 18) + ' Home';
+  if (DEMO) { $('homeBtn').hidden = true; $('lvlBtn').hidden = false; }
   else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }
   if (DEMO) load(li);
   else { load(li, true); homeCard = true; showHome(); }
