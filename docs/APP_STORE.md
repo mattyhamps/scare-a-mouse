@@ -337,6 +337,14 @@ levels, the archive, the shop button and the rest of the daily's card.
   - without the pass, "Daily pass: every past puzzle $1.99" (it opens the shop), then "Close".
   It fits a 360x640 screen; only the list scrolls.
 
+**The puzzles** (Matt, 9 December 2026): made by the level maker, four weeks (28) at a time, kept apart from the
+castle (`data/dailies.json`) so the castle's levels never change. Each weekday is about as hard as part of the castle:
+Monday the Cellars, Tuesday the First floor, Wednesday the Second floor, Thursday the Third and Fourth floors, Friday the
+Royal floor and Tower stairs, Saturday the Towers and Sunday the flame levels. They can use any piece but never bring
+one in. They're stored in weekday order from a Monday, so **Daily #1 is launch day** (planned), and the date can change
+later without rebuilding anything. Dailies ship inside the app, so new batches come with app updates; build them well
+ahead (no downloads from a server for 1.0). How they're made: `docs/DEVELOPING.md`, "Daily puzzles".
+
 **Decided** (Matt, 9 December 2026, taking the suggestions):
 1. **Cheese for a daily:** 2 for solving it, however many runs it took.
 2. **Streak savers:** bought in the shop for about 10 cheese (no new store product, and it gives a cheese pile a use).
