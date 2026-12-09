@@ -264,8 +264,8 @@ Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, 
 
 **The home screen,** top to bottom (a simple stack of cards and buttons, so more can slot in later):
 1. **Pip and the title:** "Pipsqueak" over the night castle from the story cards, with a new full-body drawing of
-   Pip standing beside it, looking up at the castle (shown to Matt as a mockup; the final drawing is shown again
-   before building). This card grows to fill spare height on tall phones, so the screen's stack sits in the middle
+   Pip standing beside it, looking up at the castle (Matt OK'd the mockup's drawing, 9 December 2026; on a
+   360x640 screen it may need to be a little bigger). This card grows to fill spare height on tall phones, so the screen's stack sits in the middle
    with no empty band at the bottom.
 2. **Continue,** the biggest button (green): "Continue" and, under it, "Level 102, Pantry Ledger".
 3. **The daily card:** "Daily #45" with a small streak chip (Pip's paw prints and 12), "Next puzzle in 6h 12m", and a red
@@ -320,8 +320,8 @@ Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, 
 1. **Cheese for a daily:** 2 for solving it, however many runs it took.
 2. **Streak savers:** bought in the shop for about 10 cheese (no new store product, and it gives a cheese pile a use).
 3. **The daily's title row:** the weekday ("Wednesday's puzzle"), since difficulty follows the day.
-4. **Pip on the home screen:** a new full-body drawing of Pip looking up at the castle. The mockup's version is a
-   first try; the final drawing is shown to Matt before it's built.
+4. **Pip on the home screen:** a new full-body drawing of Pip looking up at the castle. Matt OK'd the mockup's
+   drawing, so it's the one to build.
 
 ## Step 5: rewarded ads (part of 1.0)
 
