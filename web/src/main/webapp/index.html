@@ -18,9 +18,11 @@
 <body>
 <div class="app">
   <header>
-    <div class="hdr-left"><button class="soundbtn homebtn" id="homeBtn" aria-label="Home"></button><div class="brand" id="brand"><span class="crest"></span><span id="gameName"></span></div></div>
+    <div class="brand" id="brand"><span class="crest"></span><span id="gameName"></span></div>
     <div class="hdr-right"><button class="soundbtn" id="soundBtn" aria-label="Sound on"></button>
-    <button class="lvlbtn" id="lvlBtn"></button></div>
+    <button class="lvlbtn homebtn" id="homeBtn" aria-label="Home"></button>
+    <!-- the tester link (?demo) has no home screen, so it keeps the Level button for the map -->
+    <button class="lvlbtn" id="lvlBtn" hidden></button></div>
   </header>
   <div class="roombar" id="roomBar" aria-hidden="true"></div>
   <div class="title"><h2 id="lvlName"></h2><span class="cheese" id="cheese"></span></div>
@@ -52,7 +54,7 @@
   <div class="home-icons"><button class="soundbtn" id="homeSound" aria-label="Sound on"></button><button class="soundbtn" id="homeShop" aria-label="Cheese shop"></button></div>
 </div></div>
 <div class="overlay" id="picker"><div class="card pick">
-  <div class="pick-nav" id="pickNav" hidden><button class="nav-castle" id="pickCastle"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 22 L2 9 L5 9 L5 11 L7 11 L7 9 L10 9 L10 4 L12 2 L14 4 L14 9 L17 9 L17 11 L19 11 L19 9 L22 9 L22 22 Z" fill="currentColor"/><path d="M9.5 22 L9.5 17 C9.5 14 14.5 14 14.5 17 L14.5 22 Z" fill="#b8862a"/></svg> Castle</button><button class="pick-back" id="pickBack" hidden>‹</button></div>
+  <div class="pick-nav" id="pickNav" hidden><button class="nav-home" id="pickHome" aria-label="Home"></button><button class="nav-castle" id="pickCastle"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 22 L2 9 L5 9 L5 11 L7 11 L7 9 L10 9 L10 4 L12 2 L14 4 L14 9 L17 9 L17 11 L19 11 L19 9 L22 9 L22 22 Z" fill="currentColor"/><path d="M9.5 22 L9.5 17 C9.5 14 14.5 14 14.5 17 L14.5 22 Z" fill="#b8862a"/></svg> Castle</button><button class="pick-back" id="pickBack" hidden>‹</button></div>
   <div class="pick-head"><h3 id="pickTitle">The castle</h3></div>
   <p><span id="progress"></span><span id="howToWrap"> · <button class="link-btn" id="howTo">How to play</button></span></p>
   <div class="map" id="dots"></div>

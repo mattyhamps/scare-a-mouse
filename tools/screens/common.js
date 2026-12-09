@@ -38,4 +38,9 @@ async function openLevel(p, base, n, { showCards = false } = {}) {
   // levels with something new show their cards every time (a floor's first level can show two, level 1 the story and how to play)
   for (let k = 0; !showCards && k < 12 && await p.$('#guide.show'); k++) { await p.click('#guideNext'); await p.waitForTimeout(300); }
 }
-module.exports = { serve, browser, openLevel, root, levelKey };
+// Open the map from a level: through home's Castle map button (the tester link keeps a Level button instead).
+async function openMap(p) {
+  if (await p.$('#lvlBtn:not([hidden])')) await p.click('#lvlBtn');
+  else { await p.click('#homeBtn'); await p.waitForTimeout(300); await p.click('#homeMap'); }
+}
+module.exports = { serve, browser, openLevel, openMap, root, levelKey };

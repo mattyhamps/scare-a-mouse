@@ -273,7 +273,9 @@ levels, the archive, the shop button and the rest of the daily's card.
    Pip standing beside it, looking up at the castle (Matt OK'd the mockup's drawing, 9 December 2026; on a
    360x640 screen it may need to be a little bigger). This card grows to fill spare height on tall phones, and the
    whole stack sits in the middle of the screen, with no empty band at the bottom.
-2. **Continue,** the biggest button (green): "Continue" and, under it, "Level 102, Pantry Ledger".
+2. **Continue,** the biggest button (green): "Continue" and, under it, "Level 102, Pantry Ledger". Once the level
+   you're on is solved (say you go home from the win card), it offers the next level instead, as "Next level"
+   does (Matt, 9 December 2026).
 3. **The daily card:** "Daily #45" with a small streak chip (Pip's paw prints and 12), "Next puzzle in 6h 12m", and a red
    "Play", or "Solved" with a tick once done. Under a dashed line, an **"Archive"** row: the last 3 days as chips
    (#44, #43, #42, a tick on solved ones) and a locked "More" (with the Daily pass: "All"). Tapping it opens the
@@ -289,14 +291,20 @@ levels, the archive, the shop button and the rest of the daily's card.
 **Getting around:**
 - The map opened from home goes back to home when it's closed without picking a level (Close or a tap outside);
   picking a level plays it.
-- A home button (a house) at the left of a level's header goes home, and so does tapping "Pipsqueak" (Matt,
-  9 December 2026: easier to get home). The Level button still opens the map.
+- **A Home button** (a house and "Home") at the top right of a level's header goes home, and so does tapping
+  "Pipsqueak" (Matt, 9 December 2026). It replaced the Level button: players rarely need the map mid-level, and home
+  has Castle map. The level's number moved to the title row, before the name ("102 · Pantry Ledger"), since players
+  and testers go by the number. The win card's buttons ("Next level", "All levels") are unchanged, and the tester
+  link (`?demo`), which has no home screen, keeps the Level button for the map.
+- **The map has a Home button too** (Matt, 9 December 2026): a small house at the left of the map's top row, on
+  every view (a room, a floor and the whole castle), next to Castle and Back. Not on the tester link.
 - The game always opens on home, even the very first time (Matt, 9 December 2026). A new player's Continue reads
   "Play" ("Level 1, Shoo!") and starts level 1 with the story cards.
 - The demo (`?demo`) skips home and opens on the Meadow as now.
 
 **Playing the daily:**
-- Played from the home screen's card. The header's Level button reads "Daily" and opens the map, as now.
+- Played from the home screen's card. The header's Home button goes home, as on any level, and the title row shows
+  the daily's title (the weekday) instead of a level number.
 - The tip box shows runs left: "Daily #45 · 2 of 3 runs left". No Hint button: just Reset and Go.
 - A new puzzle at midnight, local time. A missed day can't be played for the streak; it stays playable in the archive
   (below).

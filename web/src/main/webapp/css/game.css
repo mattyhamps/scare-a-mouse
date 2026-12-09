@@ -681,8 +681,13 @@ svg.art{display:block;overflow:visible}
 .home-icons{display:flex;justify-content:center;gap:12px;padding-top:4px}
 .home-icons .soundbtn{width:46px;height:42px;display:grid;place-items:center;padding:0}
 .brand.home-link{cursor:pointer}
-.hdr-left{display:flex;align-items:center;gap:8px;min-width:0}
-.homebtn[hidden]{display:none}
+.lvlbtn[hidden]{display:none}
+.homebtn{display:inline-flex;align-items:center;gap:5px}
+.title h2 .lvnum{font:inherit;color:inherit;white-space:nowrap}
 #guide{z-index:16}   /* a card opened from the home screen (the shop) shows over it */
 .home-icons .soundbtn.locked{background:#cfc2a6;box-shadow:0 4px 0 #b3a586}
 .home-icons .soundbtn.locked svg{filter:grayscale(1);opacity:.55}
+.pick-nav button.nav-home{flex:none;width:52px;padding:0;display:grid;place-items:center;color:var(--paper-ink);background:var(--paper-d);border:0;box-shadow:0 4px 0 #cfae78}
+.pick-nav button.nav-home:active{box-shadow:0 1px 0 #cfae78}
+.pick-nav button[hidden]{display:none}
+.pick-nav button.nav-castle{flex:none;padding:0 12px}

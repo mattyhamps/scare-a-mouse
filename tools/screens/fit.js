@@ -4,7 +4,7 @@
 // each and fails if anything needs scrolling, or if any text or icon is clipped by the box around it.
 // Usage: node tools/screens/fit.js [level ...]    (images go to tools/screens/out/fit-<w>x<h>-*.png)
 // Build the site first: mvn -q package -DskipTests -pl web -am
-const fs = require('fs'), path = require('path'), { serve, browser, openLevel } = require('./common');
+const fs = require('fs'), path = require('path'), { serve, browser, openLevel, openMap } = require('./common');
 const SIZES = [[390, 664], [360, 640], [375, 667], [390, 844], [430, 932]];
 // A spread of boards: small early ones, 10×10 with a long name and tip, a boss, a moving level, a card.
 const LEVELS = process.argv.slice(2).map(Number).filter(Boolean);
@@ -68,22 +68,22 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     }
     // The home screen (tapping the game's name), before the castle gate and inside it, with a long level name.
     for (const n of [12, 200]) { await openLevel(p, base, n); await p.click('#brand'); await p.waitForTimeout(500); await check(p, `home-${n}`, w, h); }
-    // The floor map, opened from the Level button, then the castle view (Castle button).
+    // The floor map, opened from home's Castle map button, then the castle view (Castle button).
     // From level 900: the room's map, the floor's map (Back) with its stairs buttons, then the whole castle.
     await openLevel(p, base, 900);
-    await p.click('#lvlBtn'); await p.waitForTimeout(800); await check(p, 'map-room', w, h);
+    await openMap(p); await p.waitForTimeout(800); await check(p, 'map-room', w, h);
     await p.click('#pickBack'); await p.waitForTimeout(600); await check(p, 'map-floor', w, h);
     await p.click('#pickCastle'); await p.waitForTimeout(600); await check(p, 'map-castle', w, h);
     // All nine floors' maps with every room reached (from level 1100), so every tile shows its icon, name and count.
     for (let a = 0; a <= 8; a++) {
-      await openLevel(p, base, 1100); await p.click('#lvlBtn'); await p.waitForTimeout(700);
+      await openLevel(p, base, 1100); await openMap(p); await p.waitForTimeout(700);
       if (await p.$('#pickCastle:not([hidden])')) { await p.click('#pickCastle'); await p.waitForTimeout(600); }
       await p.click(`.castle-cut [data-a="${a}"]`); await p.waitForTimeout(700); await check(p, `map-floor-${a}`, w, h);
     }
     // The tester link: the rest of the castle says "Coming soon".
     await p.evaluate(() => localStorage.clear()); await p.goto(base + '?demo'); await p.waitForTimeout(1200);
     if (await p.$('#guide.show')) { await p.click('#guideSkip'); await p.waitForTimeout(400); }
-    await p.click('#lvlBtn'); await p.waitForTimeout(800);
+    await openMap(p); await p.waitForTimeout(800);
     if (await p.$('#pickCastle:not([hidden])')) { await p.click('#pickCastle'); await p.waitForTimeout(600); }
     await check(p, 'map-demo', w, h);
     await p.click('.band-floor[data-a="0"], .castle-cut [data-a="0"]').catch(() => {}); await p.waitForTimeout(600); await check(p, 'map-demo-outside', w, h);
