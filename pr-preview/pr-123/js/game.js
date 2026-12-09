@@ -1096,7 +1096,8 @@ Promise.all([
     if (view.kind === 'castle') centerOn('.band-floor.reveal') || centerOn('.band-floor.here');
     $('pickTitle').textContent = title;
     // Castle button on every map but the castle; in a room, a second button back to its floor
-    $('pickNav').hidden = view.kind === 'castle';
+    // the top row: Home (not on the tester link, which has no home screen), Castle (except on the castle itself) and Back
+    $('pickNav').hidden = DEMO && view.kind === 'castle'; $('pickHome').hidden = DEMO; $('pickCastle').hidden = view.kind === 'castle';
     $('howToWrap').hidden = view.kind !== 'castle';
     $('pickCastle').onclick = () => { view = { kind:'castle' }; renderDots(); };
     $('pickBack').hidden = !back || back.kind === 'castle';
@@ -1956,6 +1957,9 @@ Promise.all([
   $('homeMap').innerHTML = icon('castle', 22) + ' Castle map';
   $('homeContinue').onclick = () => { hideHome(); if (homeCard) { homeCard = false; showNewCard(li); } };
   $('homeMap').onclick = () => { hideHome(); homeCard = false; openPicker(); mapFromHome = true; };
+  // the map's own Home button, on every view of the map (Matt, 9 December 2026)
+  $('pickHome').innerHTML = icon('home', 22);
+  $('pickHome').onclick = () => { mapFromHome = false; homeCard = false; showHome(); };
   $('homeShop').innerHTML = icon('stall', 24);
   // before level 101 the shop button is greyed like the daily's card: there's no cheese until the castle gate
   $('homeShop').onclick = () => showGuide([{ art: icon('stall', 72), title: 'The cheese shop',
