@@ -63,6 +63,9 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   add one if testers miss it. Still no cheese counter, no cheese earned and no ads before 101, and a level
   solved with hints counts as usual. Level 101's "Cheese!" card now says hints cost cheese from here on (same gift
   of 6, same prices).
+- **Hint with every animal placed** (all levels): with every animal placed and none picked, Hint used to do
+  nothing. Now it hints the first animal of the solution that isn't on its square yet (and still has a hint to
+  give), and the tip names it.
 - **The game is called Pipsqueak** (Matt, 8 December 2026): "Pipsqueak: Puzzle Game" in the page title and the
   store, "Pipsqueak" in the header, the app name and the demo's thank-you card. The mouse is Pip. The name is in one
   place, the head of `index.html`, and `js/game.js` fills the header and cards from it. The repo and the saved-progress

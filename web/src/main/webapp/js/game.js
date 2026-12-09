@@ -1673,7 +1673,9 @@ Promise.all([
   function hintTarget(){
     const sol = L.solution, pick = selPlaced !== null ? placed[selPlaced] : null;
     const t = pick ? pick.t : remaining()[Math.max(0, Math.min(selected, remaining().length - 1))];
-    if (!t) return null;
+    // Every animal placed and none picked: the first animal of the solution that isn't on its square yet and
+    // still has a hint to give (the tip names it).
+    if (!t) { const j = sol.findIndex((_, k) => !slotFilled(k) && hintPrice(k) > 0); return j >= 0 ? j : null; }
     if (pick) { const j = sol.findIndex((_, k) => onItsSquare(pick, k)); if (j >= 0) return j; }
     const open = sol.map((s, k) => s.t === t && !slotFilled(k) ? k : -1).filter(k => k >= 0);
     if (!open.length) return null;
