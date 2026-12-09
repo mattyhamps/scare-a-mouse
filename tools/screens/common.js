@@ -38,9 +38,30 @@ async function openLevel(p, base, n, { showCards = false } = {}) {
   // levels with something new show their cards every time (a floor's first level can show two, level 1 the story and how to play)
   for (let k = 0; !showCards && k < 12 && await p.$('#guide.show'); k++) { await p.click('#guideNext'); await p.waitForTimeout(300); }
 }
+// The home screen on a given day, in developer mode (its ?day= test date), with every level before `reach` solved (201:
+// past the castle gate, so the daily is open, and before the turn tiles, so a daily with them shows their card). `set`
+// is put in localStorage too (say a streak, cm_streak). The daily's number on that day is in the card.
+async function openHomeOn(p, base, day, { reach = 201, set = {} } = {}) {
+  await openLevel(p, base, reach);
+  await p.evaluate(set => { localStorage.setItem('sam_dev', '1'); for (const k in set) localStorage.setItem(k, JSON.stringify(set[k])); }, set);
+  await p.goto(`${base}?day=${day}`); await p.waitForTimeout(1200);
+}
+// Play the daily that's open with its intended solution (after `fails` runs with nothing placed), up to its result card.
+async function playDaily(p, { fails = 0, solve = true } = {}) {
+  for (let k = 0; k < 12 && await p.$('#guide.show'); k++) { await p.click('#guideNext'); await p.waitForTimeout(300); }
+  for (let k = 0; k < fails; k++) { await p.click('#goBtn'); await p.waitForFunction(() => !document.getElementById('goBtn').disabled || document.querySelector('#dailyOut.show'), null, { timeout: 30000 }); await p.waitForTimeout(3000); }
+  if (!solve) return;
+  const n = +(await p.textContent('#tip')).match(/#(\d+)/)[1];
+  const L = await p.evaluate(async n => (await (await fetch('dailies.json')).json())[n - 1], n), rem = [...L.inv];
+  for (const s of L.solution) { const i = rem.indexOf(s.t); await p.click(`.piece[data-i="${i}"]`); rem.splice(i, 1);
+    await p.evaluate(s => [...document.querySelectorAll('.floor')].find(e => +e.dataset.x === s.x && +e.dataset.y === s.y && !e.classList.contains('turn')).click(), s); }
+  await p.click('#goBtn');
+  for (let k = 0; k < 150 && !(await p.$('#dailyWin.show')); k++) await p.waitForTimeout(100);
+  await p.waitForTimeout(500);
+}
 // Open the map from a level: through home's Castle map button (the tester link keeps a Level button instead).
 async function openMap(p) {
   if (await p.$('#lvlBtn:not([hidden])')) await p.click('#lvlBtn');
   else { await p.click('#homeBtn'); await p.waitForTimeout(300); await p.click('#homeMap'); }
 }
-module.exports = { serve, browser, openLevel, openMap, root, levelKey };
+module.exports = { serve, browser, openLevel, openMap, openHomeOn, playDaily, root, levelKey };

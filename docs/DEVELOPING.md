@@ -277,6 +277,10 @@ piece but never brings one in. They are made four weeks (28) at a time (Matt, 9 
 turns included), they come 28 at a time, each is within 2 of its weekday's score, and on average each weekday is harder
 than the day before. The castle's files are never touched.
 
+In the game (`js/game.js`, "The daily puzzle"), Daily #N is the puzzle of the day `DAILY_ONE` + N - 1, local time, so
+`DAILY_ONE` must be a Monday. Its progress is saved by the puzzle's layout (`cm_daily`) and the streak in `cm_streak`.
+In developer mode `?day=YYYY-MM-DD` plays as if it were that day (`tools/screens/common.js`, `openHomeOn`).
+
 ## Look and feel
 
 The game is drawn in a flat medieval style: flat two-tone colours, no outlines and no gradients,
