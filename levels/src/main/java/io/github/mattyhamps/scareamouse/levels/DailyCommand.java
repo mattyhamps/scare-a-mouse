@@ -18,7 +18,8 @@ import java.util.Map;
  *   <li>{@code daily-pool FROM TO}: several finished levels for each daily, each built on its own (so the Build dailies
  *   workflow can spread them over many machines), falling back to simpler versions of the recipe when it is slow.</li>
  *   <li>{@code daily-arrange FROM TO --write}: one level per daily, the closest to its weekday's difficulty and unlike
- *   the day before, never the same puzzle as a castle level or another daily; saved to {@code data/dailies.json}.</li>
+ *   the days before, never the same puzzle as a castle level or another daily; saved to {@code data/dailies.json}.
+ *   Arranging a few dailies again (after pooling them again) replaces just those.</li>
  * </ol>
  */
 final class DailyCommand {
@@ -109,10 +110,8 @@ final class DailyCommand {
         if (dailies.size() < from - 1) {
             throw new IllegalArgumentException("Arrange dailies 1 to " + (from - 1) + " first.");
         }
-        dailies = new ArrayList<>(dailies.subList(0, from - 1));
+        dailies = new ArrayList<>(dailies);   // dailies FROM..TO are replaced (or added); the others stay
         Map<Integer, DailyRecipes.Entry> entries = DailyRecipes.load();
-        List<Level> taken = new ArrayList<>(castle);
-        taken.addAll(dailies);
         List<String> problems = new ArrayList<>();
         for (int d = from; d <= to; d++) {
             Path file = dir.resolve("daily-" + d + ".json");
@@ -123,7 +122,13 @@ final class DailyCommand {
             double aim = DailyRecipes.TARGET[DailyRecipes.weekday(d)];
             int best = -1;
             double bestCost = Double.MAX_VALUE;
-            List<Level> recent = dailies.subList(Math.max(0, dailies.size() - 8), dailies.size());
+            List<Level> recent = dailies.subList(Math.max(0, d - 1 - 8), d - 1);
+            List<Level> taken = new ArrayList<>(castle);
+            for (int k = 0; k < dailies.size(); k++) {
+                if (k != d - 1) {
+                    taken.add(dailies.get(k));
+                }
+            }
             for (int k = 0; k < pool.size(); k++) {
                 Level l = pool.get(k);
                 if (Duplicates.twin(taken, l, 0) > 0) {
@@ -142,8 +147,11 @@ final class DailyCommand {
             Level l = pool.get(best).withNameAndTip(name(d), "");
             int step = best < stepLines.size() ? Integer.parseInt(stepLines.get(best).trim()) : 0;
             entries.put(d, new DailyRecipes.Entry(entries.get(d).source, step));
-            dailies.add(l);
-            taken.add(l);
+            if (d - 1 < dailies.size()) {
+                dailies.set(d - 1, l);
+            } else {
+                dailies.add(l);
+            }
             System.out.printf("Daily %d (%s): scores %.1f (aim %.1f)%s%n", d, DailyRecipes.DAY[DailyRecipes.weekday(d)],
                     Difficulty.score(l), aim, step == 0 ? "" : ", from a simpler recipe: " + Recipe.planned(entries.get(d).source).simplerStep(step));
         }
