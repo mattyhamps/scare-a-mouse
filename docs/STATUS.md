@@ -61,7 +61,9 @@ _Last updated: 8 December 2026 (help, daily puzzle and store decided)._
   header goes home, the first launch goes straight to level 1, and the demo skips home. The daily: runs left in the
   tip, Reset and Go only, a result card with Share, streaks and streak savers, no notifications. The Daily pass
   also opens the archive of every past daily (free players: the last 3 days; no streak, share or cheese), a
-  full-screen calendar where a tile's colour shows solved in 1 run, solved, playable or locked. Four
+  full-screen cream calendar where solved days get a mouse hole (and a cheese for 1 run) and locked days a
+  little door. The streak has its own paw-print icon, and the four open choices are decided (2 cheese a daily, savers
+  for about 10 cheese, the weekday as title, a new full-body Pip). Four
   choices are still open (daily cheese, how savers are bought, the daily's title, Pip's drawing). Details in
   `docs/APP_STORE.md`, "Home screen and the daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store

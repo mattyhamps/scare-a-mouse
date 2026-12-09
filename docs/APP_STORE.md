@@ -263,11 +263,14 @@ stays where it was. Every wording below is from the mockups and can be tuned wit
 Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, and the daily puzzle is played from it.
 
 **The home screen,** top to bottom (a simple stack of cards and buttons, so more can slot in later):
-1. **Pip and the title:** "Pipsqueak" over the night castle from the story cards, with Pip at its foot looking up.
+1. **Pip and the title:** "Pipsqueak" over the night castle from the story cards, with a new full-body drawing of
+   Pip standing beside it, looking up at the castle (shown to Matt as a mockup; the final drawing is shown again
+   before building). This card grows to fill spare height on tall phones, so the screen's stack sits in the middle
+   with no empty band at the bottom.
 2. **Continue,** the biggest button (green): "Continue" and, under it, "Level 102, Pantry Ledger".
-3. **The daily card:** "Daily #45" with a small streak chip (a flame and 12), "Next puzzle in 6h 12m", and a red
+3. **The daily card:** "Daily #45" with a small streak chip (Pip's paw prints and 12), "Next puzzle in 6h 12m", and a red
    "Play", or "Solved" with a tick once done. Under a dashed line, an **"Archive"** row: the last 3 days as chips
-   (#44, #43, #42, a tick on solved ones) and a locked "More" (with the Daily pass: "All"). Tapping it opens the
+   (#44, #43, #42, a small mouse hole on solved ones) and "More" with a little closed door (with the Daily pass: "All"). Tapping it opens the
    archive. Before level 101 the card is greyed with a lock: "Daily puzzle · Opens at the castle gate", not playable.
 4. **Castle map** (gold): opens the existing floor and room map.
 5. **The shop,** from level 101 on: a bigger button with the market stall, "Cheese shop · 12 cheese".
@@ -292,38 +295,45 @@ Mockups at 360x640 and 390x844 were shown to Matt. The game gets a home screen, 
   saver is offered) if the player says "Not now". After a missed day, opening the game shows "Keep your streak?":
   "Your 12-day streak is about to end. Use a streak saver?", with "Use a streak saver (you have 1)" or, with none,
   "Get a streak saver" (opens the shop), and "Let it end".
+- **The streak's icon** is three of Pip's paw prints climbing, on the daily card, the result card and the
+  streak-saver panel. Not the flame: the flame means an extra-hard level.
 - **No phone notifications** for now: they need a permission prompt and more privacy work.
 
 **The archive** (Matt, 9 December 2026):
 - Every past daily since launch, playable any time **with the Daily pass**. Free players can play the **last 3 days**.
 - Archive puzzles don't count toward the streak or the shared result, and earn no cheese.
-- **The archive screen** (Matt, 9 December 2026; laid out like Coffee Golf's archive, Matt's reference, but in
-  Pipsqueak's own paper-card style, colours and drawings). Opened from the daily card's "Archive" row, as a full
-  screen, top to bottom:
-  - a small "Daily archive" kicker, then the month as a big title ("December 2026") with < and > buttons on each
-    side; no > on the current month, and no < before the launch month;
+- **The archive screen** (Matt, 9 December 2026; laid out like Coffee Golf's archive, Matt's reference, but made
+  Pipsqueak's own). Opened from the daily card's "Archive" row, as a full screen, top to bottom:
+  - the month on a small hanging red pennant with a gold border, like a castle banner ("December 2026"), with < and
+    > buttons on each side; no > on the current month, and no < on the launch month;
   - one summary line for that month: "7 solved · 12 runs";
-  - one big navy calendar card (like the board's frame): a weekday header row starting on Monday, so Sunday, the
-    hardest day, is the last column, then chunky rounded day tiles with the date. **The colour tells the state**,
-    with no ticks or text: gold = solved in 1 run; green = solved in more runs; cream = playable, not solved yet;
-    greyed blue with a small lock = locked (no Daily pass and older than 3 days); dark and empty = before launch or
-    in the future. Today has a cream outline. A tiny legend sits in the card's corner: "1 run · Solved · Locked";
-  - one big red Play button for the selected day ("Play Monday, #43"). It starts on today, or the newest unsolved
-    day the player can open; tapping a tile selects it (a red ring, the tile lifted a little). Locked, future and
-    before-launch tiles can't be selected;
+  - one big **cream paper card**, like the shop and the panels (no navy), with Pip peeking over its top corner: a
+    weekday header row starting on Monday, so Sunday, the hardest day, is the last column (its "S" in red), then
+    chunky rounded beige day tiles with the date in brown. **Each state is drawn, not just coloured:**
+    - solved: a small **mouse hole** stamped on the day (Pip made it home), however many runs it took. A 1-run
+      solve adds a **tiny cheese** beside the hole. There's no "lesser" solved look, since a daily can't be
+      replayed for a better score;
+    - locked (no Daily pass and older than 3 days): a paler tile with a **tiny closed door**;
+    - playable, not solved: a plain beige tile;
+    - before launch or in the future: faint and empty, just an outline and a pale date.
+    Today has a gold outline. A tiny legend sits in the card's corner with the drawings: "Solved · 1 run · Locked";
+  - one big Play button in the game's red Go style for the selected day: "Play Sunday's puzzle". The selected tile
+    gets a red ring and lifts a little; tapping a playable tile selects it (locked, future and before-launch tiles
+    can't be selected);
   - without the pass, a slim "Daily pass: every past puzzle $1.99" line under Play (it opens the shop);
   - "Close" at the bottom.
-  It fits a 360x640 screen without scrolling, with a six-week month. Days solved as that day's daily keep their
-  colour without the pass. Paging to another month keeps the selected day until a tile there is tapped.
+  - **Which day is selected:** on opening, today if not solved, else the newest unsolved day the player can open.
+    Paging to another month selects that month's newest unsolved playable day; if there is none, nothing is selected
+    and the Play button is hidden (its space kept, so nothing jumps). So Play always matches a tile on screen.
+  It fits a 360x640 screen without scrolling, with a six-week month, and sits in the middle of taller screens. Days
+  solved as that day's daily keep their hole without the pass.
 
-**Still open (Matt to pick; my suggestion first):**
-1. Cheese for solving a daily: 2 however many runs it took (as in the mockup), or more for fewer runs.
-2. How streak savers are bought: in the shop for about 10 cheese (no new store product, and it gives a cheese pile a
-   use), or a paid product (about $0.99).
-3. The daily's title row: the weekday ("Tuesday's puzzle", since difficulty follows the day), or a name per daily
-   made by the level maker.
-4. Pip on the home screen: a new side-on drawing of Pip looking up (shown to Matt first), or the tilted face from
-   the mockup.
+**Decided** (Matt, 9 December 2026, taking the suggestions):
+1. **Cheese for a daily:** 2 for solving it, however many runs it took.
+2. **Streak savers:** bought in the shop for about 10 cheese (no new store product, and it gives a cheese pile a use).
+3. **The daily's title row:** the weekday ("Wednesday's puzzle"), since difficulty follows the day.
+4. **Pip on the home screen:** a new full-body drawing of Pip looking up at the castle. The mockup's version is a
+   first try; the final drawing is shown to Matt before it's built.
 
 ## Step 5: rewarded ads (part of 1.0)
 
