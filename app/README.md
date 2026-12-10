@@ -14,4 +14,4 @@ from the same project. The plan and the one-time setup are in `docs/APP_STORE.md
   achievements and the level stats (TelemetryDeck). `npx cap sync ios` adds it like any other plugin. The game reaches
   it, and Capacitor's Haptics plugin, through `js/native.js`.
 - **Achievement badges:** `node tools/app/achievements.js` draws them into `achievements/` with the table for App Store
-  Connect.
+  Connect. The "Game Center achievements" workflow (`tools/app/game-center.js`) puts them into App Store Connect.

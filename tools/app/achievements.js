@@ -90,8 +90,9 @@ function badge([, , , , , ring, ic, num], ICONS) {
   const total = LIST.reduce((s, a) => s + a[4], 0);
   fs.writeFileSync(path.join(out, 'README.md'), `# Game Center achievements
 
-What goes into App Store Connect for each achievement (the app → Services → Game Center → Achievements), made by
-\`tools/app/achievements.js\` with the badges in this folder. The **Achievement ID** must be exactly as below: the game
+What goes into App Store Connect for each achievement, made by \`tools/app/achievements.js\` with the badges in this
+folder. The "Game Center achievements" workflow puts them in (\`tools/app/game-center.js\` reads this table), or by hand:
+the app → Game Center → Achievements. The **Achievement ID** must be exactly as below: the game
 sends it (ACHIEVEMENTS in \`js/game.js\`), and it can never change once saved. Reference name: the same as the title.
 Hidden: No. Achievable more than once: No. Points: ${total} of Apple's 1000 in all.
 

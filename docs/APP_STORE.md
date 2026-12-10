@@ -291,10 +291,15 @@ the phone, and the board's squares are easy enough to tap (item 6).
    → Edit → Save (keep the name) → Download, into `%USERPROFILE%\pipsqueak-signing`. Then
    `powershell -ExecutionPolicy Bypass -File tools\app\signing.ps1 profile PATH-TO.mobileprovision` replaces just that
    secret. The certificate and its expiry (9 December 2027) don't change.
-3. **Game Center in App Store Connect:** the app → Services (or Features) → Game Center → Achievements → the + button,
-   once per row of `app/achievements/README.md`: the reference name and title, the **Achievement ID exactly as written**
-   (it can never change), the points, Hidden No, Achievable more than once No, then English (U.S.) with the two
-   descriptions and the badge from `app/achievements/`. Then, on the app's version page (1.0), turn on **Game Center**.
+3. **The achievements in App Store Connect**, by the **"Game Center achievements"** workflow (after this is merged:
+   it runs only on main). Actions → Game Center achievements → Run workflow, mode **check** first: it changes nothing
+   and lists what it would do. Then again with **create**: it sets up Game Center for the app and makes all 19, each
+   with its English (U.S.) text and badge, from `app/achievements/` (`tools/app/game-center.js`, with the App Manager
+   key). Safe to run again: it skips what's there and never changes or deletes an achievement. Then, on the app's
+   version page (1.0), turn on **Game Center** and add the achievements. If Apple refuses the key, the run stops with
+   Apple's message, and the achievements go in by hand instead: the app → Game Center → Achievements → +, once per row
+   of `app/achievements/README.md` (the **Achievement ID exactly as written**, it can never change; Hidden No;
+   Achievable more than once No; English (U.S.) with the two descriptions and the badge).
    New achievements can be tried in TestFlight before they're live (Game Center's sandbox).
 4. **TelemetryDeck:** sign up at telemetrydeck.com (free), create an app called "Pipsqueak" and copy its **App ID** (a
    long code like `A1B2C3D4-...`). In GitHub: the repository → Settings → Environments → **app-store** → Environment
