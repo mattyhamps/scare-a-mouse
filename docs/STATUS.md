@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 10 December 2026 (the store: App Store step 4)._
+_Last updated: 10 December 2026 (the shop opens over the home screen)._
 
 ## Now
 
@@ -133,6 +133,8 @@ _Last updated: 10 December 2026 (the store: App Store step 4)._
   until step 5. Products go into App Store Connect by the "In-app purchases" workflow. Matt's setup is in
   `docs/APP_STORE.md`, "Step 4: Matt's setup" (the paid-apps agreement first). Matt stays an individual seller and
   1.0 leaves out the EU (its trader rules would put his address on the store page).
+- **The shop opens over the home screen** (Matt, build 7, 10 December 2026): from home's shop button it opened behind
+  the home screen, so it only showed once he left home. The shop and its notices now sit above home.
 - **Still planned for home** (not built): ads (App Store step 5). Details in `docs/APP_STORE.md`, "Home screen and the
   daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; built with the store in step 4, the ads
