@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 10 December 2026 (the purchase sheet is tied to the game's window)._
+_Last updated: 10 December 2026 (Check waits for a change; a calmer sweep; the purchase sheet on the game's window)._
 
 ## Now
 
@@ -146,6 +146,10 @@ _Last updated: 10 December 2026 (the purchase sheet is tied to the game's window
   to sign in still ended in "cancelled". StoreKit now shows its sheet on the game's own window scene
   (`purchase(confirmIn:)`, Apple's way on iOS 17 and later), and the game also looks once more for the purchase after
   a cancel.
+- **Check waits for a change, and a calmer sweep** (Matt, build 11, 10 December 2026): after a check, Check shows
+  "checked" and can't be used again until an animal moves (the same board checked again would tell nothing new). After
+  a sweep the swept squares fade out and the squares still in play glow gold (Matt picked "L" from several looks; the
+  grey boxes were too busy), and both stay while an animal is dragged (they used to vanish until it was placed).
 - **Still planned for home** (not built): ads (App Store step 5). Details in `docs/APP_STORE.md`, "Home screen and the
   daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; built with the store in step 4, the ads
