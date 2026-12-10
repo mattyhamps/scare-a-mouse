@@ -371,7 +371,8 @@ purchase confirmed while the app was closed.
   one confirmed while the game was closed, one not finished last time) are given the same way at the next launch. At
   launch the Daily pass comes back if it's owned. "Restore purchases" syncs with the App Store and brings back the pass
   (a kit with the pass gives back only the pass, never its items again). Pending, failed and cancelled purchases and
-  being offline get the plain panels below.
+  being offline get the plain panels below. A failed one says "Still checking": Apple can finish a purchase after the
+  sheet gives up (the player went to a password manager), so the game looks again then and whenever it comes back.
 - **Developer mode** on the website has a pretend store, so the shop can be tried on a preview (release builds strip
   it).
 - **The products in App Store Connect**: the "In-app purchases" workflow (`tools/app/products.js`) creates the nine
