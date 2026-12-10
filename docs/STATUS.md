@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (the castle map fits the iPhone app's screen)._
+_Last updated: 9 December 2026 (the castle map fits the iPhone app's screen; the new app icon)._
 
 ## Now
 
@@ -101,7 +101,7 @@ _Last updated: 9 December 2026 (the castle map fits the iPhone app's screen)._
   Capacitor 8 project with the iOS app (iPhone only, portrait, iOS 16+, bundle ID `com.pipsqueak.puzzle`, display
   name "Pipsqueak"). Progress is kept in the phone's own storage (`js/native.js`; nothing changes on the website).
   Release builds strip developer mode (`tools/app/strip-dev.js`, also checked in CI); the privacy manifest is in. Icon
-  "D Board" (Pip on the board with an arrow to the hole) and a launch screen of Pip on the brown page, drawn by
+  "Peek" (Pip peeking out of the hole, the castle faded behind) and a launch screen of Pip on the brown page, drawn by
   `tools/app/icons.js`. The "iPhone app" workflow builds a test or release build and uploads it to TestFlight.
   The first run showed automatic signing needs a registered iPhone or an Admin API key, so signing is now manual
   (Matt, 9 December 2026): Matt's own App Store certificate and profile (`tools/app/signing.ps1`, renewed yearly), an
@@ -123,6 +123,8 @@ _Last updated: 9 December 2026 (the castle map fits the iPhone app's screen)._
   whole screen less 24px each end, but in the app the overlay leaves more room for the notch and the home bar, so the
   card's bottom (the Close button) ran off the screen. It now uses the room actually left (`--overlay-h`), and so do
   the archive card, the floor plan and home's title scene. Safari was never affected (it has no safe areas there).
+- **New app icon "Peek"** (Matt's pick, 9 December 2026, replacing "D Board"): Pip peeking out of the hole on plain
+  cream, with the game's castle faded on a hill behind (`tools/app/icons.js`). The launch screen is unchanged.
 - **Still planned for home** (not built): the shop button. The shop, the Daily pass, savers and ads come with the
   store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
