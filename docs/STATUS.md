@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 10 December 2026 (iPhone builds can use Intel Macs)._
+_Last updated: 10 December 2026 (the purchase sheet is tied to the game's window)._
 
 ## Now
 
@@ -142,6 +142,10 @@ _Last updated: 10 December 2026 (iPhone builds can use Intel Macs)._
 - **iPhone builds can use Intel Macs** (Matt, 10 December 2026): GitHub's Apple-chip Macs were all busy for hours,
   so each build waited 15 minutes and was cancelled. "iPhone app" now asks which Macs to use: apple (the usual) or
   intel (`macos-26-intel`, slower but free when the others aren't).
+- **The purchase sheet is tied to the game's window** (Matt, build 11, 10 December 2026): choosing a password manager
+  to sign in still ended in "cancelled". StoreKit now shows its sheet on the game's own window scene
+  (`purchase(confirmIn:)`, Apple's way on iOS 17 and later), and the game also looks once more for the purchase after
+  a cancel.
 - **Still planned for home** (not built): ads (App Store step 5). Details in `docs/APP_STORE.md`, "Home screen and the
   daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; built with the store in step 4, the ads
