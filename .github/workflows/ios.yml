@@ -7,7 +7,7 @@ name: iPhone app
 #            release build is ever submitted to the App Store; a test build never is (docs/APP_STORE.md, "Privacy
 #            checklist", item 1). It goes through TestFlight first like any build.
 # The run's summary says which build number is which kind, so the right one is picked in App Store Connect.
-# From the command line: gh workflow run ios.yml --ref main -f kind=test
+# From the command line: gh workflow run ios.yml --ref main -f kind=test   (add -f mac=intel when no Apple-chip Mac is free)
 #
 # One-time setup (docs/APP_STORE.md, "Step 2: the one-time setup"): the bundle ID com.pipsqueak.puzzle registered, the
 # app created in App Store Connect, and Matt's own signing (manual signing, Matt, 9 December 2026: safer than letting an
@@ -28,6 +28,11 @@ on:
         type: choice
         options: [test, release]
         default: test
+      mac:
+        description: 'which Macs to build on: apple (the usual) or intel (when GitHub has no Apple ones free)'
+        type: choice
+        options: [apple, intel]
+        default: apple
 
 concurrency:
   group: ios
@@ -57,7 +62,9 @@ jobs:
 
   app:
     needs: site
-    runs-on: macos-latest
+    # GitHub's Apple-chip Macs are sometimes all busy (the job waits 15 minutes, then is cancelled without running):
+    # then run it again with mac: intel (Matt, 10 December 2026)
+    runs-on: ${{ inputs.mac == 'intel' && 'macos-26-intel' || 'macos-latest' }}
     environment: app-store
     env:
       BUILD: ${{ github.run_number }}
