@@ -780,8 +780,10 @@ button.cheese{border:0;cursor:pointer}
 .daily-card .btn small{display:block;font:500 13px var(--font-body)}
 .nc-strip{margin-bottom:10px}
 .nc-no{display:block;margin:12px auto 0;font:600 16px var(--font-body)}
-#needCheese,#shop{z-index:12}
-#notice{z-index:14}
+/* the shop opens from the home screen too, so it sits over it (.home is 15), and a notice over the shop */
+#needCheese{z-index:12}
+#shop{z-index:16}
+#notice{z-index:17}
 .nt-btns{display:grid;gap:10px;margin-top:6px}
 .nt-btns .btn + .btn{margin-top:0}
 /* the shop: the title, "You have" and the buttons stay put; only the list scrolls on short screens */
