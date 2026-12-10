@@ -344,12 +344,12 @@ purchase confirmed while the app was closed.
 - **One pull request** for all of step 4 (Check, Sweep and held items included).
 - **Layout B** for the help: Hint, Check and Sweep beside Go, each with a small drawing, its name and, under it, the
   price, "free", a held count ("x3") or "ad"; Reset is a small round-arrow button at the tray's right. On short screens
-  the drawings drop. The swept squares get a soft grey wash (lighter than the mockup).
+  the drawings drop. After a sweep the swept squares fade out and the squares still in play glow gold ("L").
 
 **Built:**
 - **Check** (1 cheese or a held check): "Check: 2 of the 3 animals you placed are on the right square." It needs an
   animal placed, and after a check it waits ("checked") until an animal moves. **Sweep** (3 cheese or a held sweep, once per level): about half of the empty squares no animal goes
-  on get the grey wash (never a wall, trap, turn tile, trapdoor or a square of the solution; the same half every time),
+  on fade out and the rest glow gold ("L", Matt, 10 December 2026) (never a wall, trap, turn tile, trapdoor or a square of the solution; the same half every time),
   animals can't go there, and any already there go back to the tray. Both count as help, so the level earns no
   cheese, and both are kept with the level's hints (`hintBook`: k, the checks used, and s, swept). In the Outside
   (1-100) only Hint (free) and Go show; Check and Sweep arrive with the cheese at the castle gate. The daily shows only
