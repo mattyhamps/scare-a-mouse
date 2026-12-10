@@ -115,6 +115,7 @@ Promise.all([
   const DEV_HASH = '3ccd5f1d0d17131c97a09a91fdf8531b445c627418158b77d65afb954bfb25af';
   const devFlag = { get(){ try{ return localStorage.getItem('sam_dev')==='1'; }catch(e){ return false; } },
                     set(on){ try{ on ? localStorage.setItem('sam_dev','1') : localStorage.removeItem('sam_dev'); }catch(e){} } };
+  Native.testBuild = true;   // the app's test builds keep their level stats apart (js/native.js)
   /*</dev>*/
   let DEV = /*<dev>*/!DEMO && devFlag.get() || /*</dev>*/false;   // the tester link never opens every level
   const unlockedUpTo = () => {
@@ -1325,7 +1326,7 @@ Promise.all([
     clearTimeout(timer); clearTimeout(backTimer); leaveDaily();
     li=i; store.set('cm_level',li); L=LEVELS[li]; mapFromHome = false;
     const saved = solved[levelKey(L)];
-    placed = Array.isArray(saved) ? saved.map(p=>({...p})) : []; selected=0; mode='edit'; hintPlan=null; selPlaced=null; hints = hintBook[levelKey(L)] || { h: L.solution.map(() => 0), c: L.solution.map(() => false) }; hintShown = hints.h.some(n => n > 0) || hints.c.some(Boolean);
+    goes = 0; placed = Array.isArray(saved) ? saved.map(p=>({...p})) : []; selected=0; mode='edit'; hintPlan=null; selPlaced=null; hints = hintBook[levelKey(L)] || { h: L.solution.map(() => 0), c: L.solution.map(() => false) }; hintShown = hints.h.some(n => n > 0) || hints.c.some(Boolean);
     levelTitle();
     const boss = isBoss(li);
     const areaName = AREAS[areaOf(li)].name;
@@ -1408,7 +1409,7 @@ Promise.all([
     // placing an animal leaves nothing picked: you pick the next one yourself (Matt: it shouldn't pick it for you)
     if (selected === null && !(want && rem.includes(want.t))) { toast('Pick an animal from your tray first.'); return; }
     const t = want && rem.includes(want.t) ? want.t : rem[Math.max(0, Math.min(selected, rem.length-1))];
-    placed.push({t,x,y}); selected=null; selPlaced=null; Sound.place();
+    placed.push({t,x,y}); selected=null; selPlaced=null; Sound.place(); Native.haptic('place');
     renderTray(); renderAnimals(); updateButtons();
   }
 
@@ -1474,7 +1475,7 @@ Promise.all([
     ((res.snaps||[])[f]||[]).forEach(k=>{ const t=$('board').querySelector(`.tile.trap[data-k="${k}"]`); if(!t) return;
       t.classList.add('sprung'); t.classList.remove('snap'); void t.offsetWidth; t.classList.add('snap');
       const caught = res.caught && f===res.frames.length-1 && cur[0].x===L.traps[k][0] && cur[0].y===L.traps[k][1];
-      stars(L.traps[k][0], L.traps[k][1], caught ? 6 : 4); Sound.snap();
+      stars(L.traps[k][0], L.traps[k][1], caught ? 6 : 4); Sound.snap(); if (mode !== 'replay') Native.haptic('snap');
       if(caught){ const m=animalEls[cur[0].id]; m.classList.add('caught'); m.insertAdjacentHTML('beforeend', `<i class="snapbar"><svg viewBox="0 0 24 8" preserveAspectRatio="none"><path d="M2 1.5V6.5H22V1.5" fill="none" stroke="#4d535c" stroke-width="2.2" stroke-linejoin="round"/></svg></i>`); voice=null; }
     });
     if(turned) Sound.turn();
@@ -1506,6 +1507,7 @@ Promise.all([
   }
 
   let lastRun = null;   // the winning run, for the instant replay
+  let goes = 0;         // Go presses since the level was opened (for the level stats)
   function go(){
     if(mode==='running' || mode==='won' || mode==='replay') return;
     if (daily) { if (dailyOver()) return; daily.rec.runs++; saveDaily(); dailyTip(); }   // every Go uses one of the daily's runs
@@ -1515,7 +1517,7 @@ Promise.all([
     $('board').className='board running' + boardTheme;
     Sound.go();
     const res = simulate(L, placed);
-    lastRun = res;
+    lastRun = res; goes++;
     animate(res, ()=>170, ()=>finish(res));
   }
 
@@ -1579,7 +1581,9 @@ Promise.all([
       mode='won';
       const rIdx = roomIndexOf(li), wasCleared = roomCleared(rIdx), first = !isDone(li);
       solved[levelKey(L)] = placed.map(p=>({t:p.t,x:p.x,y:p.y})); store.set('cm_solved',solved); levelTitle();
-      renderDots();
+      renderDots(); Native.haptic('win');
+      if (first) Native.signal('Level.solved', { level: li + 1, goes, hintSteps: hints.h.reduce((a, b) => a + b, 0) });
+      reportAchievements();
       const last = li===LEVELS.length-1, cleared = !wasCleared && roomCleared(rIdx);
       // Cheese for a first solve: 1 with no hints (3 on a boss level), none with; +2 for clearing a room.
       const paid = hasCheese(li), forLevel = paid && first && !hintShown ? (isBoss(li) ? 3 : 1) : 0, earned = forLevel + (paid && cleared ? 2 : 0);
@@ -1689,7 +1693,7 @@ Promise.all([
     if(ok){
       if(d.placedIdx!=null){ placed[d.placedIdx]={t:d.t,x:d.target.x,y:d.target.y}; selPlaced=d.placedIdx; }
       else { placed.push({t:d.t,x:d.target.x,y:d.target.y}); selPlaced=null; }
-      Sound.place();
+      Sound.place(); Native.haptic('place');
       selected=null;
     } else if(d.placedIdx!=null && !d.target){ placed.splice(d.placedIdx,1); selPlaced=null; } // dragged off the board: back to the tray
     renderTray(); renderAnimals(); updateButtons();
@@ -1780,6 +1784,7 @@ Promise.all([
     }
     $('tip').classList.add('hinting');
     hintBook[levelKey(L)] = hints; store.set('cm_hints3', hintBook);
+    Native.signal('Level.hint', { level: li + 1, step: hints.c[j] ? 'confirmed' : hints.h[j] >= 2 ? 'square' : 'patch' });
     renderTray(); renderAnimals(); updateButtons();
   }
 
@@ -1927,7 +1932,7 @@ Promise.all([
     const b=$('resetProgress');
     if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='Tap again to erase all progress'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('armed'); b.textContent='Reset progress (testing)'; },3000); return; }
     clearTimeout(b._t); b.classList.remove('armed'); b.textContent='Reset progress (testing)';
-    solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); dailyLog={}; streak={n:0,last:0}; saveDaily(); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
+    solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); dailyLog={}; streak={n:0,last:0}; bestStreak=0; saveDaily(); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
   };
   /*</dev>*/
   $('picker').onclick=e=>{ if(e.target.id==='picker') closePicker(); };
@@ -1988,7 +1993,35 @@ Promise.all([
   // Saved: each daily's runs and result (by the puzzle's layout, like the castle's levels), and the streak:
   // n days in a row, the last one daily number `last`.
   let dailyLog = store.get('cm_daily', {}), streak = store.get('cm_streak', { n: 0, last: 0 });
-  const saveDaily = () => { store.set('cm_daily', dailyLog); store.set('cm_streak', streak); };
+  // The longest streak ever (Matt, 9 December 2026), so a streak achievement added in a later update still goes to
+  // players who already got there.
+  let bestStreak = Math.max(store.get('cm_streak_best', 0), streak.n);
+  const saveDaily = () => { store.set('cm_daily', dailyLog); store.set('cm_streak', streak);
+    bestStreak = Math.max(bestStreak, streak.n); store.set('cm_streak_best', bestStreak); };
+
+  // Game Center achievements (docs/APP_STORE.md, step 3; Matt picked the list, 9 December 2026). Each is worked out
+  // from saved progress, never counted as it happens, so one added in a later update also goes to players who had
+  // already earned it. Only the phone app sends them (js/native.js): after each win and at launch, the whole list
+  // earned so far, and the app skips any Game Center already has. The IDs are fixed for good once they're in App
+  // Store Connect: never rename one.
+  const FLOOR_IDS = ['outside', 'cellars', 'first_floor', 'second_floor', 'third_floor', 'fourth_floor', 'royal_floor', 'towers', 'top'];
+  const bossLevels = () => LEVELS.map((_, i) => i).filter(isBoss);
+  const ACHIEVEMENTS = [
+    ...FLOOR_IDS.map((id, a) => ['floor.' + id, () => areaCleared(a)]),
+    ['boss.first', () => bossLevels().some(isDone)],
+    ['boss.all', () => { const b = bossLevels(); return b.length === FLOOR_IDS.length && b.every(isDone); }],
+    ['flame.first', () => LEVELS.some((_, i) => isHard(i) && isDone(i))],
+    ['flame.ten', () => LEVELS.filter((_, i) => isHard(i) && isDone(i)).length >= 10],
+    // a boss solved with no hints at all (hintBook keeps every hint bought on a level)
+    ['boss.clean', () => bossLevels().some(i => { const h = hintBook[levelKey(LEVELS[i])];
+      return isDone(i) && !(h && (h.h.some(n => n > 0) || h.c.some(Boolean))); })],
+    ['daily.first', () => bestStreak >= 1],
+    ...[7, 30, 100, 365].map(n => ['streak.' + n, () => bestStreak >= n]),
+  ];
+  const earnedAchievements = () => DEMO ? [] : ACHIEVEMENTS.filter(([, got]) => got()).map(([id]) => 'pipsqueak.' + id);
+  // Nothing is sent before the castle gate (level 100 solved), so Game Center's sign-in never interrupts the Outside;
+  // anything earned there (an Outside flame level) arrives at the gate.
+  const reportAchievements = () => { if (Native.app && reached() >= 100) Native.achievements(earnedAchievements()); };
   const dailyRec = n => { const k = levelKey(dailyOf(n)); return dailyLog[k] || (dailyLog[k] = { n, runs: 0 }); };
   const dailyOver = () => daily.rec.won || daily.rec.runs >= DAILY_RUNS;
   // The streak is about to end: the day after its last day was missed or lost (and there was a puzzle that day).
@@ -2063,8 +2096,8 @@ Promise.all([
     if (res.win) {
       mode = 'won'; r.won = true; r.placed = placed.map(p => ({ t: p.t, x: p.x, y: p.y }));
       if (!daily.arch) streak = { n: streak.last === daily.n - 1 ? streak.n + 1 : streak.last === daily.n ? streak.n : 1, last: daily.n };
-      saveDaily(); dailyTip(); Sound.win();
-      if (!daily.arch) setTimeout(() => addCheese(DAILY_CHEESE), 600);
+      saveDaily(); dailyTip(); Sound.win(); Native.haptic('win');
+      if (!daily.arch) { setTimeout(() => addCheese(DAILY_CHEESE), 600); Native.signal('Daily.solved', { daily: daily.n, runs: r.runs }); reportAchievements(); }
       setTimeout(() => { showDailyWin(); confetti($('dailyWin').querySelector('.card')); }, 350);
     } else {
       Sound.fail();
@@ -2204,7 +2237,7 @@ Promise.all([
   if (DEMO) { $('homeBtn').hidden = true; $('lvlBtn').hidden = false; }
   else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }
   if (DEMO) load(li);
-  else { load(li, true); homeCard = true; showHome(); }
+  else { load(li, true); homeCard = true; showHome(); reportAchievements(); }
   /*<dev>*/
   checkDevLink();
   window.addEventListener('hashchange', checkDevLink);
