@@ -373,15 +373,32 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hint-ring{position:absolute;border:3px solid var(--gold);border-radius:30%;z-index:3;pointer-events:none;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(.86);opacity:.6}}
 .tray{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid #3d3548;border-radius:16px;padding:10px 12px;min-height:66px}
+.tray-pieces{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+/* Reset: a small round-arrow button at the tray's right (Matt picked layout B, 10 December 2026) */
+.tray-reset{flex:none;width:46px;height:46px;border:0;border-radius:14px;display:grid;place-items:center;cursor:pointer;padding:0;
+  background:#e9dcc0;color:var(--paper-ink);box-shadow:0 3px 0 var(--paper-d)}
+.tray-reset:active{box-shadow:0 1px 0 var(--paper-d);transform:translateY(2px)}
+.tray-reset:disabled{opacity:.4;cursor:default}
 .tray .lbl{color:var(--muted);font-size:13px;width:52px;line-height:1.15}
 .piece{width:52px;height:52px;border-radius:14px;background:#3a3345;border:2px solid #51475e;display:grid;place-items:center;font-size:30px;cursor:pointer;position:relative}
 .piece.sel{border-color:var(--gold);background:#4a3f33;box-shadow:0 0 0 3px rgba(242,184,75,.25)}
 .piece.used{opacity:.25;cursor:default}
 .tray .empty{color:var(--muted);font-size:14px}
-.controls{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:8px}
+/* Hint, Check and Sweep: a small drawing, the name, and under it the price, "free", a held count or "ad" */
+.controls .btn.help{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;font-size:16px;padding:8px 4px}
+.controls .btn.help .hi{display:block;height:22px}
+.controls .btn.help small{font:600 12px var(--font-body);display:flex;align-items:center;gap:2px;opacity:.85;min-height:15px}
+.controls .btn.help small.ad{color:var(--red)}
+.controls .go{font-size:20px}
+/* the Outside has only Hint (free) and Go (js/game.js sets .outside); the daily only Go (body.daily, below) */
+.controls.outside{grid-template-columns:1fr 1.6fr}
+.controls.outside #checkBtn,.controls.outside #sweepBtn{display:none}
+@media (max-height:700px){ .controls .btn.help .hi{display:none} .controls .btn.help{padding:7px 4px} }
+/* Sweep: the swept squares, a soft wash (Matt, 10 December 2026: lighter than the mockup) */
+.swept{position:absolute;z-index:1;pointer-events:none;border-radius:5px;background:rgba(93,86,77,.15)}
 /* the Outside's hints are free: a small tag on the button's corner */
 #hintBtn{position:relative}
-#hintBtn .free{position:absolute;top:-7px;right:-4px;font-size:11px;line-height:1;padding:3px 6px 4px;border-radius:9px;background:var(--gold,#f2b84b);color:#2a2230;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .controls .btn{white-space:nowrap;padding-left:6px;padding-right:6px}
 /* short screens (a phone's browser): tighter spacing, so more of the height goes to the board */
 @media (max-height:760px){
@@ -456,8 +473,6 @@ html,body{background:var(--bg);color:var(--ink);font-family:var(--font-body)}
 .preview-banner{background:var(--gold);color:var(--paper-ink)}
 button.btn{font:600 18px var(--font-body);border-radius:16px;color:var(--paper-ink);background:var(--paper);box-shadow:0 4px 0 var(--paper-d)}
 button.btn:active{box-shadow:0 1px 0 var(--paper-d)}
-#resetBtn{background:var(--rose);box-shadow:0 4px 0 var(--rose-d)}
-#resetBtn:active{box-shadow:0 1px 0 var(--rose-d)}
 button.go{background:var(--red);color:var(--paper);box-shadow:0 4px 0 var(--red-d)}
 button.go:active{box-shadow:0 1px 0 var(--red-d)}
 /* the tip, the chain and the tray are paper cards on the brown page */
@@ -722,7 +737,8 @@ body.daily .roombar{display:none}
 .saver-bar{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--navy);color:var(--gold);border-radius:14px;padding:8px 12px;font:600 20px var(--font-body);box-shadow:0 4px 0 var(--navy-d)}
 #dailyWin .card{position:relative;overflow:hidden}
 .daily-card .btn[hidden]{display:none}
-body.daily .controls:not(.replay-controls){grid-template-columns:1fr 1.4fr}
+body.daily .controls:not(.replay-controls){grid-template-columns:1fr}
+body.daily .controls .help{display:none}
 .saver-bar{margin-bottom:12px}
 
 /* The daily card's archive row, and the archive panel (js/game.js, "The archive") */
@@ -753,3 +769,37 @@ body.daily .controls:not(.replay-controls){grid-template-columns:1fr 1.4fr}
 .card.archive .btn{flex:none}
 .card.archive .btn + .btn{margin-top:10px}
 .card.archive #arPass{margin-top:10px}
+
+/* The store (docs/APP_STORE.md, step 4, "The cheese flow"). The cheese count is a button that opens the shop, and the
+   market stall beside it (from level 101) too. */
+button.cheese{border:0;cursor:pointer}
+.market{flex:none;margin-top:2px;margin-right:6px;border:0;border-radius:999px;padding:2px 8px;display:grid;place-items:center;cursor:pointer;
+  background:var(--paper);box-shadow:0 2px 0 var(--paper-d)}
+.market[hidden]{display:none}
+.daily-card .btn.gold{background:var(--gold);color:var(--paper-ink);box-shadow:0 4px 0 var(--gold-d)}
+.daily-card .btn small{display:block;font:500 13px var(--font-body)}
+.nc-strip{margin-bottom:10px}
+.nc-no{display:block;margin:12px auto 0;font:600 16px var(--font-body)}
+#needCheese,#shop{z-index:12}
+#notice{z-index:14}
+.nt-btns{display:grid;gap:10px;margin-top:6px}
+.nt-btns .btn + .btn{margin-top:0}
+/* the shop: the title, "You have" and the buttons stay put; only the list scrolls on short screens */
+.card.shop{display:flex;flex-direction:column;max-height:var(--overlay-h);box-sizing:border-box;padding:18px 16px;max-width:400px}
+.card.shop h3{margin:0 0 8px}
+.shop-have{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
+.shop-have span{display:inline-flex;align-items:center;gap:4px;background:#fffaf0;border-radius:999px;padding:3px 10px;font:600 14px var(--font-body)}
+.shop-list{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;text-align:left;padding:2px 2px 6px}
+.shop-sec{font:600 13px var(--font-body);color:#857e72;margin:6px 2px 0}
+.shop-row{position:relative;display:flex;align-items:center;gap:10px;background:#fffaf0;border-radius:14px;padding:10px 10px 10px 12px}
+.shop-row.best{box-shadow:inset 0 0 0 2px var(--red)}
+.shop-row .tag{position:absolute;top:-8px;right:12px;background:var(--red);color:var(--paper);font:600 11px var(--font-body);border-radius:8px;padding:2px 7px}
+.shop-row .what{flex:1;min-width:0;display:flex;flex-direction:column;font:600 16px var(--font-body);color:var(--paper-ink)}
+.shop-row .what small{font:500 13px var(--font-body);color:#6e4126;line-height:1.3}
+.shop-row .buy{flex:none;min-width:74px;border:0;border-radius:12px;padding:9px 10px;font:600 15px var(--font-body);cursor:pointer;
+  background:var(--red);color:var(--paper);box-shadow:0 3px 0 var(--red-d);display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.shop-row .buy.cheesy{background:var(--gold);color:var(--paper-ink);box-shadow:0 3px 0 var(--gold-d)}
+.shop-row .buy:disabled{opacity:.5;cursor:default}
+.shop-note{font:500 14px var(--font-body);color:#6e4126;text-align:center;margin:4px 0}
+.shop-restore{display:block;margin:10px auto 8px;font:600 15px var(--font-body);flex:none}
+.card.shop .btn{flex:none}

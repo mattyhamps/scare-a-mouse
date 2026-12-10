@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (the castle map fits the iPhone app's screen; the new app icon)._
+_Last updated: 10 December 2026 (the store: App Store step 4)._
 
 ## Now
 
@@ -125,10 +125,18 @@ _Last updated: 9 December 2026 (the castle map fits the iPhone app's screen; the
   the archive card, the floor plan and home's title scene. Safari was never affected (it has no safe areas there).
 - **New app icon "Peek"** (Matt's pick, 9 December 2026, replacing "D Board"): Pip peeking out of the hole on plain
   cream, with the game's castle faded on a hill behind (`tools/app/icons.js`). The launch screen is unchanged.
-- **Still planned for home** (not built): the shop button. The shop, the Daily pass, savers and ads come with the
-  store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily puzzle".
-- **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
-  in App Store steps 4 and 5): a small "Need more cheese" panel with "Watch an ad: free", "Get cheese" and "Not
+- **The store (App Store step 4) is built** (Matt, 10 December 2026; one PR, StoreKit directly): Check (1 cheese) and
+  Sweep (3, once per level, a soft grey wash) beside Hint and Go, with Reset moved into the tray (layout B); held items
+  from kits, used before cheese; the "Need more cheese" panel; the cheese shop (packs, kits with or without the pass,
+  the Daily pass, streak savers for 10 cheese, Restore); the Daily pass's unlimited daily runs and archive; purchases
+  through StoreKit 2, each given once and saved before it's finished. The ad buttons stay greyed as "Coming soon"
+  until step 5. Products go into App Store Connect by the "In-app purchases" workflow. Matt's setup is in
+  `docs/APP_STORE.md`, "Step 4: Matt's setup" (the paid-apps agreement first). Matt stays an individual seller and
+  1.0 leaves out the EU (its trader rules would put his address on the store page).
+- **Still planned for home** (not built): ads (App Store step 5). Details in `docs/APP_STORE.md`, "Home screen and the
+  daily puzzle".
+- **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; built with the store in step 4, the ads
+  come in step 5): a small "Need more cheese" panel with "Watch an ad: free", "Get cheese" and "Not
   now"; the help happens straight after the ad or purchase; the cheese shop (what you have, the packs, the kits
   with "Best value" on the Explorer Kit, the Daily pass, Restore); the daily's out-of-runs panel; plain panels for
   pending and failed purchases; and the shop never opens on its own. Then (Matt, 9 December 2026): no help in the

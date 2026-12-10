@@ -5,9 +5,10 @@
 //   node tools/app/game-center.js create   creates what's missing: each achievement, its English (U.S.) text, its badge
 // Safe to run again: it skips anything already there, so a run that stopped half way just carries on. It never changes
 // or deletes an achievement that exists (points can't change once live): it only reports differences.
-// Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (the key's text) in the environment.
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const BUNDLE_ID = 'com.pipsqueak.puzzle', LOCALE = 'en-US', API = 'https://api.appstoreconnect.apple.com';
+// The App Store Connect calls are in asc.js.
+const fs = require('fs'), path = require('path');
+const { api, rel, theApp, upload } = require('./asc');
+const LOCALE = 'en-US';
 const dir = path.resolve(__dirname, '../../app/achievements');
 const mode = process.argv[2];
 if (!['check', 'create'].includes(mode)) { console.error('usage: game-center.js check|create'); process.exit(2); }
@@ -21,32 +22,8 @@ const LIST = fs.readFileSync(path.join(dir, 'README.md'), 'utf8').split('\n')
 if (!LIST.length) { console.error('no achievements found in app/achievements/README.md'); process.exit(1); }
 for (const a of LIST) if (!fs.existsSync(path.join(dir, a.image))) { console.error('missing badge ' + a.image); process.exit(1); }
 
-// a 20-minute token signed with the API key (ES256)
-function token() {
-  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url'), now = Math.floor(Date.now() / 1000);
-  const head = b64({ alg: 'ES256', kid: process.env.ASC_KEY_ID, typ: 'JWT' });
-  const body = b64({ iss: process.env.ASC_ISSUER_ID, iat: now, exp: now + 1200, aud: 'appstoreconnect-v1' });
-  const sig = crypto.sign('sha256', Buffer.from(head + '.' + body), { key: process.env.ASC_KEY_P8, dsaEncoding: 'ieee-p1363' });
-  return `${head}.${body}.${sig.toString('base64url')}`;
-}
-let jwt = null, jwtAt = 0;
-async function api(method, url, body) {
-  if (!jwt || Date.now() - jwtAt > 15 * 60e3) { jwt = token(); jwtAt = Date.now(); }
-  const res = await fetch(API + url, { method, headers: { Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined });
-  const text = await res.text(), json = text ? JSON.parse(text) : null;
-  if (!res.ok) {
-    const why = (json && json.errors || []).map(e => `${e.title}: ${e.detail}`).join('; ') || text;
-    throw new Error(`${method} ${url}: ${res.status} ${why}`);
-  }
-  return json;
-}
-const rel = (type, id) => ({ data: { type, id } });
-
 (async () => {
-  const apps = await api('GET', `/v1/apps?filter[bundleId]=${BUNDLE_ID}&fields[apps]=name,bundleId`);
-  const app = apps.data.find(a => a.attributes.bundleId === BUNDLE_ID);
-  if (!app) throw new Error(`no app with bundle ID ${BUNDLE_ID} in App Store Connect`);
+  const app = await theApp();
   console.log(`App: ${app.attributes.name} (${app.id})`);
 
   // Game Center for the app (made the first time)
@@ -107,12 +84,7 @@ const rel = (type, id) => ({ data: { type, id } });
     const bytes = fs.readFileSync(path.join(dir, a.image));
     const reserved = (await api('POST', '/v2/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages',
       attributes: { fileSize: bytes.length, fileName: a.image }, relationships: { localization: rel('gameCenterAchievementLocalizations', loc.id) } } })).data;
-    for (const op of reserved.attributes.uploadOperations) {
-      const headers = Object.fromEntries((op.requestHeaders || []).map(h => [h.name, h.value]));
-      const res = await fetch(op.url, { method: op.method, headers, body: bytes.subarray(op.offset, op.offset + op.length) });
-      if (!res.ok) throw new Error(`uploading ${a.image}: ${res.status}`);
-    }
-    await api('PATCH', `/v2/gameCenterAchievementImages/${reserved.id}`, { data: { type: 'gameCenterAchievementImages', id: reserved.id, attributes: { uploaded: true } } });
+    await upload('gameCenterAchievementImages', reserved, bytes, 'v2');
   }
   console.log(create ? `Done: ${made} achievements created${problems ? `, ${problems} to look at (above)` : ''}.`
     : `Check only: nothing was changed${problems ? `; ${problems} to look at (above)` : ''}. Run again with create to make them.`);

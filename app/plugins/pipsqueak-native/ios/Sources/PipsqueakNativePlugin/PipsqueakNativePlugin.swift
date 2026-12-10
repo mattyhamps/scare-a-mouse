@@ -1,5 +1,6 @@
 import Capacitor
 import GameKit
+import StoreKit
 import TelemetryDeck
 
 // The app's own native code (docs/APP_STORE.md, step 3). The game calls it through js/native.js, which does nothing
@@ -8,13 +9,22 @@ import TelemetryDeck
 //                                works them out from saved progress, so it simply sends the whole list each time.
 //                                The first call signs in to Game Center (Apple shows its own sheet if needed).
 //   signal({ name, params, test }) one anonymous level stat (TelemetryDeck). test: a test build's stats, kept apart.
+//   In-app purchases (StoreKit 2, docs/APP_STORE.md step 4): products, purchase, finish, owned, restore, and start,
+//   which sends each transaction that arrives on its own as a "transaction" event. The game gives a purchase, saves
+//   it, and only then calls finish, so a purchase is never lost if the app closes half way.
 @objc(PipsqueakNativePlugin)
 public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PipsqueakNativePlugin"
     public let jsName = "Pipsqueak"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "achievements", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "signal", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "signal", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "finish", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "owned", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise)
     ]
 
     // ---- Game Center ----
@@ -102,6 +112,89 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 self.statsReady = true
             }
             TelemetryDeck.signal(name, parameters: params)
+        }
+    }
+
+    // ---- In-app purchases (StoreKit 2) ----
+
+    private var loaded: [String: Product] = [:]          // products by ID, once fetched
+    private var waitingToFinish: [String: Transaction] = [:]   // given to the game, not finished yet, by transaction ID
+    private var updates: Task<Void, Never>? = nil
+
+    private func txnData(_ t: Transaction) -> [String: Any] { ["id": String(t.id), "product": t.productID] }
+
+    @objc func products(_ call: CAPPluginCall) {
+        let ids = (call.getArray("ids") as? [String]) ?? []
+        Task { @MainActor in
+            do {
+                let list = try await Product.products(for: ids)
+                for p in list { self.loaded[p.id] = p }
+                call.resolve(["products": list.map { ["id": $0.id, "price": $0.displayPrice] }])
+            } catch { call.reject("products failed") }
+        }
+    }
+
+    @objc func purchase(_ call: CAPPluginCall) {
+        guard let id = call.getString("id") else { call.resolve(["status": "failed"]); return }
+        Task { @MainActor in
+            do {
+                var product = self.loaded[id]
+                if product == nil { product = try await Product.products(for: [id]).first }
+                guard let p = product else { call.resolve(["status": "failed"]); return }
+                switch try await p.purchase() {
+                case .success(let result):
+                    guard case .verified(let t) = result else { call.resolve(["status": "failed"]); return }
+                    self.waitingToFinish[String(t.id)] = t
+                    call.resolve(["status": "purchased", "txn": self.txnData(t)])
+                case .pending: call.resolve(["status": "pending"])
+                case .userCancelled: call.resolve(["status": "cancelled"])
+                @unknown default: call.resolve(["status": "failed"])
+                }
+            } catch { call.resolve(["status": "failed"]) }
+        }
+    }
+
+    @objc func finish(_ call: CAPPluginCall) {
+        guard let id = call.getString("id") else { call.resolve(); return }
+        Task { @MainActor in
+            if let t = self.waitingToFinish.removeValue(forKey: id) { await t.finish() }
+            else {
+                // given in an earlier launch: find it among the unfinished ones
+                for await r in Transaction.unfinished { if case .verified(let t) = r, String(t.id) == id { await t.finish() } }
+            }
+            call.resolve()
+        }
+    }
+
+    // the one-time products owned now (the Daily pass, a kit with the pass): never a kit's items, only its pass
+    private func ownedIDs() async -> [String] {
+        var ids: [String] = []
+        for await r in Transaction.currentEntitlements { if case .verified(let t) = r, t.revocationDate == nil { ids.append(t.productID) } }
+        return ids
+    }
+
+    @objc func owned(_ call: CAPPluginCall) { Task { @MainActor in call.resolve(["ids": await self.ownedIDs()]) } }
+
+    @objc func restore(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            do { try await AppStore.sync() } catch { call.reject("restore failed"); return }
+            call.resolve(["ids": await self.ownedIDs()])
+        }
+    }
+
+    // Transactions that arrive on their own: ones not finished last time, then any that come later (Ask to Buy, a
+    // purchase confirmed while the app was closed, a purchase made on another device of the same account).
+    @objc func start(_ call: CAPPluginCall) {
+        call.resolve()
+        guard updates == nil else { return }
+        let send: @MainActor (Transaction) -> Void = { [weak self] t in
+            guard let self = self, t.revocationDate == nil else { return }
+            self.waitingToFinish[String(t.id)] = t
+            self.notifyListeners("transaction", data: self.txnData(t), retainUntilConsumed: true)
+        }
+        updates = Task { @MainActor in
+            for await r in Transaction.unfinished { if case .verified(let t) = r { send(t) } }
+            for await r in Transaction.updates { if case .verified(let t) = r { send(t) } }
         }
     }
 }

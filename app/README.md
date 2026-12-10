@@ -15,3 +15,6 @@ from the same project. The plan and the one-time setup are in `docs/APP_STORE.md
   it, and Capacitor's Haptics plugin, through `js/native.js`.
 - **Achievement badges:** `node tools/app/achievements.js` draws them into `achievements/` with the table for App Store
   Connect. The "Game Center achievements" workflow (`tools/app/game-center.js`) puts them into App Store Connect.
+- **Purchases** (step 4): StoreKit 2 in the same plugin (`products`, `purchase`, `finish`, `owned`, `restore`, `start`);
+  the game reaches it through `Native.store` in `js/native.js`. The products go into App Store Connect by the
+  "In-app purchases" workflow (`tools/app/products.js`, with the review screenshot in `products/`).
