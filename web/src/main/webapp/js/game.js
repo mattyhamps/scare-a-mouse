@@ -321,6 +321,9 @@ Promise.all([
   const saveHeld = () => store.set('cm_held', held);
   // Any help on a level (a hint step, a check or a sweep) means it earns no cheese. A level's hintBook entry also
   // keeps k: checks used, and s: swept.
+  // the board as it was at the last check: checking again without changing anything tells nothing new, so it waits
+  let checkedAt = null;
+  const boardNow = () => placed.map(p => p.t + p.x + ',' + p.y).sort().join(' ');
   const helpUsed = h => !!h && (h.h.some(n => n > 0) || h.c.some(Boolean) || !!h.k || !!h.s);
   let hintBook = store.get('cm_hints3', null);
   if (!hintBook) { hintBook = {}; const old = store.get('cm_hints2', {});
@@ -1340,7 +1343,7 @@ Promise.all([
     clearTimeout(timer); clearTimeout(backTimer); leaveDaily();
     li=i; store.set('cm_level',li); L=LEVELS[li]; mapFromHome = false;
     const saved = solved[levelKey(L)];
-    goes = 0; placed = Array.isArray(saved) ? saved.map(p=>({...p})) : []; selected=0; mode='edit'; hintPlan=null; selPlaced=null; hints = hintBook[levelKey(L)] || { h: L.solution.map(() => 0), c: L.solution.map(() => false) }; hintShown = helpUsed(hints);
+    goes = 0; checkedAt = null; placed = Array.isArray(saved) ? saved.map(p=>({...p})) : []; selected=0; mode='edit'; hintPlan=null; selPlaced=null; hints = hintBook[levelKey(L)] || { h: L.solution.map(() => 0), c: L.solution.map(() => false) }; hintShown = helpUsed(hints);
     levelTitle();
     const boss = isBoss(li);
     const areaName = AREAS[areaOf(li)].name;
@@ -1464,7 +1467,8 @@ Promise.all([
       b.innerHTML = `<span class="hi">${icon(ic, 22)}</span>${name}<small class="${!off && !free && !held[kind] && cheese < price ? 'ad' : ''}">${s}</small>`; };
     const j = hintTarget(), price = j === null ? 0 : hintPrice(j);
     btn('hintBtn', 'bulb', 'Hint', 'hint', price, !edit || !price);
-    btn('checkBtn', 'checked', 'Check', 'check', CHECK_PRICE, !edit || !placed.length);
+    const sameBoard = checkedAt !== null && checkedAt === boardNow();
+    btn('checkBtn', 'checked', 'Check', 'check', CHECK_PRICE, !edit || !placed.length || sameBoard, sameBoard ? 'checked' : undefined);
     btn('sweepBtn', 'broom', 'Sweep', 'sweep', SWEEP_PRICE, !edit || !!hints.s, hints.s ? 'done' : undefined);
     $('resetBtn').disabled = mode==='running' || mode==='replay' || (mode==='edit' && !placed.length);
     $('goBtn').textContent = mode==='running' ? 'Running…' : 'Go!';
@@ -1781,8 +1785,9 @@ Promise.all([
   // Check: how many of the placed animals are on a square of the solution with their kind, never which ones.
   function check(){
     if (mode === 'failed') backToStart();
-    if (mode !== 'edit' || !placed.length) { updateButtons(); return; }
+    if (mode !== 'edit' || !placed.length || checkedAt === boardNow()) { updateButtons(); return; }
     if (!freeHints(li) && !payFor('check', CHECK_PRICE, check)) return;
+    checkedAt = boardNow();
     const right = placed.filter(p => L.solution.some(s => s.t === p.t && s.x === p.x && s.y === p.y)).length, n = placed.length;
     $('tip').textContent = n === 1 ? `Check: your animal is ${right ? '' : 'not '}on the right square.`
       : `Check: ${right === n ? 'all' : right ? right : 'none'} of the ${n} animals you placed ${right === 1 ? 'is' : 'are'} on the right square.`;

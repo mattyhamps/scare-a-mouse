@@ -395,8 +395,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .controls.outside{grid-template-columns:1fr 1.6fr}
 .controls.outside #checkBtn,.controls.outside #sweepBtn{display:none}
 @media (max-height:700px){ .controls .btn.help .hi{display:none} .controls .btn.help{padding:7px 4px} }
-/* Sweep: the swept squares, a soft wash (Matt, 10 December 2026: lighter than the mockup) */
-.swept{position:absolute;z-index:1;pointer-events:none;border-radius:5px;background:rgba(93,86,77,.15)}
+/* Sweep: the swept squares, a grey wash (Matt, 10 December 2026: lighter than the mockup, then not as light as that) */
+.swept{position:absolute;z-index:1;pointer-events:none;border-radius:5px;background:rgba(74,63,52,.34)}
 /* the Outside's hints are free: a small tag on the button's corner */
 #hintBtn{position:relative}
 .controls .btn{white-space:nowrap;padding-left:6px;padding-right:6px}

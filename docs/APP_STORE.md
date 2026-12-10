@@ -348,7 +348,7 @@ purchase confirmed while the app was closed.
 
 **Built:**
 - **Check** (1 cheese or a held check): "Check: 2 of the 3 animals you placed are on the right square." It needs an
-  animal placed. **Sweep** (3 cheese or a held sweep, once per level): about half of the empty squares no animal goes
+  animal placed, and after a check it waits ("checked") until an animal moves. **Sweep** (3 cheese or a held sweep, once per level): about half of the empty squares no animal goes
   on get the grey wash (never a wall, trap, turn tile, trapdoor or a square of the solution; the same half every time),
   animals can't go there, and any already there go back to the tray. Both count as help, so the level earns no
   cheese, and both are kept with the level's hints (`hintBook`: k, the checks used, and s, swept). In the Outside
