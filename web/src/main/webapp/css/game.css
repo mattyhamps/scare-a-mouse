@@ -7,6 +7,8 @@
 @font-face{font-family:'Almendra';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/almendra-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Almendra';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/almendra-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 :root{
+  /* the height inside an overlay's padding (.overlay): at least 24px each end, more for the notch and the home bar */
+  --overlay-h:calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)));
   --bg:#1d1a24; --bg2:#2a2533; --stone:#8d8478; --stone-d:#5d564d; --stone-l:#b3aa9c;
   --floor-a:#e9dfc9; --floor-b:#ddd1b6; --ink:#f6efe2; --muted:#b9ae9c;
   --gold:#f2b84b; --gold-d:#c98a1c; --red:#e0664f; --green:#7cc47a;
@@ -160,7 +162,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .doorway .label{font:600 13px Fredoka,system-ui;color:#2a2420;max-width:120px;text-align:left;line-height:1.2}
 .doorway .spark{position:absolute;font-size:18px;pointer-events:none;animation:spark 1.2s ease-out forwards}
 /* The castle map: a full-height card with three views (the castle, an area's map, a room's road). */
-.card.pick{display:flex;flex-direction:column;box-sizing:border-box;width:calc(100vw - 48px);height:calc(100dvh - 48px);max-height:920px;max-width:460px}
+/* the overlay's padding is at least 24px, more beside the notch and the home bar (the phone app draws under them; Safari
+   doesn't), so the card's full height leaves exactly that room, or the app would push its bottom off the screen */
+.card.pick{display:flex;flex-direction:column;box-sizing:border-box;width:calc(100vw - 48px);height:var(--overlay-h);max-height:920px;max-width:460px}
 .card.pick .map{flex:1;min-height:0;max-height:none}
 .pick-head{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px}
 .pick-head h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -199,7 +203,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .band-floor .pr-mouse{position:absolute;right:48px;top:-12px;font-size:18px;animation:bob 1.2s ease-in-out infinite}
 .outside-band .band-floor{min-height:64px}
 .area-view{background:radial-gradient(circle at 50% 50%,#efdfba,#d4b882 75%,#a8854a)}
-.plan{position:relative;margin:14px 14px 8px;height:clamp(320px,calc(100dvh - 400px),560px)}
+.plan{position:relative;margin:14px 14px 8px;height:clamp(320px,calc(100dvh - 400px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px)}
 /* a floor's map fills the space the pop-up has and keeps its stairs buttons in view under it */
 .map:has(> .plan){display:flex;flex-direction:column}
 .map > .plan{flex:1 1 auto;height:auto;min-height:260px;max-height:560px}
@@ -655,7 +659,7 @@ svg.art{display:block;overflow:visible}
 /* The home screen (js/game.js, showHome): a stack of cards on the page colour, in the middle of the screen. The
    title card grows into spare height on tall phones, so there's no empty band at the bottom. */
 .home{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;display:none;justify-content:center;
-  --hh:clamp(110px, calc(100vh - 470px), 190px)}
+  --hh:clamp(110px, calc(100vh - 470px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 190px)}
 .home.show{display:flex}
 .home-col{width:100%;max-width:520px;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px;
   padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 16px)}
@@ -732,7 +736,7 @@ body.daily .controls:not(.replay-controls){grid-template-columns:1fr 1.4fr}
 .hd-arch .ha-chip svg{color:var(--green-d)}
 .hd-arch .ha-chip.more{color:#857e72}
 #archive{z-index:16}
-.card.archive{display:flex;flex-direction:column;max-height:calc(100dvh - 48px);box-sizing:border-box;padding:18px 16px}
+.card.archive{display:flex;flex-direction:column;max-height:var(--overlay-h);box-sizing:border-box;padding:18px 16px}
 .card.archive h3{margin:0 0 4px}
 .card.archive .ar-note{margin:0 0 10px;font-size:14px;line-height:1.35}
 .ar-month{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}

@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (native touches: App Store step 3)._
+_Last updated: 9 December 2026 (the castle map fits the iPhone app's screen)._
 
 ## Now
 
@@ -119,6 +119,10 @@ _Last updated: 9 December 2026 (native touches: App Store step 3)._
   solved; nothing that identifies a player; test builds in test mode). Progress stays on the phone: only achievements
   go to Game Center, and no iCloud sync for 1.0. The app's own native code is a small local Capacitor plugin
   (`app/plugins/pipsqueak-native`). Nothing changes on the website.
+- **The castle map fits the phone app's screen** (Matt, build 5, 9 December 2026): the map card was sized to the
+  whole screen less 24px each end, but in the app the overlay leaves more room for the notch and the home bar, so the
+  card's bottom (the Close button) ran off the screen. It now uses the room actually left (`--overlay-h`), and so do
+  the archive card, the floor plan and home's title scene. Safari was never affected (it has no safe areas there).
 - **Still planned for home** (not built): the shop button. The shop, the Daily pass, savers and ads come with the
   store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
