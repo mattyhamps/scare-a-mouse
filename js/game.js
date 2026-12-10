@@ -312,12 +312,22 @@ Promise.all([
   // Hints stay bought for that level. level key -> { h: hints per solution animal, c: confirmed or not }.
   // (cm_hints2 counted hints in solution order, area then square for each animal; they carry over.)
   const HINT_PRICE = [3, 3];
+  // Check (how many placed animals are on their right square, not which) and Sweep (greys out about half the empty
+  // squares no animal goes on, once per level): docs/APP_STORE.md, "How the game earns" (Matt, 8 December 2026).
+  const CHECK_PRICE = 1, SWEEP_PRICE = 3;
+  // Held items, from the shop's kits: a held hint is one hint step, and a held item is always used before cheese.
+  // Streak savers (10 cheese each in the shop) are held the same way.
+  let held = { hint: 0, check: 0, sweep: 0, saver: 0, ...store.get('cm_held', {}) };
+  const saveHeld = () => store.set('cm_held', held);
+  // Any help on a level (a hint step, a check or a sweep) means it earns no cheese. A level's hintBook entry also
+  // keeps k: checks used, and s: swept.
+  const helpUsed = h => !!h && (h.h.some(n => n > 0) || h.c.some(Boolean) || !!h.k || !!h.s);
   let hintBook = store.get('cm_hints3', null);
   if (!hintBook) { hintBook = {}; const old = store.get('cm_hints2', {});
     for (const k in old) { const lvl = LEVELS.find(l => levelKey(l) === k); if (!lvl) continue;
       hintBook[k] = { h: lvl.solution.map((_, j) => Math.max(0, Math.min(2, old[k] - 2 * j))), c: lvl.solution.map(() => false) }; }
     store.set('cm_hints3', hintBook); }
-  function showCheese(bump){ const e=$('cheese'); e.hidden = !daily && !hasCheese(li); e.innerHTML=`${icon('cheese', 16)} ${cheese}`; if(bump){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
+  function showCheese(bump){ const e=$('cheese'); e.hidden = !daily && !hasCheese(li); $('market').hidden = e.hidden || DEMO; e.innerHTML=`${icon('cheese', 16)} ${cheese}`; if(bump){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
   function addCheese(n){ cheese = Math.max(0, cheese + n); store.set('cm_cheese', cheese); showCheese(n > 0); }
   if (!seenAreas) { seenAreas = AREAS.map((_,a)=>a).filter(a => roomsOf(a).length && areaReached(a)); store.set('cm_seen_areas', seenAreas); }
   const markSeen = () => {
@@ -424,6 +434,10 @@ Promise.all([
     // the daily's streak: three of Pip's paw prints, climbing
     paws: [[5.5,18.5],[12,12],[18.5,5.5]].map(([x,y]) => `<ellipse cx="${x}" cy="${y+1.1}" rx="2.3" ry="1.9" fill="currentColor"/>` + [[-2.3,-1.2],[-0.8,-2.6],[0.8,-2.6],[2.3,-1.2]].map(([dx,dy]) => `<circle cx="${x+dx}" cy="${y+dy}" r="0.85" fill="currentColor"/>`).join('')).join(''),
     tick: '<path d="M3.5 12.5 L9.5 18.5 L20.5 6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>',
+    // the help buttons: a light bulb (Hint), a ticked circle (Check) and a broom (Sweep)
+    bulb: '<path d="M12 2 a7 7 0 0 1 4 12.7 V17 H8 V14.7 A7 7 0 0 1 12 2 Z" fill="#f0d07a"/><path d="M12 2 a7 7 0 0 1 4 12.7 V17 H12 Z" fill="#d9a43a"/><rect x="8.5" y="18" width="7" height="2.4" rx="1" fill="#857e72"/><rect x="9.5" y="21" width="5" height="2" rx="1" fill="#857e72"/>',
+    checked: '<circle cx="12" cy="12" r="10" fill="#7a9a4e"/><path d="M6.5 12.5 L10.5 16.5 L17.5 8" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    broom: '<path d="M19 2 L12.5 11" stroke="#8a5432" stroke-width="2.6" stroke-linecap="round"/><path d="M10 10 L15 13.5 L11 22 C8 21 4.5 18.5 3 16 Z" fill="#d9a43a"/><path d="M6.2 17.6 L11.8 13.5 M8.3 19.7 L13 14.2" stroke="#b8862a" stroke-width="1.4"/>',
     castle: '<path d="M2 22 L2 9 L5 9 L5 11 L7 11 L7 9 L10 9 L10 4 L12 2 L14 4 L14 9 L17 9 L17 11 L19 11 L19 9 L22 9 L22 22 Z" fill="currentColor"/><path d="M9.5 22 L9.5 17 C9.5 14 14.5 14 14.5 17 L14.5 22 Z" fill="#b8862a"/>',
   };
   const icon = (k, px) => `<svg class="icon" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true">${ICONS[k] || ICONS._}</svg>`;
@@ -1326,7 +1340,7 @@ Promise.all([
     clearTimeout(timer); clearTimeout(backTimer); leaveDaily();
     li=i; store.set('cm_level',li); L=LEVELS[li]; mapFromHome = false;
     const saved = solved[levelKey(L)];
-    goes = 0; placed = Array.isArray(saved) ? saved.map(p=>({...p})) : []; selected=0; mode='edit'; hintPlan=null; selPlaced=null; hints = hintBook[levelKey(L)] || { h: L.solution.map(() => 0), c: L.solution.map(() => false) }; hintShown = hints.h.some(n => n > 0) || hints.c.some(Boolean);
+    goes = 0; placed = Array.isArray(saved) ? saved.map(p=>({...p})) : []; selected=0; mode='edit'; hintPlan=null; selPlaced=null; hints = hintBook[levelKey(L)] || { h: L.solution.map(() => 0), c: L.solution.map(() => false) }; hintShown = helpUsed(hints);
     levelTitle();
     const boss = isBoss(li);
     const areaName = AREAS[areaOf(li)].name;
@@ -1405,6 +1419,7 @@ Promise.all([
     if(occupied(x,y)) return;
     const rem=remaining();
     if(!rem.length){ toast('All your animals are placed. Tap one twice to pick it up.'); return; }
+    if (isSwept(x, y)) { toast('No animal goes on a swept square.'); return; }
     const want = revealedSquares().find(s=>s.x===x&&s.y===y);
     // placing an animal leaves nothing picked: you pick the next one yourself (Matt: it shouldn't pick it for you)
     if (selected === null && !(want && rem.includes(want.t))) { toast('Pick an animal from your tray first.'); return; }
@@ -1440,13 +1455,20 @@ Promise.all([
 
   function updateButtons(){
     $('goBtn').disabled = mode==='running' || mode==='replay';
+    const free = freeHints(li), edit = mode === 'edit' || mode === 'failed';
+    $('controls').classList.toggle('outside', free && !daily);
+    // under each help button: "free", a held count ("x3"), the price, or "ad" when neither is enough
+    const sub = (kind, price) => free ? 'free' : held[kind] ? `x${held[kind]}` : cheese >= price ? `${price} ${icon('cheese', 14)}` : `${icon('play', 11)} ad`;
+    const btn = (id, ic, name, kind, price, off, note) => { const b = $(id); b.disabled = off;
+      const s = note !== undefined ? note : off ? '' : sub(kind, price);
+      b.innerHTML = `<span class="hi">${icon(ic, 22)}</span>${name}<small class="${!off && !free && !held[kind] && cheese < price ? 'ad' : ''}">${s}</small>`; };
     const j = hintTarget(), price = j === null ? 0 : hintPrice(j);
-    const free = freeHints(li);
-    $('hintBtn').disabled = mode!=='edit' || !price;
-    $('hintBtn').innerHTML = free ? `Hint<span class="free">free</span>` : price ? `Hint · ${price} ${icon('cheese', 18)}` : 'Hint';
+    btn('hintBtn', 'bulb', 'Hint', 'hint', price, !edit || !price);
+    btn('checkBtn', 'checked', 'Check', 'check', CHECK_PRICE, !edit || !placed.length);
+    btn('sweepBtn', 'broom', 'Sweep', 'sweep', SWEEP_PRICE, !edit || !!hints.s, hints.s ? 'done' : undefined);
     $('resetBtn').disabled = mode==='running' || mode==='replay' || (mode==='edit' && !placed.length);
     $('goBtn').textContent = mode==='running' ? 'Running…' : 'Go!';
-    // a daily that's solved or out of runs can't be played again
+  // a daily that's solved or out of runs can't be played again
     if (daily && mode !== 'running' && dailyOver()) $('goBtn').disabled = $('resetBtn').disabled = true;
   }
 
@@ -1647,6 +1669,7 @@ Promise.all([
     if(c.x===L.hole[0]&&c.y===L.hole[1]) return false;
     if(L.fixed.some(a=>a.x===c.x&&a.y===c.y)) return false;
     if([...(L.turns||[]), ...(L.traps||[]), ...(L.trapdoors||[])].some(t=>t[0]===c.x&&t[1]===c.y)) return false;
+    if(isSwept(c.x,c.y)) return false;
     return !placed.some((p,i)=>p.x===c.x&&p.y===c.y&&i!==drag.placedIdx);
   }
   function markTarget(c){
@@ -1730,11 +1753,12 @@ Promise.all([
     return open.slice().sort((x, y) => hints.h[y] - hints.h[x])[0];
   }
   const hintPrice = j => hints.c[j] || hints.h[j] >= 2 ? 0 : HINT_PRICE[hints.h[j]];
-  function clearHint(){ $('board').querySelectorAll('.hint-ring,.hint-area').forEach(e=>e.remove()); }
+  function clearHint(){ $('board').querySelectorAll('.hint-ring,.hint-area,.swept').forEach(e=>e.remove()); }
   function drawHints(){
     clearHint();
     if(mode!=='edit') return;
     const add = (cls, css, html='') => { const e=document.createElement('div'); e.className=cls; e.style.cssText=css; e.innerHTML=html; $('board').appendChild(e); };
+    for (const [x, y] of sweptSquares()) add('swept', `left:${P(x)+cell*.05}px;top:${P(y)+cell*.05}px;width:${cell*.9}px;height:${cell*.9}px`);
     L.solution.forEach((s, j) => {
       if (hints.c[j] || hints.h[j] >= 2) add('hint-ring' + (hints.c[j] ? ' confirmed' : ''), `left:${P(s.x)+cell*.06}px;top:${P(s.y)+cell*.06}px;width:${cell*.88}px;height:${cell*.88}px`, `<b>${art(s.t,20)}</b>`);
       else if (hints.h[j] === 1) { const r = plan()[j]; add('hint-area', `left:${P(r.ax)}px;top:${P(r.ay)}px;width:${cell*r.w}px;height:${cell*r.h}px`); }
@@ -1744,12 +1768,55 @@ Promise.all([
     const n = NAME[L.solution[j].t], your = L.solution.length > 1 ? 'your ' : 'the ';
     return step >= 2 ? `put ${your}${n} on the glowing square.` : `${your}${n} goes somewhere in the shaded squares.`;
   }
-  // The player can't afford this hint. With the ads (1.0, docs/APP_STORE.md step 5) this is where
-  // "Watch an ad for this hint" goes: the ad gives this one hint, never cheese, and nothing is free when no ad
-  // plays (docs/APP_STORE.md, "The cheese flow"). For now it says there isn't enough cheese.
-  function cantAfford(cost){
+  // Paying for one hint step, check or sweep: a held item first, then cheese. When neither is enough, the "Need
+  // more cheese" panel offers an ad or the shop, and once the player has it, again() gives the help they tapped
+  // (docs/APP_STORE.md, "The cheese flow"). Developer mode gets help free.
+  function payFor(kind, cost, again){
+    if (held[kind] > 0) { held[kind]--; saveHeld(); return true; }
+    if (cheese >= cost) { addCheese(-cost); return true; }
+    if (/*<dev>*/DEV || /*</dev>*/false) return true;
+    needCheese(kind, cost, again); return false;
+  }
+  const saveHints = () => { hintBook[levelKey(L)] = hints; store.set('cm_hints3', hintBook); };
+  // Check: how many of the placed animals are on a square of the solution with their kind, never which ones.
+  function check(){
+    if (mode === 'failed') backToStart();
+    if (mode !== 'edit' || !placed.length) { updateButtons(); return; }
+    if (!freeHints(li) && !payFor('check', CHECK_PRICE, check)) return;
+    const right = placed.filter(p => L.solution.some(s => s.t === p.t && s.x === p.x && s.y === p.y)).length, n = placed.length;
+    $('tip').textContent = n === 1 ? `Check: your animal is ${right ? '' : 'not '}on the right square.`
+      : `Check: ${right === n ? 'all' : right ? right : 'none'} of the ${n} animals you placed ${right === 1 ? 'is' : 'are'} on the right square.`;
+    $('tip').classList.add('hinting');
+    hintShown = true; hints.k = (hints.k || 0) + 1; saveHints();
+    Native.signal('Level.check', { level: li + 1, placed: n, right });
     updateButtons();
-    toast(`This hint costs ${cost} cheese. Solve levels without hints to earn more.`);
+  }
+  // Sweep: greys out about half of the empty squares that no animal goes on (not walls, traps, turn tiles or
+  // trapdoors, and never a square of the solution), once per level. Which half is fixed for each level.
+  function sweptSquares(){
+    if (!hints.s) return [];
+    const sol = new Set(L.solution.map(a => a.x + ',' + a.y)), fixed = new Set(L.fixed.map(a => a.x + ',' + a.y));
+    const special = new Set([...L.walls, ...(L.turns || []), ...(L.traps || []), ...(L.trapdoors || [])].map(a => a[0] + ',' + a[1]));
+    const free = [];
+    for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) { const k = x + ',' + y;
+      if (!sol.has(k) && !fixed.has(k) && !special.has(k) && !(x === L.hole[0] && y === L.hole[1])) free.push([x, y]); }
+    const rnd = mulberry([...levelKey(L)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7));
+    for (let k = free.length - 1; k > 0; k--) { const m = Math.floor(rnd() * (k + 1)); [free[k], free[m]] = [free[m], free[k]]; }
+    return free.slice(0, Math.floor(free.length / 2));
+  }
+  const isSwept = (x, y) => sweptSquares().some(([a, b]) => a === x && b === y);
+  function sweep(){
+    if (mode === 'failed') backToStart();
+    if (mode !== 'edit' || hints.s) { updateButtons(); return; }
+    if (!freeHints(li) && !payFor('sweep', SWEEP_PRICE, sweep)) return;
+    hints.s = true; hintShown = true; saveHints();
+    // any animal of yours on a swept square goes back to the tray
+    const back = placed.filter(p => isSwept(p.x, p.y)).length;
+    placed = placed.filter(p => !isSwept(p.x, p.y)); selPlaced = null;
+    $('tip').textContent = 'Sweep: no animal goes on the greyed squares.' + (back ? ` ${back === 1 ? 'One of your animals was' : back + ' of your animals were'} on one, so ${back === 1 ? 'it went' : 'they went'} back.` : '');
+    $('tip').classList.add('hinting');
+    Native.signal('Level.sweep', { level: li + 1 });
+    renderTray(); renderAnimals(); updateButtons();
   }
   function hint(){
     const free = freeHints(li);
@@ -1757,9 +1824,7 @@ Promise.all([
     if(mode!=='edit') return;
     const sol=L.solution, j = hintTarget();
     if (j === null || !hintPrice(j)) { updateButtons(); return; }
-    const cost = free ? 0 : hintPrice(j);
-    if (cheese < cost && !DEV) { cantAfford(cost); return; }
-    if (cost && cheese >= cost) addCheese(-cost);
+    if (!free && !payFor('hint', hintPrice(j), hint)) return;
     hintShown = true;
     if (slotFilled(j)) {
       // already right: the hint confirms it, and this animal needs no more hints
@@ -1783,7 +1848,7 @@ Promise.all([
       $('tip').textContent = `Hint: ${hintText(j, hints.h[j])}`;
     }
     $('tip').classList.add('hinting');
-    hintBook[levelKey(L)] = hints; store.set('cm_hints3', hintBook);
+    saveHints();
     Native.signal('Level.hint', { level: li + 1, step: hints.c[j] ? 'confirmed' : hints.h[j] >= 2 ? 'square' : 'patch' });
     renderTray(); renderAnimals(); updateButtons();
   }
@@ -1936,7 +2001,8 @@ Promise.all([
   };
   /*</dev>*/
   $('picker').onclick=e=>{ if(e.target.id==='picker') closePicker(); };
-  $('goBtn').onclick=go; $('resetBtn').onclick=reset; $('hintBtn').onclick=hint;
+  $('goBtn').onclick=go; $('resetBtn').onclick=reset; $('hintBtn').onclick=hint; $('checkBtn').onclick=check; $('sweepBtn').onclick=sweep;
+  $('resetBtn').innerHTML = icon('again', 24);
   // After a win: back to the level picker instead of the next level. Reloading the level first
   // puts it back in normal play, showing the winning setup, if the picker is closed without choosing.
   $('winLevelsBtn').onclick=()=>{ $('win').classList.remove('show'); const r=clearedRoom; clearedRoom=undefined; load(li, true); openPicker(r); };
@@ -2012,9 +2078,8 @@ Promise.all([
     ['boss.all', () => { const b = bossLevels(); return b.length === FLOOR_IDS.length && b.every(isDone); }],
     ['flame.first', () => LEVELS.some((_, i) => isHard(i) && isDone(i))],
     ['flame.ten', () => LEVELS.filter((_, i) => isHard(i) && isDone(i)).length >= 10],
-    // a boss solved with no hints at all (hintBook keeps every hint bought on a level)
-    ['boss.clean', () => bossLevels().some(i => { const h = hintBook[levelKey(LEVELS[i])];
-      return isDone(i) && !(h && (h.h.some(n => n > 0) || h.c.some(Boolean))); })],
+    // a boss solved with no help at all: no hint, check or sweep (hintBook keeps them all)
+    ['boss.clean', () => bossLevels().some(i => isDone(i) && !helpUsed(hintBook[levelKey(LEVELS[i])]))],
     ['daily.first', () => bestStreak >= 1],
     ...[7, 30, 100, 365].map(n => ['streak.' + n, () => bestStreak >= n]),
   ];
@@ -2023,7 +2088,9 @@ Promise.all([
   // anything earned there (an Outside flame level) arrives at the gate.
   const reportAchievements = () => { if (Native.app && reached() >= 100) Native.achievements(earnedAchievements()); };
   const dailyRec = n => { const k = levelKey(dailyOf(n)); return dailyLog[k] || (dailyLog[k] = { n, runs: 0 }); };
-  const dailyOver = () => daily.rec.won || daily.rec.runs >= DAILY_RUNS;
+  // the runs are used up (never with the Daily pass: unlimited runs)
+  const runsOut = r => !passOwned && r.runs >= DAILY_RUNS;
+  const dailyOver = () => daily.rec.won || runsOut(daily.rec);
   // The streak is about to end: the day after its last day was missed or lost (and there was a puzzle that day).
   // Until the player lets it end (or, with the store, uses a streak saver) it still shows.
   const streakAtRisk = () => { const next = dailyOf(streak.last + 1);
@@ -2059,7 +2126,7 @@ Promise.all([
     $('homeDailyArt').innerHTML = calendarArt(dateOf(n));
     $('homeDailyTitle').innerHTML = `<span class="hd-title">Daily #${n}${streak.n ? ' ' + streakChip(streak.n) : ''}</span>`;
     $('homeDailyNote').innerHTML = `${WEEKDAYS[dateOf(n).getDay()]}<br>Next puzzle in ${untilMidnight()}`;
-    $('homeDailyAct').innerHTML = r.won ? `<span class="hd-done">${icon('tick', 20)}</span>Solved` : r.lost || r.runs >= DAILY_RUNS ? 'Out of runs' : '<button class="hd-play">Play</button>';
+    $('homeDailyAct').innerHTML = r.won ? `<span class="hd-done">${icon('tick', 20)}</span>Solved` : r.lost || runsOut(r) ? 'Out of runs' : '<button class="hd-play">Play</button>';
   }
 
   // Today's daily, or (arch) a past one from the archive: that gets 3 runs of its own (Matt, 9 December 2026), even on a
@@ -2074,22 +2141,22 @@ Promise.all([
     placed = rec.won && rec.placed ? rec.placed.map(p => ({ ...p })) : [];
     hints = { h: L.solution.map(() => 0), c: L.solution.map(() => false) };
     mode = dailyOver() ? 'won' : 'edit';
-    document.body.classList.add('daily'); $('hintBtn').hidden = true;
+    document.body.classList.add('daily');
     $('lvlName').textContent = `${WEEKDAYS[day]}'s puzzle`;
     $('tip').classList.remove('boss', 'hinting'); dailyTip();
     showCheese(); buildBoard(); renderTray(); renderAnimals(); updateButtons();
     if (rec.won) showDailyWin();
-    else if (rec.runs >= DAILY_RUNS) showDailyOut();
+    else if (runsOut(rec)) showDailyOut();
     else { const cards = newPieceCards(L); if (cards.length) showGuide(cards); }
   }
   function leaveDaily() {
     if (!daily) return;
-    daily = null; document.body.classList.remove('daily'); $('hintBtn').hidden = false;
+    daily = null; document.body.classList.remove('daily');
     ['dailyWin', 'dailyOut'].forEach(id => $(id).classList.remove('show'));
   }
   function dailyTip() {
     const r = daily.rec, left = Math.max(0, DAILY_RUNS - r.runs);
-    $('tip').textContent = `Daily #${daily.n} · ` + (daily.arch ? 'archive · ' : '') + (r.won ? `solved in ${runsText(r.runs)}` : left ? `${left} of ${DAILY_RUNS} runs left` : 'no runs left');
+    $('tip').textContent = `Daily #${daily.n} · ` + (daily.arch ? 'archive · ' : '') + (r.won ? `solved in ${runsText(r.runs)}` : passOwned ? 'unlimited runs (Daily pass)' : left ? `${left} of ${DAILY_RUNS} runs left` : 'no runs left');
   }
   function finishDaily(res) {
     const r = daily.rec;
@@ -2102,7 +2169,7 @@ Promise.all([
     } else {
       Sound.fail();
       const [msg, wait] = failNote(res); toast(msg);
-      if (r.runs < DAILY_RUNS) { mode = 'failed'; backTimer = setTimeout(() => { if (mode === 'failed') backToStart(); }, wait); }
+      if (!runsOut(r)) { mode = 'failed'; backTimer = setTimeout(() => { if (mode === 'failed') backToStart(); }, wait); }
       else { mode = 'won'; backTimer = setTimeout(showDailyOut, wait); }   // that was the last run
     }
     updateButtons();
@@ -2138,6 +2205,7 @@ Promise.all([
     $('doBig').innerHTML = art('mouse', 64);
     $('doText').textContent = !r.lost ? "Pip didn't make it out this time." : daily.arch ? `You used all ${DAILY_RUNS} runs on this puzzle.` : `You used all ${DAILY_RUNS} runs on today's puzzle. ${nextText()}`;
     $('doAd').hidden = !!r.lost; $('doAd').innerHTML = 'Watch an ad for another run<small>Coming soon</small>';
+    $('doPass').hidden = !!r.lost || passOwned; $('doPass').innerHTML = `Daily pass: unlimited runs, forever${prices[PASS] ? `<small>${prices[PASS]}</small>` : ''}`;
     $('doNo').innerHTML = r.lost ? icon('home', 18) + ' Home' : 'Not now';
     $('dailyOut').classList.add('show');
   }
@@ -2147,7 +2215,7 @@ Promise.all([
   // play the last 3 days; the Daily pass (with the store) opens them all. A day solved as that day's daily stays
   // "Solved" without the pass.
   const ARCHIVE_FREE = 3;
-  const dailyPass = () => false;   // the Daily pass comes with the store
+  const dailyPass = () => passOwned;   // the Daily pass, from the store (below)
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const archiveDays = () => { const out = []; for (let k = Math.min(todayNo() - 1, DAILIES.length); k >= 1; k--) out.push(k); return out; };   // newest first
   const archiveOpen = n => n >= 1 && n < todayNo() && !!dailyOf(n) && (dailyPass() || todayNo() - n <= ARCHIVE_FREE);
@@ -2168,26 +2236,176 @@ Promise.all([
     $('arList').innerHTML = days.filter(k => same(monthOf(k), arAt)).map(k => {
       const d = dateOf(k), r = (dailyLog[levelKey(dailyOf(k))] || {}), a = r.a || {}, open = archiveOpen(k);
       const right = dayWon(k) ? `<span class="ar-done">${icon('tick', 18)}Solved</span>`
-        : !open ? icon('lock', 20) : a.lost || a.runs >= DAILY_RUNS ? '<span class="ar-out">Out of runs</span>' : '<span class="ar-play">Play</span>';
+        : !open ? icon('lock', 20) : a.lost || runsOut(a) ? '<span class="ar-out">Out of runs</span>' : '<span class="ar-play">Play</span>';
       return `<div class="ar-row${open || dayWon(k) ? '' : ' locked'}" data-n="${k}"><b>#${k}</b><span class="ar-day">${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}</span>${right}</div>`;
     }).join('');
     $('arList').querySelectorAll('.ar-row').forEach(row => row.onclick = () => { const k = +row.dataset.n;
       if (archiveOpen(k)) openDaily(k, true); else if (!dayWon(k)) passCard(); });
-    $('arPass').hidden = dailyPass(); $('arPass').textContent = 'Daily pass: every past puzzle $1.99';
+    $('arPass').hidden = dailyPass(); $('arPass').textContent = 'Daily pass: every past puzzle' + (prices[PASS] ? ' ' + prices[PASS] : '');
   }
-  const passCard = () => showGuide([{ art: icon('stall', 72), title: 'The Daily pass', text: 'Coming soon: the Daily pass opens every past puzzle in the archive.' }]);
+  const passCard = () => openShop();
   const stepMonth = k => { const d = new Date(arAt[0], arAt[1] + k, 1); arAt = [d.getFullYear(), d.getMonth()]; renderArchive(); };
   $('arPrev').innerHTML = '&lsaquo;'; $('arNext').innerHTML = '&rsaquo;';
   $('arPrev').onclick = () => stepMonth(-1); $('arNext').onclick = () => stepMonth(1);
   $('arPass').onclick = passCard;
   $('arClose').onclick = () => $('archive').classList.remove('show');
-  // Keep your streak? After a missed or lost day. Streak savers come with the shop.
+  // ---- The store (docs/APP_STORE.md, step 4 and "The cheese flow") ----
+  // Products and what each gives. A kit is two products, because a store can't change one player's price: with the
+  // Daily pass (a one-time purchase, so restoring brings the pass back, never the kit's items again) and without it
+  // (cheaper, bought again and again); the shop shows the one that fits. Prices always come from the store.
+  // The IDs are fixed for good once they're in App Store Connect (tools/app/products.js puts them there).
+  const PASS = 'pipsqueak.dailypass';
+  const PRODUCTS = {
+    'pipsqueak.cheese15': { cheese: 15 },
+    'pipsqueak.cheese40': { cheese: 40 },
+    'pipsqueak.kit.puzzle.pass': { hint: 8, check: 8, sweep: 3, cheese: 15, pass: true },
+    'pipsqueak.kit.puzzle': { hint: 8, check: 8, sweep: 3, cheese: 15 },
+    'pipsqueak.kit.explorer.pass': { hint: 15, check: 15, sweep: 5, cheese: 30, pass: true },
+    'pipsqueak.kit.explorer': { hint: 15, check: 15, sweep: 5, cheese: 30 },
+    'pipsqueak.kit.bundle.pass': { hint: 20, check: 20, sweep: 8, cheese: 60, pass: true },
+    'pipsqueak.kit.bundle': { hint: 20, check: 20, sweep: 8, cheese: 60 },
+    [PASS]: { pass: true },
+  };
+  const KITS = [['puzzle', 'Puzzle Kit'], ['explorer', 'Explorer Kit', true], ['bundle', 'Big Bundle']];   // true: "Best value"
+  const SAVER_PRICE = 10;   // a streak saver, in cheese (no store product)
+  let passOwned = !!store.get('cm_pass', false);
+  let ledger = store.get('cm_txns', []);   // every transaction already given, so none is ever given twice
+  let prices = {};   // product -> its price as the store shows it
+  let shopAfter = null;   // what to do once the player can afford the help they tapped
+  const online = () => navigator.onLine !== false;
+  /*<dev>*/
+  // Developer mode on the website: a pretend store, so the shop can be tried on a preview. Every purchase goes through
+  // at once. Release builds strip it, and the app always uses the real store.
+  const FAKE_PRICES = { 'pipsqueak.cheese15': '$0.99', 'pipsqueak.cheese40': '$1.99', 'pipsqueak.kit.puzzle.pass': '$2.99', 'pipsqueak.kit.puzzle': '$1.99',
+    'pipsqueak.kit.explorer.pass': '$3.99', 'pipsqueak.kit.explorer': '$2.99', 'pipsqueak.kit.bundle.pass': '$5.99', 'pipsqueak.kit.bundle': '$4.99', [PASS]: '$1.99' };
+  const fakeStore = DEV && !Native.store.available ? {
+    products: ids => Promise.resolve(ids.map(id => ({ id, price: FAKE_PRICES[id] }))),
+    buy: id => Promise.resolve({ status: 'purchased', txn: { id: 'fake-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), product: id } }),
+    finish: () => Promise.resolve(true), owned: () => Promise.resolve(passOwned ? [PASS] : []), restore: () => Promise.resolve(passOwned ? [PASS] : []),
+  } : null;
+  /*</dev>*/
+  const Store = /*<dev>*/fakeStore || /*</dev>*/Native.store;
+  const storeOn = () => /*<dev>*/!!fakeStore || /*</dev>*/Native.store.available;
+  const loadPrices = () => storeOn() ? Store.products(Object.keys(PRODUCTS)).then(list => { if (list) list.forEach(p => { prices[p.id] = p.price; }); }) : Promise.resolve();
+  const setPass = () => { if (!passOwned) { passOwned = true; store.set('cm_pass', true); } };
+  // Gives one confirmed transaction, once: everything is saved before the store is told it's done, so a purchase is
+  // never lost, even if the game closes half way.
+  function grant(txn) {
+    const p = txn && PRODUCTS[txn.product];
+    if (!p) return false;
+    if (ledger.includes(txn.id)) { Store.finish(txn.id); return false; }
+    ['hint', 'check', 'sweep'].forEach(k => { if (p[k]) held[k] += p[k]; });
+    saveHeld();
+    if (p.cheese) addCheese(p.cheese);
+    if (p.pass) setPass();
+    ledger.push(txn.id); store.set('cm_txns', ledger);
+    Store.finish(txn.id);
+    return true;
+  }
+  // After a purchase, or one that arrived on its own: refresh what's showing, and give the help that was waiting.
+  function afterGrant() {
+    updateButtons(); showCheese(true);
+    if ($('shop').classList.contains('show')) renderShop();
+    if ($('archive').classList.contains('show')) renderArchive();
+    if ($('home').classList.contains('show')) renderDailyCard();
+    if (daily && !daily.rec.won && passOwned && $('dailyOut').classList.contains('show')) {
+      $('dailyOut').classList.remove('show'); mode = 'edit'; backToStart(); dailyTip(); updateButtons(); toast('Daily pass: unlimited runs. Go again!'); }
+    if (shopAfter && shopAfter.ready()) { const f = shopAfter.give; shopAfter = null; $('shop').classList.remove('show'); f(); }
+  }
+  // A transaction that arrives on its own (Ask to Buy approved later, one confirmed while the game was closed, one not
+  // finished last time), and at launch the Daily pass if it's owned (never a kit's items: those only come from a new
+  // transaction).
+  Native.store.listen(txn => { if (grant(txn)) { afterGrant(); toast('Your purchase has arrived.'); } });
+  if (Native.store.available) Native.store.owned().then(ids => { if (ids && ids.some(id => PRODUCTS[id] && PRODUCTS[id].pass)) { setPass(); afterGrant(); } });
+  // Plain panels with one or more buttons: [label, class, action]
+  function notice(title, text, buttons = [['OK', 'go']]) {
+    $('ntTitle').textContent = title; $('ntText').textContent = text;
+    $('ntBtns').innerHTML = buttons.map(([t, c], k) => `<button class="btn ${c || ''}" data-k="${k}">${t}</button>`).join('');
+    $('ntBtns').querySelectorAll('button').forEach(b => b.onclick = () => { $('notice').classList.remove('show'); const f = buttons[+b.dataset.k][2]; if (f) f(); });
+    $('notice').classList.add('show');
+  }
+  const offlineNotice = () => notice("You're offline", 'Ads and the shop need an internet connection.');
+  async function buy(id) {
+    if (!online()) { offlineNotice(); return; }
+    if (!storeOn()) { notice('The cheese shop', 'Purchases work in the Pipsqueak app.'); return; }
+    if (!prices[id]) await loadPrices();
+    if (!prices[id]) { notice('Just a moment', "The store isn't answering right now. Try again in a moment."); return; }
+    $('shop').classList.add('busy');
+    const r = await Store.buy(id);
+    $('shop').classList.remove('busy');
+    if (r.status === 'purchased' && grant(r.txn)) { toast('Thank you! It has been added.'); afterGrant(); }
+    else if (r.status === 'pending') notice('Waiting for approval', 'Someone needs to OK this purchase. Your cheese arrives as soon as they do, even if you close the game.');
+    else if (r.status !== 'purchased') notice("That didn't go through", "The purchase didn't finish, so nothing was charged. You can try again any time.");
+  }
+  // The shop: what you have, then cheese, the kits, the Daily pass and streak savers. It only ever opens when the
+  // player asks (the market stall, the cheese count, "Get cheese"). after: the help to give once it's affordable.
+  function openShop(after) {
+    if (!online() && storeOn()) { offlineNotice(); return; }
+    shopAfter = after || null;
+    $('needCheese').classList.remove('show');
+    renderShop(); $('shop').classList.add('show');
+    loadPrices().then(() => { if ($('shop').classList.contains('show')) renderShop(); });
+  }
+  function renderShop() {
+    const have = [[icon('cheese', 16), cheese], [icon('bulb', 16), `${held.hint} hint${held.hint === 1 ? '' : 's'}`],
+      [icon('checked', 16), `${held.check} check${held.check === 1 ? '' : 's'}`], [icon('broom', 16), `${held.sweep} sweep${held.sweep === 1 ? '' : 's'}`]];
+    if (held.saver) have.push([icon('paws', 16), `${held.saver} streak saver${held.saver === 1 ? '' : 's'}`]);
+    if (passOwned) have.push([icon('tick', 16), 'Daily pass']);
+    $('shopHave').innerHTML = '<b class="shop-sec" style="width:100%">You have</b>' + have.map(([i, t]) => `<span>${i}${t}</span>`).join('');
+    const price = id => prices[id] || (storeOn() ? '…' : '');
+    const row = (id, title, what, opt = {}) => `<div class="shop-row${opt.best ? ' best' : ''}">${opt.best ? '<span class="tag">Best value</span>' : ''}
+      <div class="what">${title}<small>${what}</small></div><button class="buy" data-id="${id}"${storeOn() ? '' : ' disabled'}>${price(id) || 'App'}</button></div>`;
+    const kitWhat = p => `${p.hint} hints, ${p.check} checks, ${p.sweep} sweeps, ${p.cheese} cheese${p.pass ? ' + the Daily pass' : ''}`;
+    let h = '<div class="shop-sec">Cheese</div>'
+      + row('pipsqueak.cheese15', '15 cheese', "About 5 hints' worth") + row('pipsqueak.cheese40', '40 cheese', "About 13 hints' worth")
+      + '<div class="shop-sec">Kits: kept until you use them</div>'
+      + KITS.map(([k, name, best]) => { const id = `pipsqueak.kit.${k}${passOwned ? '' : '.pass'}`; return row(id, name, kitWhat(PRODUCTS[id]), { best }); }).join('');
+    if (!passOwned) h += '<div class="shop-sec">Daily puzzle</div>' + row(PASS, 'Daily pass', 'Unlimited daily runs and every past puzzle, forever');
+    h += '<div class="shop-sec">Streak saver</div><div class="shop-row"><div class="what">Streak saver<small>Keeps your daily streak going after a missed day</small></div>'
+      + `<button class="buy cheesy" id="buySaver"${cheese >= SAVER_PRICE ? '' : ' disabled'}>${SAVER_PRICE} ${icon('cheese', 14)}</button></div>`;
+    if (!storeOn()) h += '<p class="shop-note">Purchases work in the Pipsqueak app.</p>';
+    $('shopList').innerHTML = h;
+    $('shopList').querySelectorAll('.buy[data-id]').forEach(b => b.onclick = () => buy(b.dataset.id));
+    $('buySaver').onclick = () => { if (cheese < SAVER_PRICE) return; addCheese(-SAVER_PRICE); held.saver++; saveHeld(); toast('Streak saver added.'); renderShop();
+      if (shopAfter && shopAfter.saver) { const f = shopAfter.give; shopAfter = null; $('shop').classList.remove('show'); f(); } };
+  }
+  $('shopClose').onclick = () => { shopAfter = null; $('shop').classList.remove('show'); };
+  $('shopRestore').onclick = async () => {
+    if (!online()) { offlineNotice(); return; }
+    if (!storeOn()) { notice('The cheese shop', 'Purchases work in the Pipsqueak app.'); return; }
+    const ids = await Store.restore();
+    if (ids === null) { notice("That didn't go through", "Couldn't reach the App Store. Try again in a moment."); return; }
+    if (ids.some(id => PRODUCTS[id] && PRODUCTS[id].pass)) { setPass(); afterGrant(); notice('Restored', 'Your Daily pass is back.'); }
+    else notice('Nothing to restore', 'There are no earlier purchases to bring back. Cheese and kits stay on the phone they were bought on.');
+  };
+  // Not enough cheese for the help they tapped (never in the Outside, where help is free): an ad (step 5) or the shop.
+  const HELP_NAME = { hint: 'a hint', check: 'a check', sweep: 'a sweep' };
+  function needCheese(kind, cost, again) {
+    $('ncStrip').innerHTML = `${icon('cheese', 24)}<span>${cheese} of ${cost} for ${HELP_NAME[kind]}</span>`;
+    $('ncText').textContent = `Need ${cost} cheese. You have ${cheese}.`;
+    $('ncAd').disabled = true; $('ncAd').classList.add('soon'); $('ncAd').innerHTML = 'Watch an ad: free<small>Coming soon</small>';
+    $('ncShop').onclick = () => openShop({ ready: () => held[kind] > 0 || cheese >= cost, give: again });
+    $('needCheese').classList.add('show');
+  }
+  $('ncNo').onclick = () => $('needCheese').classList.remove('show');
+  $('doPass').onclick = () => buy(PASS);
+  $('market').innerHTML = icon('stall', 20);
+  $('market').onclick = $('cheese').onclick = () => openShop();
+
+  // Keep your streak? After a missed or lost day. A streak saver (10 cheese in the shop) keeps it going: the streak
+  // carries on from yesterday.
   function showStreakSave() {
     $('ssBar').innerHTML = icon('paws', 26) + streak.n;
     $('ssText').textContent = `Your ${streak.n}-day streak is about to end. Use a streak saver?`;
-    $('ssGet').innerHTML = 'Get a streak saver<small>Coming soon</small>';
+    $('ssGet').disabled = false; $('ssGet').classList.remove('soon');
+    $('ssGet').innerHTML = held.saver ? `Use a streak saver<small>You have ${held.saver}</small>` : 'Get a streak saver<small>In the cheese shop</small>';
     $('streakSave').classList.add('show');
   }
+  $('ssGet').onclick = () => {
+    if (!held.saver) { $('streakSave').classList.remove('show'); openShop({ saver: true, give: () => streakAtRisk() && showStreakSave() }); return; }
+    held.saver--; saveHeld(); streak = { n: streak.n, last: todayNo() - 1 }; saveDaily();
+    $('streakSave').classList.remove('show'); renderDailyCard(); toast(`Streak saved: ${streak.n} days and counting.`);
+  };
   $('ssEnd').onclick = () => { streak = { n: 0, last: streak.last }; saveDaily(); $('streakSave').classList.remove('show'); renderDailyCard(); };
   // the countdowns stay current
   setInterval(() => {
@@ -2231,8 +2449,7 @@ Promise.all([
   $('pickHome').onclick = () => { mapFromHome = false; homeCard = false; showHome(); };
   $('homeShop').innerHTML = icon('stall', 24);
   // before level 101 the shop button is greyed like the daily's card: there's no cheese until the castle gate
-  $('homeShop').onclick = () => showGuide([{ art: icon('stall', 72), title: 'The cheese shop',
-    text: unlockedUpTo() < CHEESE_FROM ? 'The cheese shop opens at the castle gate.' : 'Coming soon: cheese, kits and the Daily pass.' }]);
+  $('homeShop').onclick = () => unlockedUpTo() < CHEESE_FROM ? showGuide([{ art: icon('stall', 72), title: 'The cheese shop', text: 'The cheese shop opens at the castle gate.' }]) : openShop();
   $('homeBtn').innerHTML = icon('home', 18) + ' Home';
   if (DEMO) { $('homeBtn').hidden = true; $('lvlBtn').hidden = false; }
   else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }
