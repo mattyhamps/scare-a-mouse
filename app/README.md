@@ -10,3 +10,8 @@ from the same project. The plan and the one-time setup are in `docs/APP_STORE.md
 - **The icon and launch screen:** `node tools/app/icons.js`.
 - **Store builds** strip developer mode first: `node tools/app/strip-dev.js web/target/site` (the workflow's release
   kind does it).
+- **The app's own native code** (step 3) is a small local Capacitor plugin, `plugins/pipsqueak-native`: Game Center
+  achievements and the level stats (TelemetryDeck). `npx cap sync ios` adds it like any other plugin. The game reaches
+  it, and Capacitor's Haptics plugin, through `js/native.js`.
+- **Achievement badges:** `node tools/app/achievements.js` draws them into `achievements/` with the table for App Store
+  Connect.

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Apple's privacy manifest (docs/APP_STORE.md, "Privacy checklist", item 2). No tracking, nothing collected yet.
+<!-- Apple's privacy manifest (docs/APP_STORE.md, "Privacy checklist", item 2). No tracking.
+     Collected: the anonymous level stats (TelemetryDeck, step 3): product interaction, for analytics, not linked to the
+     player and not used for tracking. Game Center is Apple's own. TelemetryDeck's SDK ships its own manifest too.
      Capacitor and its Preferences plugin (where progress is saved) use UserDefaults: reason CA92.1, only this app reads it.
-     Update it when an SDK is added (ads, purchases, stats). -->
+     Update it when an SDK is added (ads, purchases). -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -10,7 +12,20 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>

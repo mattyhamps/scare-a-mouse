@@ -194,7 +194,7 @@ Do these once, in order. Never paste a key into a chat, an issue or the reposito
 secrets, by the script in step 8.
 1. **Register the bundle ID:** developer.apple.com → Account → Certificates, Identifiers & Profiles → Identifiers →
    the + button → App IDs → App. Description "Pipsqueak", Bundle ID "Explicit": `com.pipsqueak.puzzle`. Leave the
-   capabilities as they are (Game Center comes in step 3). Continue, then Register.
+   capabilities as they are (Game Center is added in step 3). Continue, then Register.
 2. **Create the app:** App Store Connect → Apps → the + button → New App. Platform iOS, name "Pipsqueak: Puzzle
    Game", primary language English (U.S.), the bundle ID from step 1, SKU `pipsqueak1` (any label of your own), user
    access Full Access.
@@ -245,6 +245,64 @@ the phone, and the board's squares are easy enough to tap (item 6).
    escapes. Respect the phone's settings.
 3. **Simple, privacy-friendly level stats** (for example TelemetryDeck): which level players stop on and
    where they use hints, with no personal data. This is how too-hard levels get found after launch.
+
+**Decided** (Matt, 9 December 2026):
+- **19 achievements** (the list and badges in `app/achievements/README.md`): each floor cleared (9), the first boss,
+  every boss, a boss with no hints, the first flame level, ten flame levels, the first daily, and daily streaks of 7,
+  30, 100 and 365 days. **460 of Apple's 1000 points** (Matt halved them, so later achievements, such as for new
+  levels, have room: a live achievement's points can never change, and archiving one doesn't free them). **No
+  leaderboard.**
+- **Achievements only, nothing else goes to Game Center:** progress, cheese and streaks stay on the phone. A player on a
+  new phone starts again at level 1 (their achievements come back, and the Daily pass by "Restore purchases"). No
+  iCloud sync for 1.0.
+- Each achievement is **worked out from saved progress**, never counted as it happens, so one added in a later update
+  also goes to players who already earned it. For that the game now also saves the **best streak ever**
+  (`cm_streak_best`), not just the current one.
+- **Game Center's sign-in waits for the castle gate** (level 100 solved): nothing is sent before, so it never interrupts
+  the Outside. Anything earned there (an Outside flame level) arrives at the gate.
+- **Haptics follow the phone's own setting** (System Haptics), with no switch in the game.
+- **Level stats: TelemetryDeck** (free up to 100,000 signals a month).
+
+**Built:**
+- `js/native.js` has `Native.haptic`, `Native.achievements` and `Native.signal`; on the website they do nothing.
+- **Haptics** (Capacitor's Haptics plugin): a light tap when an animal is placed, a firmer one when a mousetrap springs
+  (not during a replay), and a success buzz when Pip reaches the hole (castle levels and the daily).
+- **Achievements:** `ACHIEVEMENTS` in `js/game.js`. After each win and at launch, the game sends the whole list earned
+  so far; the app's own plugin (`app/plugins/pipsqueak-native`) signs in to Game Center the first time and unlocks only
+  the ones Game Center doesn't have yet (one that fails to send, offline say, is tried again next time). The badges and
+  the App Store Connect table are made by `tools/app/achievements.js` (it checks the IDs match the game's). The app has
+  the Game Center entitlement (`App.entitlements`).
+- **Level stats** (the same plugin, with TelemetryDeck's Swift SDK): three signals, each with no player details:
+  `Level.solved` (level, Go presses since it was opened, hint steps used; first solves only), `Level.hint` (level, and
+  whether it was the patch, the square or a confirm) and `Daily.solved` (daily number, runs). Where players stop is the
+  last level each one solved. TelemetryDeck also sends its own session signal and an anonymous, hashed install ID (so
+  players can be counted, never identified). Test builds send in TelemetryDeck's **test mode**, kept apart from real
+  players (developer mode sets it, and release builds strip developer mode). The app ID comes from the variable
+  `STATS_APP_ID` at build time; without it no stats are sent. The privacy manifest declares the stats (product
+  interaction, analytics, not linked, no tracking).
+- About the budget: roughly 1-2 signals per level played, so the free 100,000 a month covers a few hundred active
+  players. Past it TelemetryDeck stops showing new data until the next month (nothing is charged).
+
+### Step 3: the one-time setup (Matt)
+
+1. **Game Center on the bundle ID:** developer.apple.com → Certificates, Identifiers & Profiles → Identifiers →
+   `com.pipsqueak.puzzle` → tick **Game Center** if it isn't already → Save.
+2. **The profile again** (it must include Game Center, or the build fails at signing): Profiles → **Pipsqueak App Store**
+   → Edit → Save (keep the name) → Download, into `%USERPROFILE%\pipsqueak-signing`. Then
+   `powershell -ExecutionPolicy Bypass -File tools\app\signing.ps1 profile PATH-TO.mobileprovision` replaces just that
+   secret. The certificate and its expiry (9 December 2027) don't change.
+3. **Game Center in App Store Connect:** the app → Services (or Features) → Game Center → Achievements → the + button,
+   once per row of `app/achievements/README.md`: the reference name and title, the **Achievement ID exactly as written**
+   (it can never change), the points, Hidden No, Achievable more than once No, then English (U.S.) with the two
+   descriptions and the badge from `app/achievements/`. Then, on the app's version page (1.0), turn on **Game Center**.
+   New achievements can be tried in TestFlight before they're live (Game Center's sandbox).
+4. **TelemetryDeck:** sign up at telemetrydeck.com (free), create an app called "Pipsqueak" and copy its **App ID** (a
+   long code like `A1B2C3D4-...`). In GitHub: the repository → Settings → Environments → **app-store** → Environment
+   variables → Add variable: name `STATS_APP_ID`, value the App ID. (It isn't a secret: it ships inside the app.)
+5. **A test build** ("iPhone app", kind test) and check on the phone: a light tap when placing an animal, a buzz on a
+   win, the Game Center sign-in once you've solved level 100 (developer mode can jump there), the achievements earned so
+   far in the Game Center page (Settings → Game Center, or the banner), and test signals in TelemetryDeck (switch the
+   dashboard to Test Mode).
 
 ## Step 4: the store (in-app purchases)
 
@@ -462,7 +520,7 @@ Store Connect and Play Console, so check them against the app each time an SDK i
 | --- | --- | --- |
 | AdMob (Google) | device information, IP address, ad interactions; non-personalized ads only | rewarded ads |
 | RevenueCat | purchases, an anonymous app user ID | the store, restoring the Daily pass |
-| Level stats (step 3) | anonymous: which level, hints used, where players stop; never anything that identifies a player | finding too-hard levels |
+| Level stats (TelemetryDeck, step 3) | anonymous: which level, hints used, Go presses, where players stop, and a hashed install ID to count players; never anything that identifies a player | finding too-hard levels |
 | Game Center (step 3) | handled by Apple, under Apple's policy | achievements |
 
 Progress, cheese and held items stay on the phone (Capacitor Preferences). There are no accounts, no sign-in and no

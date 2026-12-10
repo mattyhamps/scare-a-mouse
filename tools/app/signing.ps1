@@ -10,8 +10,10 @@
 #   powershell -ExecutionPolicy Bypass -File tools\app\signing.ps1 secrets CERTIFICATE.cer PROFILE.mobileprovision KEY.p8
 #       turns Apple's certificate into a password-protected .p12 and puts everything into the environment's secrets;
 #       it asks for the Team ID, the Key ID and the Issuer ID, and removes the old repository-wide secrets
+#   powershell -ExecutionPolicy Bypass -File tools\app\signing.ps1 profile PROFILE.mobileprovision
+#       replaces only the profile secret, after the profile was edited at Apple (a new capability, like Game Center)
 # Each year, when the certificate and the profile expire: request, make both again at Apple, then secrets.
-param([Parameter(Mandatory = $true)][ValidateSet('request', 'environment', 'secrets')][string]$Step,
+param([Parameter(Mandatory = $true)][ValidateSet('request', 'environment', 'secrets', 'profile')][string]$Step,
       [string]$A, [string]$B, [string]$C)
 $ErrorActionPreference = 'Stop'
 $repo = 'mattyhamps/scare-a-mouse'
@@ -73,4 +75,11 @@ if ($Step -eq 'secrets') {
   # the old repository-wide copies: any workflow could read those
   foreach ($n in 'APPLE_TEAM_ID', 'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY_P8') { gh secret delete $n -R $repo 2>$null | Out-Null }
   Write-Host "Done: seven secrets in the app-store environment. Keep $dir safe (a USB stick or a password manager); never put it in OneDrive or the repo."
+}
+
+if ($Step -eq 'profile') {
+  if (-not $A -or -not (Test-Path $A)) { throw 'usage: signing.ps1 profile PROFILE.mobileprovision' }
+  gh secret set SIGNING_PROFILE --env app-store -R $repo --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path $A))))
+  if ($LASTEXITCODE) { throw "couldn't set SIGNING_PROFILE" }
+  Write-Host 'Done: the new profile is in the app-store environment. The certificate and the other secrets are unchanged.'
 }

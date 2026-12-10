@@ -5,5 +5,10 @@
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#4a3328"
+  },
+  "plugins": {
+    "Pipsqueak": {
+      "statsAppId": ""
+    }
   }
 }
