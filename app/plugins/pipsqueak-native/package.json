@@ -1,0 +1,11 @@
+{
+  "name": "pipsqueak-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The app's own native code (docs/APP_STORE.md, step 3): Game Center achievements and the anonymous level stats.",
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}

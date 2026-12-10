@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Game Center, for the achievements (docs/APP_STORE.md, step 3). The App Store profile "Pipsqueak App Store" must
+     include Game Center: make a new one with tools/app/signing.ps1 after turning it on for the bundle ID. -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.game-center</key>
+	<true/>
+</dict>
+</plist>

@@ -16,6 +16,8 @@ name: iPhone app
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8   an App Manager API key, used only to upload
 #   SIGNING_P12, SIGNING_P12_PASSWORD                       the Apple Distribution certificate and its key (base64)
 #   SIGNING_PROFILE                                         the App Store profile "Pipsqueak App Store" (base64)
+# and one variable (not a secret): STATS_APP_ID, the TelemetryDeck app ID for the level stats (step 3).
+# The profile must include Game Center (step 3, the achievements).
 # The certificate and the profile expire after a year: tools/app/signing.ps1 makes new ones.
 
 on:
@@ -77,6 +79,15 @@ jobs:
         run: |
           npm ci
           npx cap sync ios
+      # The level stats' TelemetryDeck app ID (docs/APP_STORE.md, step 3): the variable STATS_APP_ID. Not a secret (it
+      # ships inside the app), so it's a variable. Without it the app sends no stats.
+      - name: The level stats' app ID
+        working-directory: app
+        env:
+          STATS_APP_ID: ${{ vars.STATS_APP_ID }}
+        run: |
+          node -e "const f='ios/App/App/capacitor.config.json', c=JSON.parse(require('fs').readFileSync(f)); c.plugins=c.plugins||{}; c.plugins.Pipsqueak={...(c.plugins.Pipsqueak||{}), statsAppId: process.env.STATS_APP_ID||''}; require('fs').writeFileSync(f, JSON.stringify(c, null, 2))"
+          if [ -z "$STATS_APP_ID" ]; then echo "::warning::No STATS_APP_ID variable: this build sends no level stats."; fi
       - name: The signing certificate, the profile and the API key
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

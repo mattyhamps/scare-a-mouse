@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 9 December 2026 (the iPhone app: signing fixes for the first build)._
+_Last updated: 9 December 2026 (native touches: App Store step 3)._
 
 ## Now
 
@@ -97,7 +97,7 @@ _Last updated: 9 December 2026 (the iPhone app: signing fixes for the first buil
   3 runs of its own, even on a day that was lost (Matt, 9 December 2026), and earns no streak or cheese; its result card
   has no Share, and offers the archive and Home. Days solved as the daily stay "Solved". `fit.js` checks the row, the
   panel, a long month and an archive result card.
-- **The iPhone app (App Store step 2) is built, not yet run on a phone** (#127, Matt, 9 December 2026). `app/` is a
+- **The iPhone app (App Store step 2) is on TestFlight** (#127 and #128, Matt, 9 December 2026; build 3 is out). `app/` is a
   Capacitor 8 project with the iOS app (iPhone only, portrait, iOS 16+, bundle ID `com.pipsqueak.puzzle`, display
   name "Pipsqueak"). Progress is kept in the phone's own storage (`js/native.js`; nothing changes on the website).
   Release builds strip developer mode (`tools/app/strip-dev.js`, also checked in CI); the privacy manifest is in. Icon
@@ -107,8 +107,18 @@ _Last updated: 9 December 2026 (the iPhone app: signing fixes for the first buil
   (Matt, 9 December 2026): Matt's own App Store certificate and profile (`tools/app/signing.ps1`, renewed yearly), an
   App Manager key only for uploading, and the secrets in an "app-store" environment that only main may use and that
   waits for Matt's approval. The first build reached TestFlight on 9 December 2026; the signing expires on 9 December
-  2027 (renew it by late November). Next: Matt checks it on his iPhone. Nothing in the
-  game changed.
+  2027 (renew it by late November). Matt is checking it on his iPhone (airplane mode, progress after closing the app
+  and restarting the phone, how easy the squares are to tap).
+- **Native touches (App Store step 3) are built** (Matt's choices, 9 December 2026; his one-time setup in
+  `docs/APP_STORE.md`, "Step 3: the one-time setup", comes before the next build): **19 Game Center achievements**
+  (each floor, the first boss, every boss, a boss with no hints, the first and tenth flame levels, the first daily,
+  streaks of 7, 30, 100 and 365 days; no leaderboard), worked out from saved progress so later ones reach players who
+  already earned them, with the **best streak** now saved too; the sign-in waits for the castle gate. Badges and the
+  App Store Connect table in `app/achievements/` (`tools/app/achievements.js`). **Haptics** on placing, a trap
+  springing and a win, following the phone's setting. **Level stats** with TelemetryDeck (level solved, hints, daily
+  solved; nothing that identifies a player; test builds in test mode). Progress stays on the phone: only achievements
+  go to Game Center, and no iCloud sync for 1.0. The app's own native code is a small local Capacitor plugin
+  (`app/plugins/pipsqueak-native`). Nothing changes on the website.
 - **Still planned for home** (not built): the shop button. The shop, the Daily pass, savers and ads come with the
   store (App Store steps 4 and 5). Details in `docs/APP_STORE.md`, "Home screen and the daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; not built yet, it comes with the store
@@ -195,10 +205,12 @@ _Last updated: 9 December 2026 (the iPhone app: signing fixes for the first buil
    each pull request shows the byte-for-byte method check (`tools/refactor/check_moves.py`) and the same-output check
    (`tools/refactor/same_output.sh`). Then the renames pull request (done).
 2. **The App Store:** ship the castle as **Pipsqueak: Puzzle Game**, iPhone first, then Android from the same Capacitor
-   project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Step 2,
-   the Capacitor app, is built (see "Now"); Matt is enrolled in the Apple Developer Program. Next: Matt's one-time
-   setup (`docs/APP_STORE.md`, "Step 2: the one-time setup"), the first TestFlight build and the checks on his
-   iPhone, then step 3 (native touches).
+   project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Steps 2
+   (the Capacitor app, on TestFlight) and 3 (native touches) are built. Next: Matt's step 3 setup (Game Center on the
+   bundle ID, the profile again, the 19 achievements in App Store Connect, a TelemetryDeck account), then step 4 (the
+   store), step 5 (rewarded ads) and step 6 (launch). Matt's own to-dos: the paid-apps agreement, bank and tax, the
+   AdMob account and the privacy policy. The next batch of dailies and `DAILY_ONE` (launch day) wait until near
+   launch.
 3. **Rework the scores** later (deferred by Matt).
 4. **Beyond the castle (past 1100):** on hold while the app ships. Ideas: the Kingdom (a map of named places) or a
    sky bridge to the Far tower; rooms of 25–30 named levels that keep getting harder. `trap-lab.json` stays (#60).
