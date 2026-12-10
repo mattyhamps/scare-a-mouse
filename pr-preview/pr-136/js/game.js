@@ -2358,7 +2358,7 @@ Promise.all([
     $('shop').classList.remove('busy');
     if (r.status === 'purchased' && grant(r.txn)) { toast('Thank you! It has been added.'); afterGrant(); }
     else if (r.status === 'pending') notice('Waiting for approval', 'Someone needs to OK this purchase. Your cheese arrives as soon as they do, even if you close the game.');
-    else if (r.status === 'cancelled') notice("That didn't go through", 'The purchase was cancelled, so nothing was charged.');
+    else if (r.status === 'cancelled') { notice("That didn't go through", 'The purchase was cancelled, so nothing was charged.'); Native.store.recheck(); }
     else if (r.status !== 'purchased') {
       // Apple can still finish a purchase after the sheet gives up on it here (Matt, build 7: leaving for a password
       // manager to sign in), so look for it now and whenever the game comes back; it's given once, as always
