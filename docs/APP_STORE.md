@@ -18,6 +18,11 @@ show screenshots of visual changes first, as usual.
   young children, so it doesn't go in Apple's Kids category.
 - **Publisher:** Matt publishes as an individual, so his legal name shows as the seller. If the game takes
   off, he can form an LLC later and convert the account; nothing here should depend on the seller name.
+  (Matt, 10 December 2026, after weighing a Pennsylvania LLC: stay individual for now.)
+- **Not in the EU at first** (Matt, 10 December 2026): with purchases and ads the game counts as a "trader" under the
+  EU's Digital Services Act, and Apple then shows the seller's address, phone number and email on the EU App Store
+  page. So 1.0 leaves out the EU's 27 countries, in the app's availability and every product's (`tools/app/products.js`),
+  until there's an address to show that isn't Matt's home (a PO box, or an LLC's). Everywhere else is unaffected.
 - **Platforms:** iPhone and Android, from one Capacitor project around the same web game. The iPhone
   launches first; Android follows once Google's closed test is done (it takes at least two weeks, so start
   it early).
@@ -333,6 +338,56 @@ Check: buy each product in the sandbox (TestFlight), with the cheese and items a
 restore the pass on a second device. Also: a cancelled purchase, an Ask to Buy purchase left pending, and a
 purchase confirmed while the app was closed.
 
+**Decided** (Matt, 10 December 2026):
+- **StoreKit directly**, in the app's own plugin (like Game Center): no RevenueCat, no account, no third party in
+  the privacy policy.
+- **One pull request** for all of step 4 (Check, Sweep and held items included).
+- **Layout B** for the help: Hint, Check and Sweep beside Go, each with a small drawing, its name and, under it, the
+  price, "free", a held count ("x3") or "ad"; Reset is a small round-arrow button at the tray's right. On short screens
+  the drawings drop. The swept squares get a soft grey wash (lighter than the mockup).
+
+**Built:**
+- **Check** (1 cheese or a held check): "Check: 2 of the 3 animals you placed are on the right square." It needs an
+  animal placed. **Sweep** (3 cheese or a held sweep, once per level): about half of the empty squares no animal goes
+  on get the grey wash (never a wall, trap, turn tile, trapdoor or a square of the solution; the same half every time),
+  animals can't go there, and any already there go back to the tray. Both count as help, so the level earns no
+  cheese, and both are kept with the level's hints (`hintBook`: k, the checks used, and s, swept). In the Outside
+  (1-100) only Hint (free) and Go show; Check and Sweep arrive with the cheese at the castle gate. The daily shows only
+  Go (Reset is in the tray).
+- **Held items** (`cm_held`): hints, checks, sweeps and streak savers. A held item is always used before cheese.
+- **"Need more cheese"** when the player can't pay (never in the Outside): the strip ("1 of 3 for a sweep"), "Need 3
+  cheese. You have 1.", "Watch an ad: free" (greyed, "Coming soon", until step 5), "Get cheese" and "Not now". After a
+  purchase that covers it, the shop closes and the help they tapped is given.
+- **The shop** ("Cheese shop"): opened by the market stall left of the cheese count (from level 101), the cheese count
+  itself, home's shop button and "Get cheese". "You have", the two cheese packs, the three kits (with the pass, or the
+  cheaper ones once the pass is owned; "Best value" on the Explorer Kit), the Daily pass, a streak saver for 10 cheese,
+  "Restore purchases" and "Close". Prices come from the store. On the website it says purchases work in the app.
+- **The Daily pass:** unlimited daily runs ("unlimited runs (Daily pass)" in the tip; the out-of-runs panel offers it
+  with its price, and buying it there carries on the run) and every past puzzle in the archive.
+- **Streak savers:** "Keep your streak?" uses one if held ("Use a streak saver · You have 1"), or opens the shop.
+- **Purchases** (`js/native.js`, `Native.store`; StoreKit 2 in `app/plugins/pipsqueak-native`): a purchase is given
+  only once the store confirms it, saved (cheese, held items, the pass and the transaction's ID in `cm_txns`, so no
+  transaction is ever given twice), and only then finished. Ones that arrive on their own (Ask to Buy approved later,
+  one confirmed while the game was closed, one not finished last time) are given the same way at the next launch. At
+  launch the Daily pass comes back if it's owned. "Restore purchases" syncs with the App Store and brings back the pass
+  (a kit with the pass gives back only the pass, never its items again). Pending, failed and cancelled purchases and
+  being offline get the plain panels below.
+- **Developer mode** on the website has a pretend store, so the shop can be tried on a preview (release builds strip
+  it).
+- **The products in App Store Connect**: the "In-app purchases" workflow (`tools/app/products.js`) creates the nine
+  products with their names, descriptions, US prices, availability (not the EU) and a review screenshot of the shop
+  (`app/products/review-shop.png`).
+
+### Step 4: Matt's setup
+
+1. **The Paid Applications agreement, bank and tax** (App Store Connect → Business), as yourself. Purchases, even
+   TestFlight's sandbox ones, only work once the agreement is active.
+2. **The products:** Actions → **In-app purchases** → Run workflow, **check** first, then **create** (each run waits
+   for your approval, like the builds).
+3. **The app's availability:** App Store Connect → the app → Pricing and Availability: every country but the EU's 27.
+4. **A test build** ("iPhone app", kind test). On TestFlight purchases are free sandbox ones: buy each product, close the
+   app half way through one, cancel one, and restore the pass after deleting and reinstalling the app.
+
 ### The cheese flow (Matt approved the mockups and decided the details, 9 December 2026)
 
 How a player meets the shop and the ads. Small panels over the level, in the game's paper-card style; the level
@@ -490,7 +545,11 @@ ahead (no downloads from a server for 1.0). How they're made: `docs/DEVELOPING.m
 Ads ship in 1.0 with the store, not in a later update (Matt, 8 December 2026), so "help by ad is always there"
 holds from the first version.
 
-1. **AdMob rewarded ads,** non-personalized, wired into the place left in step 1: "Watch an ad for this
+1. **AdMob rewarded ads,** non-personalized, wired into the place left in step 1. **Non-personalized from day one**
+   (Matt, 10 December 2026): the game's cartoon animals put it near the line of the US children's privacy law (COPPA),
+   so no ad tracking at all, with the ad network's child-directed or mixed-audience setting that only allows ads
+   chosen by the game, not by the player. Check the level stats against it too. The ad buttons already in place
+   ("Watch an ad: free", "Watch an ad for another run") are greyed as "Coming soon" until this step: "Watch an ad for this
    hint" (and for a check, and the daily's extra runs). The ad gives that one hint step, check or run. Nothing is
    free when no ad plays: offline or with no ad to show, the panels in "The cheese flow" (step 4) say so.
 2. **Google's consent screen** for EU and UK players (AdMob's UMP SDK).

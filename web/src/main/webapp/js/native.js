@@ -25,6 +25,7 @@ window.storageReady = (async () => {
 //                         when the phone's System Haptics setting is off.
 //   Native.achievements(ids)  Game Center: the achievements earned so far (the plugin skips ones already unlocked).
 //   Native.signal(name, params)  one anonymous level stat (TelemetryDeck): never anything that identifies a player.
+//   Native.store          in-app purchases (below).
 //   Native.testBuild      set by developer mode (js/game.js), so a test build's stats are kept apart. Release builds
 //                         strip developer mode, so it stays false there.
 window.Native = (() => {
@@ -37,5 +38,25 @@ window.Native = (() => {
     haptic(kind) { const h = HAPTIC[kind]; if (h) call('Haptics', h[0], h[1]); },
     achievements(ids) { if (ids.length) call('Pipsqueak', 'achievements', { ids }); },
     signal(name, params = {}) { call('Pipsqueak', 'signal', { name, params, test: this.testBuild }); },
+    // In-app purchases (docs/APP_STORE.md, step 4), StoreKit through the app's own plugin. Every call answers a
+    // promise; null when there's no store (the website) or the call failed.
+    //   products(ids)  [{ id, price }]: the price as the store shows it, in the player's own currency
+    //   buy(id)        { status: 'purchased' | 'pending' | 'cancelled' | 'failed', txn: { id, product } }
+    //   finish(id)     tells the store a transaction has been given (only after it's saved)
+    //   owned()        the one-time products owned ({ ids }): what the Daily pass and restore go by
+    //   restore()      syncs with the App Store, then owned()
+    //   listen(f)      f({ id, product }) for each transaction that arrives on its own: one approved later (Ask to
+    //                  Buy), one confirmed while the game was closed, or one not finished last time
+    store: {
+      get available() { return !!(app && C.Plugins && C.Plugins.Pipsqueak); },
+      ask(method, args) { if (!this.available) return Promise.resolve(null);
+        try { return Promise.resolve(C.Plugins.Pipsqueak[method](args || {})).catch(() => null); } catch (e) { return Promise.resolve(null); } },
+      products(ids) { return this.ask('products', { ids }).then(r => r ? r.products : null); },
+      buy(id) { return this.ask('purchase', { id }).then(r => r || { status: 'failed' }); },
+      finish(id) { return this.ask('finish', { id }); },
+      owned() { return this.ask('owned').then(r => r ? r.ids : null); },
+      restore() { return this.ask('restore').then(r => r ? r.ids : null); },
+      listen(f) { if (!this.available) return; try { C.Plugins.Pipsqueak.addListener('transaction', f); this.ask('start'); } catch (e) {} },
+    },
   };
 })();

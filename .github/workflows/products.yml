@@ -1,0 +1,34 @@
+# Puts the store's products into App Store Connect (docs/APP_STORE.md, step 4): each in-app purchase with its English
+# (U.S.) name and description, its price, where it's sold (not the EU, for now) and the review screenshot, through the
+# App Store Connect API (tools/app/products.js). Run it from the Actions tab: "check" first (changes nothing, lists what
+# it would do), then "create". Safe to run again: it skips what's already there and never changes or deletes a product.
+# Uses the App Manager key in the "app-store" environment (main only; each run waits for Matt's approval).
+name: In-app purchases
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check (changes nothing) or create'
+        type: choice
+        options: [check, create]
+        default: check
+
+permissions:
+  contents: read
+
+jobs:
+  products:
+    runs-on: ubuntu-latest
+    environment: app-store
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Products (${{ inputs.mode }})
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node tools/app/products.js "${{ inputs.mode }}"
