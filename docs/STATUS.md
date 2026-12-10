@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 10 December 2026 (a purchase finished away from the game still arrives)._
+_Last updated: 10 December 2026 (iPhone builds can use Intel Macs)._
 
 ## Now
 
@@ -139,6 +139,9 @@ _Last updated: 10 December 2026 (a purchase finished away from the game still ar
   manager to sign in made the purchase sheet report a failure, though Apple can still finish it. Now the game says
   "Still checking" (not "nothing was charged"), looks again at once and whenever it comes back to the screen, and
   gives anything it finds once, as always. A cancelled purchase still says nothing was charged.
+- **iPhone builds can use Intel Macs** (Matt, 10 December 2026): GitHub's Apple-chip Macs were all busy for hours,
+  so each build waited 15 minutes and was cancelled. "iPhone app" now asks which Macs to use: apple (the usual) or
+  intel (`macos-26-intel`, slower but free when the others aren't).
 - **Still planned for home** (not built): ads (App Store step 5). Details in `docs/APP_STORE.md`, "Home screen and the
   daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; built with the store in step 4, the ads
