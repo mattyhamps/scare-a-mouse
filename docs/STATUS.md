@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 10 December 2026 (the shop opens over the home screen)._
+_Last updated: 10 December 2026 (a purchase finished away from the game still arrives)._
 
 ## Now
 
@@ -135,6 +135,10 @@ _Last updated: 10 December 2026 (the shop opens over the home screen)._
   1.0 leaves out the EU (its trader rules would put his address on the store page).
 - **The shop opens over the home screen** (Matt, build 7, 10 December 2026): from home's shop button it opened behind
   the home screen, so it only showed once he left home. The shop and its notices now sit above home.
+- **A purchase finished away from the game still arrives** (Matt, build 7, 10 December 2026): going to a password
+  manager to sign in made the purchase sheet report a failure, though Apple can still finish it. Now the game says
+  "Still checking" (not "nothing was charged"), looks again at once and whenever it comes back to the screen, and
+  gives anything it finds once, as always. A cancelled purchase still says nothing was charged.
 - **Still planned for home** (not built): ads (App Store step 5). Details in `docs/APP_STORE.md`, "Home screen and the
   daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; built with the store in step 4, the ads

@@ -24,7 +24,8 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "finish", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "owned", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unfinished", returnType: CAPPluginReturnPromise)
     ]
 
     // ---- Game Center ----
@@ -187,14 +188,24 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func start(_ call: CAPPluginCall) {
         call.resolve()
         guard updates == nil else { return }
-        let send: @MainActor (Transaction) -> Void = { [weak self] t in
-            guard let self = self, t.revocationDate == nil else { return }
-            self.waitingToFinish[String(t.id)] = t
-            self.notifyListeners("transaction", data: self.txnData(t), retainUntilConsumed: true)
-        }
         updates = Task { @MainActor in
-            for await r in Transaction.unfinished { if case .verified(let t) = r { send(t) } }
-            for await r in Transaction.updates { if case .verified(let t) = r { send(t) } }
+            for await r in Transaction.unfinished { if case .verified(let t) = r { self.send(t) } }
+            for await r in Transaction.updates { if case .verified(let t) = r { self.send(t) } }
         }
+    }
+
+    // Looks again for transactions not finished yet: one Apple finished after the purchase sheet gave up here (the
+    // player went to a password manager to sign in, say). The game gives each one only once.
+    @objc func unfinished(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            for await r in Transaction.unfinished { if case .verified(let t) = r { self.send(t) } }
+            call.resolve()
+        }
+    }
+
+    @MainActor private func send(_ t: Transaction) {
+        guard t.revocationDate == nil else { return }
+        waitingToFinish[String(t.id)] = t
+        notifyListeners("transaction", data: txnData(t), retainUntilConsumed: true)
     }
 }
