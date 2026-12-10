@@ -2305,6 +2305,7 @@ Promise.all([
   // After a purchase, or one that arrived on its own: refresh what's showing, and give the help that was waiting.
   function afterGrant() {
     updateButtons(); showCheese(true);
+    if ($('notice').classList.contains('show') && $('ntTitle').textContent === 'Still checking') $('notice').classList.remove('show');
     if ($('shop').classList.contains('show')) renderShop();
     if ($('archive').classList.contains('show')) renderArchive();
     if ($('home').classList.contains('show')) renderDailyCard();
@@ -2316,6 +2317,8 @@ Promise.all([
   // finished last time), and at launch the Daily pass if it's owned (never a kit's items: those only come from a new
   // transaction).
   Native.store.listen(txn => { if (grant(txn)) { afterGrant(); toast('Your purchase has arrived.'); } });
+  // back from another app (a password manager, Settings, the App Store): any purchase finished meanwhile
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) Native.store.recheck(); });
   if (Native.store.available) Native.store.owned().then(ids => { if (ids && ids.some(id => PRODUCTS[id] && PRODUCTS[id].pass)) { setPass(); afterGrant(); } });
   // Plain panels with one or more buttons: [label, class, action]
   function notice(title, text, buttons = [['OK', 'go']]) {
@@ -2335,7 +2338,13 @@ Promise.all([
     $('shop').classList.remove('busy');
     if (r.status === 'purchased' && grant(r.txn)) { toast('Thank you! It has been added.'); afterGrant(); }
     else if (r.status === 'pending') notice('Waiting for approval', 'Someone needs to OK this purchase. Your cheese arrives as soon as they do, even if you close the game.');
-    else if (r.status !== 'purchased') notice("That didn't go through", "The purchase didn't finish, so nothing was charged. You can try again any time.");
+    else if (r.status === 'cancelled') notice("That didn't go through", 'The purchase was cancelled, so nothing was charged.');
+    else if (r.status !== 'purchased') {
+      // Apple can still finish a purchase after the sheet gives up on it here (Matt, build 7: leaving for a password
+      // manager to sign in), so look for it now and whenever the game comes back; it's given once, as always
+      notice('Still checking', "Apple didn't confirm the purchase here. If it went through, it arrives on its own in a moment, and nothing is ever charged twice.");
+      Native.store.recheck();
+    }
   }
   // The shop: what you have, then cheese, the kits, the Daily pass and streak savers. It only ever opens when the
   // player asks (the market stall, the cheese count, "Get cheese"). after: the help to give once it's affordable.
