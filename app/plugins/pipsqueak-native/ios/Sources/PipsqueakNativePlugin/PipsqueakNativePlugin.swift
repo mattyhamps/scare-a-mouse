@@ -142,7 +142,15 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 var product = self.loaded[id]
                 if product == nil { product = try await Product.products(for: [id]).first }
                 guard let p = product else { call.resolve(["status": "failed"]); return }
-                switch try await p.purchase() {
+                // Apple's purchase sheet tied to the game's own window (iOS 17 and later): without it, opening a
+                // password manager to sign in made the sheet give up as if cancelled (Matt, build 11)
+                let result: Product.PurchaseResult
+                if #available(iOS 17.0, *), let scene = self.bridge?.viewController?.view.window?.windowScene {
+                    result = try await p.purchase(confirmIn: scene)
+                } else {
+                    result = try await p.purchase()
+                }
+                switch result {
                 case .success(let result):
                     guard case .verified(let t) = result else { call.resolve(["status": "failed"]); return }
                     self.waitingToFinish[String(t.id)] = t
