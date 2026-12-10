@@ -183,7 +183,8 @@ restarting the phone, and the web version is unchanged.
   `index.html`. `tools/app/strip-dev.js` cuts it out of a copy of the built site for release builds, and fails if any
   trace is left; CI runs it on every build of the site, so a change that breaks it shows at once.
 - `PrivacyInfo.xcprivacy`: no tracking, nothing collected, UserDefaults with reason CA92.1.
-- The icon is "D Board" (Matt's pick of four, 9 December 2026): Pip on the cream board with a red arrow to the hole.
+- The icon is "Peek" (Matt, 9 December 2026, replacing "D Board"): Pip peeking out of the hole on plain cream, with the
+  game's castle faded on a hill behind in soft colours (no checkered board, no outline).
   The launch screen is Pip on the game's brown page. Both are drawn by `tools/app/icons.js` from the game's own Pip.
 - `.github/workflows/ios.yml` ("iPhone app", run by hand) builds a **test** or **release** build, signs it with Matt's
   own certificate (manual signing, below) and uploads it to TestFlight. The build number is the run number; the run's summary says which kind it is.
