@@ -1609,7 +1609,7 @@ Promise.all([
       solved[levelKey(L)] = placed.map(p=>({t:p.t,x:p.x,y:p.y})); store.set('cm_solved',solved); levelTitle();
       renderDots(); Native.haptic('win');
       if (first) Native.signal('Level.solved', { level: li + 1, goes, hintSteps: hints.h.reduce((a, b) => a + b, 0) });
-      reportAchievements();
+      reportAchievements(); startAds();
       const last = li===LEVELS.length-1, cleared = !wasCleared && roomCleared(rIdx);
       // Cheese for a first solve: 1 with no hints (3 on a boss level), none with; +2 for clearing a room.
       const paid = hasCheese(li), forLevel = paid && first && !hintShown ? (isBoss(li) ? 3 : 1) : 0, earned = forLevel + (paid && cleared ? 2 : 0);
@@ -2109,7 +2109,8 @@ Promise.all([
   const reportAchievements = () => { if (Native.app && reached() >= 100) Native.achievements(earnedAchievements()); };
   const dailyRec = n => { const k = levelKey(dailyOf(n)); return dailyLog[k] || (dailyLog[k] = { n, runs: 0 }); };
   // the runs are used up (never with the Daily pass: unlimited runs)
-  const runsOut = r => !passOwned && r.runs >= DAILY_RUNS;
+  // (each ad watched for another run adds one: r.ads)
+  const runsOut = r => !passOwned && r.runs >= DAILY_RUNS + (r.ads || 0);
   const dailyOver = () => daily.rec.won || runsOut(daily.rec);
   // The streak is about to end: the day after its last day was missed or lost (and there was a puzzle that day).
   // Until the player lets it end (or, with the store, uses a streak saver) it still shows.
@@ -2175,8 +2176,8 @@ Promise.all([
     ['dailyWin', 'dailyOut'].forEach(id => $(id).classList.remove('show'));
   }
   function dailyTip() {
-    const r = daily.rec, left = Math.max(0, DAILY_RUNS - r.runs);
-    $('tip').textContent = `Daily #${daily.n} · ` + (daily.arch ? 'archive · ' : '') + (r.won ? `solved in ${runsText(r.runs)}` : passOwned ? 'unlimited runs (Daily pass)' : left ? `${left} of ${DAILY_RUNS} runs left` : 'no runs left');
+    const r = daily.rec, left = Math.max(0, DAILY_RUNS + (r.ads || 0) - r.runs);
+    $('tip').textContent = `Daily #${daily.n} · ` + (daily.arch ? 'archive · ' : '') + (r.won ? `solved in ${runsText(r.runs)}` : passOwned ? 'unlimited runs (Daily pass)' : left ? (r.ads ? `${left} run${left === 1 ? '' : 's'} left` : `${left} of ${DAILY_RUNS} runs left`) : 'no runs left');
   }
   function finishDaily(res) {
     const r = daily.rec;
@@ -2223,12 +2224,16 @@ Promise.all([
   function showDailyOut() {
     const r = daily.rec;
     $('doBig').innerHTML = art('mouse', 64);
-    $('doText').textContent = !r.lost ? "Pip didn't make it out this time." : daily.arch ? `You used all ${DAILY_RUNS} runs on this puzzle.` : `You used all ${DAILY_RUNS} runs on today's puzzle. ${nextText()}`;
-    $('doAd').hidden = !!r.lost; $('doAd').innerHTML = 'Watch an ad for another run<small>Coming soon</small>';
+    $('doText').textContent = !r.lost ? "Pip didn't make it out this time." : daily.arch ? `You used all ${r.runs} runs on this puzzle.` : `You used all ${r.runs} runs on today's puzzle. ${nextText()}`;
+    $('doAd').hidden = !!r.lost; $('doAd').innerHTML = `${icon('play', 16)} Watch an ad for another run`;
     $('doPass').hidden = !!r.lost || passOwned; $('doPass').innerHTML = `Daily pass: unlimited runs, forever${prices[PASS] ? `<small>${prices[PASS]}</small>` : ''}`;
     $('doNo').innerHTML = r.lost ? icon('home', 18) + ' Home' : 'Not now';
     $('dailyOut').classList.add('show');
   }
+  // an ad watched to the end gives one more run (as many as they like: Matt, 10 December 2026)
+  $('doAd').onclick = () => watchAd('run', $('doAd'), () => {
+    daily.rec.ads = (daily.rec.ads || 0) + 1; saveDaily();
+    $('dailyOut').classList.remove('show'); mode = 'edit'; backToStart(); dailyTip(); updateButtons(); toast('One more run. Go again!'); });
   $('doNo').onclick = () => { const arch = daily.arch; if (!daily.rec.lost) { daily.rec.lost = true; saveDaily(); } showHome(); if (arch) openArchive(); };
 
   // The archive (docs/APP_STORE.md, "The archive"): every past daily, a month at a time, newest first. Free players can
@@ -2394,10 +2399,12 @@ Promise.all([
       + `<button class="buy cheesy" id="buySaver"${cheese >= SAVER_PRICE ? '' : ' disabled'}>${SAVER_PRICE} ${icon('cheese', 14)}</button></div>`;
     if (!storeOn()) h += '<p class="shop-note">Purchases work in the Pipsqueak app.</p>';
     $('shopList').innerHTML = h;
+    $('shopPrivacy').hidden = !adPrivacy;
     $('shopList').querySelectorAll('.buy[data-id]').forEach(b => b.onclick = () => buy(b.dataset.id));
     $('buySaver').onclick = () => { if (cheese < SAVER_PRICE) return; addCheese(-SAVER_PRICE); held.saver++; saveHeld(); toast('Streak saver added.'); renderShop();
       if (shopAfter && shopAfter.saver) { const f = shopAfter.give; shopAfter = null; $('shop').classList.remove('show'); f(); } };
   }
+  $('shopPrivacy').onclick = () => Native.ads.privacy().then(r => { if (r) adPrivacy = !!r.privacy; renderShop(); });
   $('shopClose').onclick = () => { shopAfter = null; $('shop').classList.remove('show'); };
   $('shopRestore').onclick = async () => {
     if (!online()) { offlineNotice(); return; }
@@ -2407,12 +2414,38 @@ Promise.all([
     if (ids.some(id => PRODUCTS[id] && PRODUCTS[id].pass)) { setPass(); afterGrant(); notice('Restored', 'Your Daily pass is back.'); }
     else notice('Nothing to restore', 'There are no earlier purchases to bring back. Cheese and kits stay on the phone they were bought on.');
   };
-  // Not enough cheese for the help they tapped (never in the Outside, where help is free): an ad (step 5) or the shop.
+  // Rewarded ads (docs/APP_STORE.md, step 5): only ever when the player taps "Watch an ad", for one hint step, check,
+  // sweep or daily run. Only an ad watched to the end gives it: nothing is free when no ad plays.
+  /*<dev>*/
+  // Developer mode on the website: a pretend ad (a moment's wait), so the flow can be tried on a preview.
+  const fakeAds = DEV && !Native.ads.available ? { show: () => new Promise(res => setTimeout(() => res('rewarded'), 700)) } : null;
+  /*</dev>*/
+  const Ads = /*<dev>*/fakeAds || /*</dev>*/Native.ads;
+  const adsOn = () => /*<dev>*/!!fakeAds || /*</dev>*/Native.ads.available;
+  let adPrivacy = false;   // the player can change their ad choices (Google's consent screen was shown): the shop links to it
+  // Ads start once the castle opens (Google's consent screen first, where the law asks for it), never in the Outside.
+  const startAds = () => { if (Native.ads.available && reached() >= 100) Native.ads.start().then(r => { adPrivacy = !!(r && r.privacy); }); };
+  let adBusy = false;
+  async function watchAd(what, btn, give) {
+    if (adBusy) return;
+    if (!online()) { offlineNotice(); return; }
+    if (!adsOn()) { notice('Watch an ad', 'Ads work in the Pipsqueak app.'); return; }
+    adBusy = true; const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Loading an ad…';
+    const r = await Ads.show();
+    adBusy = false; btn.disabled = false; btn.innerHTML = label;
+    Native.signal('Ad.' + r, { for: what });
+    if (r === 'rewarded') give();
+    else if (r === 'closed') notice('The ad ended early', "Only an ad watched to the end counts. You can try again whenever you like.");
+    else notice('No ad right now', "There's no ad to show right now. Try again in a little while, or get cheese in the shop.");
+  }
+  // Not enough cheese for the help they tapped (never in the Outside, where help is free): an ad or the shop.
   const HELP_NAME = { hint: 'a hint', check: 'a check', sweep: 'a sweep' };
   function needCheese(kind, cost, again) {
     $('ncStrip').innerHTML = `${icon('cheese', 24)}<span>${cheese} of ${cost} for ${HELP_NAME[kind]}</span>`;
     $('ncText').textContent = `Need ${cost} cheese. You have ${cheese}.`;
-    $('ncAd').disabled = true; $('ncAd').classList.add('soon'); $('ncAd').innerHTML = 'Watch an ad: free<small>Coming soon</small>';
+    $('ncAd').innerHTML = `${icon('play', 16)} Watch an ad for ${HELP_NAME[kind]}`;
+    // the ad gives one held item of that kind, then the help they tapped uses it (kept if it can't be used right now)
+    $('ncAd').onclick = () => watchAd(kind, $('ncAd'), () => { held[kind]++; saveHeld(); $('needCheese').classList.remove('show'); updateButtons(); again(); });
     $('ncShop').onclick = () => openShop({ ready: () => held[kind] > 0 || cheese >= cost, give: again });
     $('needCheese').classList.add('show');
   }
@@ -2484,6 +2517,7 @@ Promise.all([
   else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }
   if (DEMO) load(li);
   else { load(li, true); homeCard = true; showHome(); reportAchievements(); }
+  startAds();
   /*<dev>*/
   checkDevLink();
   window.addEventListener('hashchange', checkDevLink);

@@ -109,9 +109,12 @@ and the level stats.
 3. **Decide about the EU** before step 6 (the launch). Selling there (purchases or ads) means Apple shows a contact
    address, phone and email on the EU store. A PO box is fine for the address. Otherwise, leave the EU
    out at launch.
-4. **At step 4:** a RevenueCat account (free at this size) and the Paid Apps agreement, tax (W-9) and bank
-   details in App Store Connect.
-5. **At step 5:** a Google AdMob account (one account covers both phones).
+4. **At step 4:** the Paid Apps agreement, tax (W-9) and bank details in App Store Connect (done). The store uses
+   StoreKit directly, so no RevenueCat account is needed (the one Matt made can be deleted).
+5. **At step 5:** a Google AdMob account (one account covers both phones): done, with the iOS app and its rewarded
+   ad unit (10 December 2026). Still to do in AdMob before launch, in "Privacy & messaging": create and publish the
+   consent message for the EEA, the UK and Switzerland (the European regulations message), so the consent screen has
+   something to show. Then `app-ads.txt` (step 5, item 3).
 6. **An LLC isn't needed now.** If the game takes off, Matt can form one (Pennsylvania: $125, then $7 a
    year) and convert the Apple account to an organization, keeping the app.
 7. **For Android:** a Google Play developer account ($25 once) and 12 testers for the closed test (see
@@ -320,13 +323,13 @@ the phone, and the board's squares are easy enough to tap (item 6).
 The products are in "How the game earns" above. Check and sweep, held items and the Daily pass need the game
 changes first (their own pull requests, after the Capacitor step).
 
-1. **RevenueCat** (or StoreKit directly) for the two cheese packs, the three kits and the Daily pass.
+1. **StoreKit directly** (see "Decided" below) for the two cheese packs, the three kits and the Daily pass.
    - The cheese packs are consumables. The Daily pass is a non-consumable, so "Restore purchases" brings it back
      on a new phone.
    - A store can't change a product's price for one player, so each kit is two products: with the pass and
      without (the cheaper one). The shop shows the one that fits.
    - A pass that comes in a kit must restore like the pass alone (Apple requires it). So a kit with the pass is
-     a non-consumable, or grants the pass as a RevenueCat entitlement; either way restoring gives back the pass,
+     a non-consumable; restoring gives back the pass,
      never the kit's items again.
 2. **A small shop:** opened from the cheese count and from the "not enough cheese" panel, as in "The cheese
    flow" below (Matt approved the mockups).
@@ -557,6 +560,28 @@ holds from the first version.
 3. **An `app-ads.txt` file** on Matt's website.
 4. **Update the privacy policy and Apple's privacy labels** for the ads (see "Privacy checklist" below).
 
+**Built** (10 December 2026), decided with Matt:
+- **Only ads rated for general audiences** (G), not marked child-directed (the game is 13+), always non-personalized
+  (`npa=1`), so there's no tracking pop-up.
+- **No limit on extra daily runs by ad:** each ad watched to the end gives one more run (Matt).
+- **The ad gives one held item** of the kind that was tapped (a hint step, a check or a sweep), and the help is used
+  at once. If it can't be used right then, it's kept, so a watched ad is never wasted.
+- **Ads start once the castle opens** (level 100 solved), never in the Outside: Google's consent screen first, where
+  the law asks for it (Google decides where), then the first ad loads ahead so it shows at once. If the consent
+  screen was shown, the shop has an "Ad privacy choices" link to change the answer.
+- **Test builds show Google's test ad**, never real ones (tapping your own real ads breaks AdMob's rules). The real
+  ad unit is in `app/capacitor.config.json` and the AdMob app ID in `Info.plist`; neither is a secret.
+- The code is in the app's own plugin (Google Mobile Ads and Google's consent SDK by Swift Package Manager), like the
+  store, and `Native.ads` in `js/native.js`. On the website the ad buttons say ads work in the app; developer mode
+  there gets a pretend ad.
+- **`app-ads.txt`:** AdMob checks it at the root of the developer website given in the App Store listing, so it needs
+  a site at a domain's root: a repository named `mattyhamps.github.io` (served at `https://mattyhamps.github.io/`)
+  works, or a domain of Matt's. Its one line: `google.com, pub-5226045080469323, DIRECT, f08c47fec0942fa0`.
+
+Check on a test build: "Watch an ad" for a hint, a check, a sweep and a daily run (Google's test ad, watched to the
+end and closed early), offline, and the consent screen (Google's test settings can make the phone count as in the
+UK).
+
 ## Step 6: launch 1.0
 
 1. **App Store listing:**
@@ -585,7 +610,7 @@ Store Connect and Play Console, so check them against the app each time an SDK i
 | What | Data | Why |
 | --- | --- | --- |
 | AdMob (Google) | device information, IP address, ad interactions; non-personalized ads only | rewarded ads |
-| RevenueCat | purchases, an anonymous app user ID | the store, restoring the Daily pass |
+| The App Store (StoreKit) | purchases, handled by Apple | the store, restoring the Daily pass |
 | Level stats (TelemetryDeck, step 3) | anonymous: which level, hints used, Go presses, where players stop, and a hashed install ID to count players; never anything that identifies a player | finding too-hard levels |
 | Game Center (step 3) | handled by Apple, under Apple's policy | achievements |
 
@@ -611,14 +636,15 @@ email address asked for.
      Capacitor's current docs for any other API its core or plugins expect the app to declare (file timestamps,
      disk space, system boot time).
    - `NSPrivacyTracking` is false and `NSPrivacyTrackingDomains` is empty (non-personalized ads, no tracking).
-   - Check that AdMob (Google Mobile Ads and UMP), RevenueCat and the stats SDK each ship their own manifest in the
+   - Check that AdMob (Google Mobile Ads and UMP) and the stats SDK each ship their own manifest in the
      versions used. Xcode's "Generate Privacy Report" on the archive shows the combined result; keep it with the
      release notes.
 3. **Apple's privacy labels and Google's Data safety form,** kept in step with the table above:
    - **AdMob:** fill in from Google's current "AdMob data disclosure" guides for each store (they list the data types:
      device or other IDs, coarse location from the IP address, advertising data, product interaction, diagnostics).
      Used for third-party advertising; not used for tracking (Apple) and not sold.
-   - **RevenueCat:** purchase history and an anonymous user ID, for app functionality, from RevenueCat's own guide.
+   - **Purchases:** made through Apple (StoreKit), with nothing sent anywhere else: check whether Apple's labels still
+     ask for purchase history when the app itself keeps only what was bought on the phone.
    - **Level stats:** product interaction, for analytics, not linked to the player and not used for tracking.
    - **Game Center:** Apple's, nothing to declare for it.
    - Data is encrypted in transit (Google asks), and nothing else is collected. Progress stays on the device.
@@ -640,7 +666,7 @@ email address asked for.
 5. **Google's consent screen (UMP) for EU and UK players,** shown and answered before any ad is requested. Set the
    message up in AdMob's "Privacy & messaging". If AdMob also asks for a US state privacy message, add it there.
 6. **A privacy policy page and a support page** on GitHub Pages:
-   - The policy lists exactly the table above, says progress stays on the phone, names Google, RevenueCat, the stats
+   - The policy lists exactly the table above, says progress stays on the phone, names Google, the stats
      service and Apple with links to their policies, gives a contact address, and says the website's host (GitHub)
      sees visitors' IP addresses. The website itself has no ads, store or stats.
    - The support page: how to play, restoring purchases, and a contact address.
@@ -704,10 +730,9 @@ in Play Console when each part starts, since they change from time to time.
     August). Use the level Play Console asks for.
 - **Step 3 (native touches):** Google Play Games achievements are optional; skip them at first unless Matt
   wants them. Capacitor's Haptics plugin works on Android too. The same privacy-friendly level stats.
-- **Step 4 (the store):** **Google Play Billing, through RevenueCat**, the same as StoreKit on the
-  iPhone: the same products in Play Console (consumable cheese packs, the Daily pass and the kits), with the
-  same names and prices. RevenueCat keeps one list of products for both stores, so the cheese shop code is the
-  same. Test with Play's license testers (purchases that aren't charged). Google takes 15% of the first $1M
+- **Step 4 (the store):** **Google Play Billing** in the app's own plugin, as StoreKit is on the iPhone: the same
+  products in Play Console (consumable cheese packs, the Daily pass and the kits), with the same names and prices,
+  behind the same `Native.store` calls, so the cheese shop code is the same. Test with Play's license testers (purchases that aren't charged). Google takes 15% of the first $1M
   a year (Apple's Small Business Program is also 15%, but Matt has to sign up for it).
 - **Step 5 (ads, part of 1.0):** **AdMob** rewarded ads on Android too, from the same AdMob account (a separate Android
   app and ad unit in AdMob), wired into the same "Watch an ad" places. The same UMP consent

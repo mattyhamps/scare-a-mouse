@@ -26,6 +26,7 @@ window.storageReady = (async () => {
 //   Native.achievements(ids)  Game Center: the achievements earned so far (the plugin skips ones already unlocked).
 //   Native.signal(name, params)  one anonymous level stat (TelemetryDeck): never anything that identifies a player.
 //   Native.store          in-app purchases (below).
+//   Native.ads            rewarded ads (below).
 //   Native.testBuild      set by developer mode (js/game.js), so a test build's stats are kept apart. Release builds
 //                         strip developer mode, so it stays false there.
 window.Native = (() => {
@@ -59,6 +60,19 @@ window.Native = (() => {
       restore() { return this.ask('restore').then(r => r ? r.ids : null); },
       recheck() { return this.ask('unfinished'); },   // sends any unfinished transaction to listen's f again
       listen(f) { if (!this.available) return; try { C.Plugins.Pipsqueak.addListener('transaction', f); this.ask('start'); } catch (e) {} },
+    },
+    // Rewarded ads (docs/APP_STORE.md, step 5), AdMob through the app's own plugin: only ever when the player taps
+    // "Watch an ad". Test builds get Google's test ad.
+    //   start()   once: Google's consent screen where the law asks for it, then the first ad loads. { ready, privacy }:
+    //             privacy says the player can change their ad choices (the shop has the link).
+    //   show()    'rewarded' (watched: give the help), 'closed' (closed early), 'noad' (none right now) or 'off'
+    //   privacy() Google's form to change those choices, then { ready, privacy }
+    ads: {
+      get available() { return !!(app && C.Plugins && C.Plugins.Pipsqueak && C.Plugins.Pipsqueak.adsShow); },
+      started: null,
+      start() { if (!this.started) this.started = Native.store.ask('adsStart', { test: Native.testBuild }); return this.started; },
+      show() { return this.start().then(() => Native.store.ask('adsShow')).then(r => r ? r.result : 'noad'); },
+      privacy() { return Native.store.ask('adsPrivacy'); },
     },
   };
 })();
