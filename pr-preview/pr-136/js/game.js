@@ -1692,7 +1692,8 @@ Promise.all([
       g.innerHTML=`<span>${art(drag.t,Math.round(cell*0.9))}</span>`;
       document.body.appendChild(g); drag.ghost=g;
       if(drag.el) drag.el.classList.add('lifted');
-      clearHint();
+      // the hint marks go while dragging; the sweep's stay, so it still shows where to put the animal
+      $('board').querySelectorAll('.hint-ring,.hint-area').forEach(e=>e.remove());
     }
     drag.ghost.style.left=e.clientX+'px'; drag.ghost.style.top=e.clientY+'px';
     // aim at the square just above the finger, where the ghost is drawn
@@ -1757,12 +1758,20 @@ Promise.all([
     return open.slice().sort((x, y) => hints.h[y] - hints.h[x])[0];
   }
   const hintPrice = j => hints.c[j] || hints.h[j] >= 2 ? 0 : HINT_PRICE[hints.h[j]];
-  function clearHint(){ $('board').querySelectorAll('.hint-ring,.hint-area,.swept').forEach(e=>e.remove()); }
+  function clearHint(){ $('board').querySelectorAll('.hint-ring,.hint-area,.swept,.in-play').forEach(e=>e.remove()); }
   function drawHints(){
     clearHint();
     if(mode!=='edit') return;
     const add = (cls, css, html='') => { const e=document.createElement('div'); e.className=cls; e.style.cssText=css; e.innerHTML=html; $('board').appendChild(e); };
-    for (const [x, y] of sweptSquares()) add('swept', `left:${P(x)+cell*.05}px;top:${P(y)+cell*.05}px;width:${cell*.9}px;height:${cell*.9}px`);
+    // after a sweep: the swept squares fade out and the squares still in play glow gold (Matt picked "L", 10 December
+    // 2026: marking both reads calmer than greying the swept ones alone)
+    const swept = sweptSquares();
+    if (swept.length) {
+      const out = new Set(swept.map(([x, y]) => x + ',' + y)), taken = new Set(placed.map(p => p.x + ',' + p.y));
+      for (const [x, y] of swept) add('swept', `left:${P(x)}px;top:${P(y)}px;width:${cell}px;height:${cell}px`);
+      for (const [x, y] of openSquares()) if (!out.has(x + ',' + y) && !taken.has(x + ',' + y))
+        add('in-play', `left:${P(x)+cell*.06}px;top:${P(y)+cell*.06}px;width:${cell*.88}px;height:${cell*.88}px`);
+    }
     L.solution.forEach((s, j) => {
       if (hints.c[j] || hints.h[j] >= 2) add('hint-ring' + (hints.c[j] ? ' confirmed' : ''), `left:${P(s.x)+cell*.06}px;top:${P(s.y)+cell*.06}px;width:${cell*.88}px;height:${cell*.88}px`, `<b>${art(s.t,20)}</b>`);
       else if (hints.h[j] === 1) { const r = plan()[j]; add('hint-area', `left:${P(r.ax)}px;top:${P(r.ay)}px;width:${cell*r.w}px;height:${cell*r.h}px`); }
@@ -1798,13 +1807,19 @@ Promise.all([
   }
   // Sweep: greys out about half of the empty squares that no animal goes on (not walls, traps, turn tiles or
   // trapdoors, and never a square of the solution), once per level. Which half is fixed for each level.
+  // the squares an animal could go on: not a wall, trap, turn tile, trapdoor, the hole or a fixed animal's square
+  function openSquares(){
+    const fixed = new Set(L.fixed.map(a => a.x + ',' + a.y));
+    const special = new Set([...L.walls, ...(L.turns || []), ...(L.traps || []), ...(L.trapdoors || [])].map(a => a[0] + ',' + a[1]));
+    const out = [];
+    for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) { const k = x + ',' + y;
+      if (!fixed.has(k) && !special.has(k) && !(x === L.hole[0] && y === L.hole[1])) out.push([x, y]); }
+    return out;
+  }
   function sweptSquares(){
     if (!hints.s) return [];
-    const sol = new Set(L.solution.map(a => a.x + ',' + a.y)), fixed = new Set(L.fixed.map(a => a.x + ',' + a.y));
-    const special = new Set([...L.walls, ...(L.turns || []), ...(L.traps || []), ...(L.trapdoors || [])].map(a => a[0] + ',' + a[1]));
-    const free = [];
-    for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) { const k = x + ',' + y;
-      if (!sol.has(k) && !fixed.has(k) && !special.has(k) && !(x === L.hole[0] && y === L.hole[1])) free.push([x, y]); }
+    const sol = new Set(L.solution.map(a => a.x + ',' + a.y));
+    const free = openSquares().filter(([x, y]) => !sol.has(x + ',' + y));
     const rnd = mulberry([...levelKey(L)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7));
     for (let k = free.length - 1; k > 0; k--) { const m = Math.floor(rnd() * (k + 1)); [free[k], free[m]] = [free[m], free[k]]; }
     return free.slice(0, Math.floor(free.length / 2));
@@ -1818,7 +1833,7 @@ Promise.all([
     // any animal of yours on a swept square goes back to the tray
     const back = placed.filter(p => isSwept(p.x, p.y)).length;
     placed = placed.filter(p => !isSwept(p.x, p.y)); selPlaced = null;
-    $('tip').textContent = 'Sweep: no animal goes on the greyed squares.' + (back ? ` ${back === 1 ? 'One of your animals was' : back + ' of your animals were'} on one, so ${back === 1 ? 'it went' : 'they went'} back.` : '');
+    $('tip').textContent = 'Sweep: nothing goes on the faded squares. Every animal goes on a gold one.' + (back ? ` ${back === 1 ? 'One of your animals was' : back + ' of your animals were'} on one, so ${back === 1 ? 'it went' : 'they went'} back.` : '');
     $('tip').classList.add('hinting');
     Native.signal('Level.sweep', { level: li + 1 });
     renderTray(); renderAnimals(); updateButtons();
