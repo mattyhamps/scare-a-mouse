@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 10 December 2026 (Check waits for a change; a calmer sweep; the purchase sheet on the game's window)._
+_Last updated: 10 December 2026 (rewarded ads, App Store step 5)._
 
 ## Now
 
@@ -150,6 +150,14 @@ _Last updated: 10 December 2026 (Check waits for a change; a calmer sweep; the p
   "checked" and can't be used again until an animal moves (the same board checked again would tell nothing new). After
   a sweep the swept squares fade out and the squares still in play glow gold (Matt picked "L" from several looks; the
   grey boxes were too busy), and both stay while an animal is dragged (they used to vanish until it was placed).
+- **Rewarded ads (App Store step 5)** (10 December 2026): "Watch an ad" now works in the app (AdMob, Matt's account):
+  for a hint step, a check or a sweep on the "Need more cheese" panel, and for another daily run (no limit, Matt).
+  Ads are non-personalized and only ones rated for general audiences (Matt). They start once level 100 is solved,
+  with Google's consent screen first where the law asks for it; the shop then has "Ad privacy choices". Test builds
+  show Google's test ad. Details in `docs/APP_STORE.md`, step 5. Matt's to-dos: the consent message in AdMob's
+  "Privacy & messaging", and a site for `app-ads.txt`. The old RevenueCat mentions are gone (the store uses StoreKit).
+  **iPad:** the app stays iPhone-only for now; Matt can decide before the listing (step 6). An app that has
+  supported iPad can't drop it later, so starting iPhone-only keeps both ways open.
 - **Still planned for home** (not built): ads (App Store step 5). Details in `docs/APP_STORE.md`, "Home screen and the
   daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; built with the store in step 4, the ads
@@ -237,10 +245,9 @@ _Last updated: 10 December 2026 (Check waits for a change; a calmer sweep; the p
    (`tools/refactor/same_output.sh`). Then the renames pull request (done).
 2. **The App Store:** ship the castle as **Pipsqueak: Puzzle Game**, iPhone first, then Android from the same Capacitor
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Steps 2
-   (the Capacitor app, on TestFlight) and 3 (native touches) are built. Next: Matt's step 3 setup (Game Center on the
-   bundle ID, the profile again, the 19 achievements in App Store Connect, a TelemetryDeck account), then step 4 (the
-   store), step 5 (rewarded ads) and step 6 (launch). Matt's own to-dos: the paid-apps agreement, bank and tax, the
-   AdMob account and the privacy policy. The next batch of dailies and `DAILY_ONE` (launch day) wait until near
+   (the Capacitor app, on TestFlight), 3 (native touches), 4 (the store) and 5 (rewarded ads) are built. Next: check
+   the store and the ads on a test build, then step 6 (launch: the listing, privacy labels and policy, review).
+   Matt's own to-dos: the consent message in AdMob, a site for `app-ads.txt`, and the privacy policy. The next batch of dailies and `DAILY_ONE` (launch day) wait until near
    launch.
 3. **Rework the scores** later (deferred by Matt).
 4. **Beyond the castle (past 1100):** on hold while the app ships. Ideas: the Kingdom (a map of named places) or a

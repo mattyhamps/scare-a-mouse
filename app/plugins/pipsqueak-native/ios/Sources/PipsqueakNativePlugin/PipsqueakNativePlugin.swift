@@ -1,7 +1,9 @@
 import Capacitor
 import GameKit
+import GoogleMobileAds
 import StoreKit
 import TelemetryDeck
+import UserMessagingPlatform
 
 // The app's own native code (docs/APP_STORE.md, step 3). The game calls it through js/native.js, which does nothing
 // on the website.
@@ -12,6 +14,8 @@ import TelemetryDeck
 //   In-app purchases (StoreKit 2, docs/APP_STORE.md step 4): products, purchase, finish, owned, restore, and start,
 //   which sends each transaction that arrives on its own as a "transaction" event. The game gives a purchase, saves
 //   it, and only then calls finish, so a purchase is never lost if the app closes half way.
+//   Rewarded ads (AdMob, docs/APP_STORE.md step 5): adsStart, adsShow, adsPrivacy. Only ever shown when the player
+//   taps "Watch an ad", always non-personalized and only ads rated for general audiences.
 @objc(PipsqueakNativePlugin)
 public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PipsqueakNativePlugin"
@@ -25,7 +29,10 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "owned", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "unfinished", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "unfinished", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "adsStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "adsShow", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "adsPrivacy", returnType: CAPPluginReturnPromise)
     ]
 
     // ---- Game Center ----
@@ -216,4 +223,119 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
         waitingToFinish[String(t.id)] = t
         notifyListeners("transaction", data: txnData(t), retainUntilConsumed: true)
     }
+
+    // ---- Rewarded ads (AdMob) ----
+
+    // Google's own test ad: test builds never show real ads (tapping your own real ads breaks AdMob's rules)
+    private static let testAdUnit = "ca-app-pub-3940256099942544/1712485313"
+    private var adsStarting: Task<Void, Never>? = nil
+    private var adsReady = false                 // Google's SDK started, with consent where it's needed
+    private var adUnit = ""
+    private var rewarded: RewardedAd? = nil      // the next ad, loaded ahead so it shows at once
+    private var loadingAd = false
+    private var adWaiters: [() -> Void] = []     // calls waiting for an ad to finish loading
+    private var showing: CAPPluginCall? = nil
+    private var earned = false
+
+    // Starts ads once (later calls just wait for the first): Google's consent screen first, where the law asks for it
+    // (the UK, say; Google decides where), then the SDK, then the first ad loads. test: a test build.
+    @objc func adsStart(_ call: CAPPluginCall) {
+        let test = call.getBool("test") ?? false
+        Task { @MainActor in
+            if self.adsStarting == nil { self.adsStarting = Task { @MainActor in await self.startAds(test: test) } }
+            await self.adsStarting?.value
+            call.resolve(self.adsInfo())
+        }
+    }
+
+    @MainActor private func startAds(test: Bool) async {
+        adUnit = test ? Self.testAdUnit : (getConfig().getString("rewardedAdUnit") ?? "")
+        guard !adUnit.isEmpty else { return }
+        // only ads rated for general audiences (Matt, 10 December 2026)
+        MobileAds.shared.requestConfiguration.maxAdContentRating = GADMaxAdContentRating.general
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { _ in done.resume() }
+        }
+        if let vc = bridge?.viewController { try? await ConsentForm.loadAndPresentIfRequired(from: vc) }
+        guard ConsentInformation.shared.canRequestAds else { return }
+        MobileAds.shared.start(completionHandler: nil)
+        adsReady = true
+        loadAd()
+    }
+
+    private func adsInfo() -> [String: Any] {
+        ["ready": adsReady, "privacy": ConsentInformation.shared.privacyOptionsRequirementStatus == .required]
+    }
+
+    @MainActor private func loadAd() {
+        guard adsReady, rewarded == nil, !loadingAd else { return }
+        loadingAd = true
+        // non-personalized: no ad tracking at all (Matt, 10 December 2026)
+        let request = Request()
+        let extras = Extras()
+        extras.additionalParameters = ["npa": "1"]
+        request.register(extras)
+        RewardedAd.load(with: adUnit, request: request) { [weak self] ad, _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.loadingAd = false
+                if let ad = ad { ad.fullScreenContentDelegate = self; self.rewarded = ad }
+                let waiting = self.adWaiters; self.adWaiters = []
+                waiting.forEach { $0() }
+            }
+        }
+    }
+
+    // waits up to `seconds` for an ad that's still loading
+    @MainActor private func waitForAd(seconds: Double) async {
+        if rewarded != nil { return }
+        loadAd()
+        guard loadingAd else { return }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            var resumed = false
+            let finish = { if !resumed { resumed = true; done.resume() } }
+            adWaiters.append(finish)
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { finish() }
+        }
+    }
+
+    // Shows one rewarded ad: { result: 'rewarded' (watched to the end), 'closed' (closed early, no reward),
+    // 'noad' (none to show right now) or 'off' (ads not started: no consent, or no ad unit) }
+    @objc func adsShow(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard self.adsReady else { call.resolve(["result": "off"]); return }
+            await self.waitForAd(seconds: 8)
+            guard self.showing == nil, let ad = self.rewarded, let vc = self.bridge?.viewController else {
+                call.resolve(["result": "noad"]); return
+            }
+            self.rewarded = nil
+            self.earned = false
+            self.showing = call
+            ad.present(from: vc) { [weak self] in self?.earned = true }
+        }
+    }
+
+    // Google's privacy options form (where the consent screen was shown), from the game's settings
+    @objc func adsPrivacy(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            if let vc = self.bridge?.viewController { try? await ConsentForm.presentPrivacyOptionsForm(from: vc) }
+            // the answer may have changed: start ads now if they're allowed, and say what's what
+            if !self.adsReady && ConsentInformation.shared.canRequestAds && !self.adUnit.isEmpty {
+                MobileAds.shared.start(completionHandler: nil); self.adsReady = true; self.loadAd()
+            }
+            call.resolve(self.adsInfo())
+        }
+    }
+
+    private func endShow(_ result: String) {
+        DispatchQueue.main.async {
+            self.showing?.resolve(["result": result]); self.showing = nil
+            self.loadAd()   // the next one, ready for next time
+        }
+    }
+}
+
+extension PipsqueakNativePlugin: FullScreenContentDelegate {
+    public func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) { endShow(earned ? "rewarded" : "closed") }
+    public func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { endShow("noad") }
 }
