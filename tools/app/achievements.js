@@ -33,10 +33,10 @@ const LIST = [
   ['flame.first', 'Extra Hard', 'Solve your first extra-hard level.', 'You solved your first extra-hard level.', 10, FLAME, 'flame'],
   ['flame.ten', 'Ten Flames', 'Solve ten extra-hard levels.', 'You solved ten extra-hard levels.', 20, FLAME, 'flame', '10'],
   ['daily.first', 'Daily Puzzler', 'Solve a daily puzzle.', 'You solved your first daily puzzle.', 5, NAVY, 'calendar'],
-  ['streak.7', 'One Week', 'Play the daily puzzle 7 days in a row.', 'You played the daily puzzle 7 days in a row.', 10, NAVY, 'paws', '7'],
-  ['streak.30', 'One Month', 'Play the daily puzzle 30 days in a row.', 'You played the daily puzzle 30 days in a row.', 25, NAVY, 'paws', '30'],
-  ['streak.100', 'Hundred Days', 'Play the daily puzzle 100 days in a row.', 'You played the daily puzzle 100 days in a row.', 40, NAVY, 'paws', '100'],
-  ['streak.365', 'A Whole Year', 'Play the daily puzzle 365 days in a row.', 'You played the daily puzzle every day for a year.', 50, NAVY, 'paws', '365'],
+  ['streak.7', 'One Week', 'Solve the daily puzzle 7 days in a row.', 'You solved the daily puzzle 7 days in a row.', 10, NAVY, 'paws', '7'],
+  ['streak.30', 'One Month', 'Solve the daily puzzle 30 days in a row.', 'You solved the daily puzzle 30 days in a row.', 25, NAVY, 'paws', '30'],
+  ['streak.100', 'Hundred Days', 'Solve the daily puzzle 100 days in a row.', 'You solved the daily puzzle 100 days in a row.', 40, NAVY, 'paws', '100'],
+  ['streak.365', 'A Whole Year', 'Solve the daily puzzle 365 days in a row.', 'You solved the daily puzzle every day for a year.', 50, NAVY, 'paws', '365'],
 ];
 
 // the IDs in the game (ACHIEVEMENTS in js/game.js): floors from FLOOR_IDS, the rest written out

@@ -79,7 +79,8 @@ show screenshots of visual changes first, as usual.
     help is an extra run, by ad or the Daily pass. The shared result counts runs only.
   - Cheese for solving (1, or 2 from the third day of a streak), a streak counter, and a streak saver to buy.
   - **The streak counts days played, not days won** (Matt, 14 December 2026): today counts as soon as one run ends,
-    solved or not, so only a day with no run at all breaks it (or uses a streak saver).
+    solved or not, so only a day with no run at all breaks it (or uses a streak saver). The streak achievements stay
+    about solving: they follow a separate solving streak that the player never sees (step 4, "Streaks").
   - Sharing: a short text result to paste, for example "Pipsqueak Daily #45: solved in 1 run, streak 12" (no
     emoji).
   - Made in advance by the level maker, never repeating a castle level (the same repeat check as the castle).
@@ -270,7 +271,8 @@ the phone, and the board's squares are easy enough to tap (item 6).
   was no iCloud sync for 1.0 either; Matt changed that on 14 December 2026: see "Progress in iCloud" below.)
 - Each achievement is **worked out from saved progress**, never counted as it happens, so one added in a later update
   also goes to players who already earned it. For that the game now also saves the **best streak ever**
-  (`cm_streak_best`), not just the current one.
+  (`cm_streak_best`), not just the current one, and the **best solving streak ever** (`cm_solve_best`), which the streak
+  achievements use (step 4, "Streaks").
 - **Game Center's sign-in waits for the castle gate** (level 100 solved): nothing is sent before, so it never interrupts
   the Outside. Anything earned there (an Outside flame level) arrives at the gate.
 - **Haptics follow the phone's own setting** (System Haptics), with no switch in the game.
@@ -331,12 +333,12 @@ the player's own iCloud too (iCloud key-value storage, `NSUbiquitousKeyValueStor
 - The app's own plugin reads and writes the saved values as text (`cloudRead`, `cloudWrite`) and sends a `cloudChange`
   event when another phone changes them. `js/native.js` (`Cloud`) decides what to keep; its comment lists the keys.
 - **What goes to iCloud:** solved levels, the hints taken on each level, cheese, held items (`cm_held`), the purchase
-  ledger (`cm_txns`), the Daily pass (`cm_pass`), the daily log, the streak and best streak, the level you're on, level
+  ledger (`cm_txns`), the Daily pass (`cm_pass`), the daily log, the streak and best streak, the solving streak and its best, the level you're on, level
   101's gift, the opening cards seen, and the rooms cleared and seen on the map. Not the one-phone settings (sound,
   developer mode, where the map's walker stands).
 - **At launch:** a phone with no progress takes iCloud's. If both have progress they're merged: solved levels, the
   ledger and the rooms are the union; hints taken on either phone stay taken; the pass, the gift and the opening cards
-  if either has them; the higher best streak and level; and cheese, held items, the daily log and the streak from
+  if either has them; the higher best streak, best solving streak and level; and cheese, held items, the daily log and both streaks from
   whichever copy was saved last (`cm_saved_at`, the time any of them last changed), so cheese can't double up across
   two phones. A new install's starting cheese doesn't count as a save, so it never wins over a copy that was played.
 - **While the game runs:** the same merge when another phone changes iCloud
@@ -600,9 +602,15 @@ yet: the shop and the Daily pass.
   puzzle ends, solved or not; only a day with no run at all breaks it, unless a streak saver is used. For example:
   solved on days 1-5, one failed run on day 6, solved on day 7 is a 7-day streak. The first failed run of the day says
   "Your streak is safe for today."; out of runs, the panel says "Pip didn't make it out this time. Your streak is safe.
-  Come back tomorrow!" (then the ad for another run). The streak achievements (7, 30, 100, 365 days), the card's
-  streak chip and the shared result all follow the same count. Before this, a failed day broke the streak too; a
-  saved streak keeps its length. After a missed day, opening the game shows "Keep your streak?":
+  Come back tomorrow!" (then the ad for another run). The card's streak chip, the result card, the shared result,
+  the cheese bonus and the streak saver all follow this count. Before this, a failed day broke the streak too; a
+  saved streak keeps its length.
+- **The solving streak** (Matt, 14 December 2026): a second count, of days solved in a row, that the player never sees.
+  Only the streak achievements (7, 30, 100, 365 days, "Solve the daily puzzle N days in a row") use it, through its best
+  ever (`cm_solve_best`). A day played but not solved ends it, and so does a missed day; a streak saver keeps it, since
+  it covers a missed day; archive puzzles don't count. Old saves start it from the streak, and its best from the best
+  streak, since every streak day was a solved day before this change. "Daily Puzzler" (the first daily) is a best
+  solving streak of 1 or more. After a missed day, opening the game shows "Keep your streak?":
   "Your 12-day streak is about to end. Use a streak saver?", with "Use a streak saver (you have 1)" or, with none,
   "Get a streak saver" (opens the shop), and "Let it end".
 - **The streak's icon** is three of Pip's paw prints climbing, on the daily card, the result card and the

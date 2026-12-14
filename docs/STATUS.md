@@ -93,7 +93,11 @@ _Last updated: 14 December 2026 (the dailies ready for launch)._
   again and keeps the streak's length (`anchorDaily`). **84 dailies** (29-84 built in this PR), which last until
   **Sunday 21 March 2027**; after the last one the card says "New puzzles are on the way" and nothing breaks a
   streak. **The streak counts days played, not days won:** today counts once one run ends, solved or not; only a day
-  with no run breaks it (or uses a saver). The achievements, saver, card and shared result follow it. **Cheese:** 1 for
+  with no run breaks it (or uses a saver). The saver, card, result card and shared result follow it. **The streak
+  achievements stay about solving** (Matt, 14 December 2026): a separate solving streak, never shown, counts days
+  solved in a row (a day played but not solved or a missed day ends it; a saver keeps it; archive puzzles don't count),
+  and its best ever (`cm_solve_best`, started from the best streak on old saves) gives streak.7 to streak.365 and the
+  first daily. Both go to iCloud. **Cheese:** 1 for
   solving today's daily, 2 once the streak (today included) is 3 or more ("+2 cheese, streak bonus"); a played but
   unsolved day gives none; the archive none. After a failed run: "Your streak is safe for today." and, out of runs,
   "Your streak is safe. Come back tomorrow!" `fit.js` checks the card before launch and after the last daily.

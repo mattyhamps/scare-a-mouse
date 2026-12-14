@@ -283,7 +283,11 @@ In the game (`js/game.js`, "The daily puzzle"), Daily #N is the puzzle of the da
 and the streak in `cm_streak` (`{ n, last, one }`: n days played in a row, the last one daily number `last`, counted from
 the Daily #1 in `one`; saved progress counted from another Daily #1 starts the log again, `anchorDaily`). A day counts
 for the streak once one run of its puzzle ends, solved or not; solving gives 1 cheese, or 2 from the third day of a
-streak (`dailyCheese`). The app's last daily sets when the next batch must ship: see `docs/STATUS.md`, "Next".
+streak (`dailyCheese`). A second count, the solving streak (`cm_solve_streak`, the same shape), counts days solved in a
+row: a day played but not solved or a missed day ends it, a streak saver keeps it, and archive puzzles don't count. The
+player never sees it; its best ever (`cm_solve_best`) drives the streak achievements, so they stay about solving. Old
+saves start it from the streak and its best from `cm_streak_best`. The app's last daily sets when the next batch must
+ship: see `docs/STATUS.md`, "Next".
 In developer mode `?day=YYYY-MM-DD` plays as if it were that day (`tools/screens/common.js`, `openHomeOn`).
 
 ## Look and feel
