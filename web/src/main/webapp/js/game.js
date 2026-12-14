@@ -2297,6 +2297,7 @@ Promise.all([
   let ledger = store.get('cm_txns', []);   // every transaction already given, so none is ever given twice
   let prices = {};   // product -> its price as the store shows it
   let shopAfter = null;   // what to do once the player can afford the help they tapped
+  let redeeming = false;   // Apple's offer code sheet is open (or just closed): what it brings gets its own card
   const online = () => navigator.onLine !== false;
   /*<dev>*/
   // Developer mode on the website: a pretend store, so the shop can be tried on a preview. Every purchase goes through
@@ -2307,6 +2308,8 @@ Promise.all([
     products: ids => Promise.resolve(ids.map(id => ({ id, price: FAKE_PRICES[id] }))),
     buy: id => Promise.resolve({ status: 'purchased', txn: { id: 'fake-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), product: id } }),
     finish: () => Promise.resolve(true), owned: () => Promise.resolve(passOwned ? [PASS] : []), restore: () => Promise.resolve(passOwned ? [PASS] : []),
+    // a code redeemed on the pretend sheet: the Daily pass arrives a moment later, as a transaction does in the app
+    redeem: () => { setTimeout(() => { if (grant({ id: 'fake-code-' + Date.now(), product: PASS })) afterGrant(); }, 400); return Promise.resolve({ available: true }); },
   } : null;
   /*</dev>*/
   const Store = /*<dev>*/fakeStore || /*</dev>*/Native.store;
@@ -2341,7 +2344,7 @@ Promise.all([
   // A transaction that arrives on its own (Ask to Buy approved later, one confirmed while the game was closed, one not
   // finished last time), and at launch the Daily pass if it's owned (never a kit's items: those only come from a new
   // transaction).
-  Native.store.listen(txn => { if (grant(txn)) { afterGrant(); toast('Your purchase has arrived.'); } });
+  Native.store.listen(txn => { if (grant(txn)) { afterGrant(); if (!redeeming) toast('Your purchase has arrived.'); } });
   // back from another app (a password manager, Settings, the App Store): any purchase finished meanwhile
   document.addEventListener('visibilitychange', () => { if (!document.hidden) Native.store.recheck(); });
   if (Native.store.available) Native.store.owned().then(ids => { if (ids && ids.some(id => PRODUCTS[id] && PRODUCTS[id].pass)) { setPass(); afterGrant(); } });
@@ -2402,10 +2405,26 @@ Promise.all([
     if (!storeOn()) h += '<p class="shop-note">Purchases work in the Pipsqueak app.</p>';
     $('shopList').innerHTML = h;
     $('shopPrivacy').hidden = !adPrivacy;
+    $('shopRedeem').hidden = !storeOn();
     $('shopList').querySelectorAll('.buy[data-id]').forEach(b => b.onclick = () => buy(b.dataset.id));
     $('buySaver').onclick = () => { if (cheese < SAVER_PRICE) return; addCheese(-SAVER_PRICE); held.saver++; saveHeld(); toast('Streak saver added.'); renderShop();
       if (shopAfter && shopAfter.saver) { const f = shopAfter.give; shopAfter = null; $('shop').classList.remove('show'); f(); } };
   }
+  // Offer codes (Matt, 14 December 2026): the Daily pass given away free with Apple's codes (our own codes aren't
+  // allowed). Apple's sheet; the code arrives as a transaction, given once like a purchase. After the sheet closes,
+  // look for it, give it a moment, and say so if the pass came.
+  $('shopRedeem').onclick = async () => {
+    if (!online()) { offlineNotice(); return; }
+    if (redeeming) return;
+    const had = passOwned; redeeming = true;
+    const r = await Store.redeem();
+    if (r && r.available === false) { redeeming = false;
+      notice('Redeem a code', 'You can redeem it in the App Store: tap your picture at the top right, then Redeem Gift Card or Code.'); return; }
+    await Native.store.recheck();
+    for (let k = 0; k < 10 && passOwned === had; k++) await new Promise(res => setTimeout(res, 300));
+    redeeming = false;
+    if (!had && passOwned) notice('Daily pass', 'Your Daily pass is here: unlimited daily runs and every past puzzle, forever.');
+  };
   $('shopPrivacy').onclick = () => Native.ads.privacy().then(r => { if (r) adPrivacy = !!r.privacy; renderShop(); });
   $('shopClose').onclick = () => { shopAfter = null; $('shop').classList.remove('show'); };
   $('shopRestore').onclick = async () => {

@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 14 December 2026 (the shop from level 1, and progress in iCloud)._
+_Last updated: 14 December 2026 (redeeming Apple offer codes in the shop)._
 
 ## Now
 
@@ -173,6 +173,14 @@ _Last updated: 14 December 2026 (the shop from level 1, and progress in iCloud).
   phone, with no message. `web/test/check-cloud.js` (in CI) checks the merge. Matt's iCloud setup is done (iCloud on
   the bundle ID, the profile remade, `SIGNING_PROFILE` updated). The website is unchanged. Details in
   `docs/APP_STORE.md`, "Progress in iCloud". Next: check it on a test build (below).
+- **Offer codes** (Matt, 14 December 2026; not yet run on a phone, the Swift only compiles on a Mac): Matt gives the
+  Daily pass away free with Apple's offer codes (our own codes aren't allowed). The shop has "Redeem a code" beside
+  "Restore purchases", in the app only: Apple's redeem sheet (iOS 16.3 or later), and the code arrives as an ordinary
+  transaction, given once and kept like a bought pass (it comes back with Restore purchases). A "Daily pass" card says
+  when it came. With "Ad privacy choices" too, the third link wraps under the other two. The website's developer mode
+  has a pretend redeem. How to make the codes, their limits and a launch-day check: `docs/APP_STORE.md`, step 4,
+  "Offer codes". Next: on a test build, the link opens Apple's sheet, and a sandbox code gives the pass once and
+  survives Restore purchases.
 - **The web game stays free** (Matt, 13 December 2026): no ads and no purchases on the website (GitHub Pages doesn't
   allow commercial sites, and web purchases would need accounts). On launch day it points to the App Store wherever
   the app would offer an ad or the shop, mattyhamps.github.io gets the App Store badge, and the web game Safari's

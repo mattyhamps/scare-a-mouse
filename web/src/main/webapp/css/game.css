@@ -803,7 +803,9 @@ button.cheese{border:0;cursor:pointer}
 .shop-row .buy:disabled{opacity:.5;cursor:default}
 .shop-note{font:500 14px var(--font-body);color:#6e4126;text-align:center;margin:4px 0}
 .shop-restore{display:block;margin:10px auto 8px;font:600 15px var(--font-body);flex:none}
-.shop-links{display:flex;justify-content:center;gap:20px;flex:none}
-.shop-links .shop-restore{margin:10px 0 8px}
+/* Restore purchases, Redeem a code and (once Google's consent screen was shown) Ad privacy choices: one row when they
+   fit, else the last one wraps under, centred */
+.shop-links{display:flex;flex-wrap:wrap;justify-content:center;column-gap:20px;row-gap:0;flex:none;margin:6px 0 4px}
+.shop-links .shop-restore{margin:4px 0}
 .shop-links .shop-restore[hidden]{display:none}
 .card.shop .btn{flex:none}

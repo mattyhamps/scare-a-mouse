@@ -175,6 +175,8 @@ window.Native = (() => {
     //   owned()        the one-time products owned ({ ids }): what the Daily pass and restore go by
     //   restore()      syncs with the App Store, then owned()
     //   recheck()      looks again for transactions not finished yet (each goes to listen's f)
+    //   redeem()       Apple's sheet for an offer code; answers once it closes ({ available: false } before iOS
+    //                  16.3). A redeemed code arrives through listen's f like any purchase
     //   listen(f)      f({ id, product }) for each transaction that arrives on its own: one approved later (Ask to
     //                  Buy), one confirmed while the game was closed, or one not finished last time
     store: {
@@ -187,6 +189,7 @@ window.Native = (() => {
       owned() { return this.ask('owned').then(r => r ? r.ids : null); },
       restore() { return this.ask('restore').then(r => r ? r.ids : null); },
       recheck() { return this.ask('unfinished'); },   // sends any unfinished transaction to listen's f again
+      redeem() { return this.ask('redeem'); },
       listen(f) { if (!this.available) return; try { C.Plugins.Pipsqueak.addListener('transaction', f); this.ask('start'); } catch (e) {} },
     },
     // Rewarded ads (docs/APP_STORE.md, step 5), AdMob through the app's own plugin: only ever when the player taps
