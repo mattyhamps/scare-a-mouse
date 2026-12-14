@@ -16,7 +16,7 @@
 //   cm_cheese, cm_held (kit items and streak savers), cm_daily (the daily log), cm_streak
 //                   from whichever copy was saved most recently (cm_saved_at, the time any of them last changed), so
 //                   cheese can't double up across two phones
-// Left out, as they belong to one phone: sam_sound (sound on or off), sam_dev (developer mode), cm_map_at (where the
+// Left out, as they belong to one phone: sound on or off, developer mode (neither is a cm_ key), cm_map_at (where the
 // map's walker stands), the old cm_hints2 and cm_doors, and anything a pull request preview or the demo saves.
 // A full save after level 1100 is about 210 KB at most (16 keys; web/test/check-cloud.js measures it), and a year of
 // dailies adds about 55 KB: well under iCloud's 1 MB and 1,024 keys.
