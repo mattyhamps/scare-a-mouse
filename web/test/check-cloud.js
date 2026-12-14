@@ -14,10 +14,10 @@ let failed = 0;
 const check = (name, f) => { try { f(); console.log('ok   ' + name); } catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message); } };
 
 const phone = { cm_solved: J({ a: [1], b: [2] }), cm_cheese: '12', cm_held: J({ hint: 1 }), cm_txns: J(['t1']), cm_level: '5',
-  cm_daily: J({ d1: { n: 1, runs: 1, won: true } }), cm_streak: J({ n: 1, last: 1 }), cm_streak_best: '3', cm_saved_at: '1000',
+  cm_daily: J({ d1: { n: 1, runs: 1, won: true } }), cm_streak: J({ n: 1, last: 1 }), cm_streak_best: '3', cm_solve_streak: J({ n: 1, last: 1 }), cm_solve_best: '1', cm_saved_at: '1000',
   cm_hints3: J({ a: { h: [2, 0], c: [false, false] } }), cm_seen_rooms: J([0, 1]), cm_gift: 'true' };
 const cloud = { cm_solved: J({ b: [2], c: [3] }), cm_cheese: '40', cm_held: J({ hint: 4 }), cm_txns: J(['t2', 't1']), cm_level: '9',
-  cm_daily: J({ d2: { n: 2, runs: 2 } }), cm_streak: J({ n: 2, last: 2 }), cm_streak_best: '2', cm_saved_at: '2000', cm_pass: 'true',
+  cm_daily: J({ d2: { n: 2, runs: 2 } }), cm_streak: J({ n: 2, last: 2 }), cm_streak_best: '2', cm_solve_streak: J({ n: 0, last: 1 }), cm_solve_best: '2', cm_saved_at: '2000', cm_pass: 'true',
   cm_hints3: J({ a: { h: [1, 2], c: [true, false] }, c: { h: [1], c: [false] } }), cm_seen_rooms: J([1, 2]), cm_gift: 'false',
   cm_something_new: '1' };
 const parse = m => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, JSON.parse(v)]));
@@ -41,7 +41,7 @@ check('both: solved levels and the ledger are the union', () => {
 check('both: the pass if either, the gift if either, the higher best streak and level', () => {
   const m = parse(Cloud.merge(phone, cloud));
   assert.strictEqual(m.cm_pass, true); assert.strictEqual(m.cm_gift, true);
-  assert.strictEqual(m.cm_streak_best, 3); assert.strictEqual(m.cm_level, 9);
+  assert.strictEqual(m.cm_streak_best, 3); assert.strictEqual(m.cm_solve_best, 2); assert.strictEqual(m.cm_level, 9);
 });
 check('both: hints taken on either phone stay taken', () => {
   const m = parse(Cloud.merge(phone, cloud));
@@ -50,7 +50,7 @@ check('both: hints taken on either phone stay taken', () => {
 check('both: cheese, kit items, the daily log and the streak come from the copy saved last', () => {
   let m = parse(Cloud.merge(phone, cloud));   // iCloud's is newer
   assert.strictEqual(m.cm_cheese, 40); assert.deepStrictEqual(m.cm_held, { hint: 4 }); assert.deepStrictEqual(Object.keys(m.cm_daily), ['d2']);
-  assert.deepStrictEqual(m.cm_streak, { n: 2, last: 2 }); assert.strictEqual(m.cm_saved_at, 2000);
+  assert.deepStrictEqual(m.cm_streak, { n: 2, last: 2 }); assert.deepStrictEqual(m.cm_solve_streak, { n: 0, last: 1 }); assert.strictEqual(m.cm_saved_at, 2000);
   m = parse(Cloud.merge({ ...phone, cm_saved_at: '3000' }, cloud));   // the phone's is newer
   assert.strictEqual(m.cm_cheese, 12); assert.deepStrictEqual(m.cm_held, { hint: 1 }); assert.strictEqual(m.cm_saved_at, 3000);
   m = parse(Cloud.merge({ ...phone, cm_saved_at: undefined }, { ...cloud, cm_saved_at: undefined }));   // no stamps: the phone's
@@ -93,8 +93,8 @@ check('a full save after level 1100 is well under 1 MB', () => {
   for (let n = 1; n <= 365; n++) daily[key({ ...levels[n], hole: [n, n] })] = { n, runs: 2, won: true, placed: levels[n + 200].solution.map(p => ({ t: p.t, x: p.x, y: p.y })), a: { runs: 1 } };
   const rooms = [...Array(40).keys()];
   const save = { cm_solved: J(solved), cm_hints3: J(hints), cm_txns: J([...Array(60).keys()].map(i => String(2000000000000000 + i))), cm_pass: 'true',
-    cm_gift: 'true', cm_intro: 'true', cm_doors2: J(rooms), cm_seen_rooms: J(rooms), cm_seen_areas: J([...Array(10).keys()]), cm_streak_best: '365',
-    cm_level: '1099', cm_cheese: '1234', cm_held: J({ hint: 20, check: 20, sweep: 9, saver: 3 }), cm_daily: J(daily), cm_streak: J({ n: 365, last: 365 }),
+    cm_gift: 'true', cm_intro: 'true', cm_doors2: J(rooms), cm_seen_rooms: J(rooms), cm_seen_areas: J([...Array(10).keys()]), cm_streak_best: '365', cm_solve_best: '365',
+    cm_level: '1099', cm_cheese: '1234', cm_held: J({ hint: 20, check: 20, sweep: 9, saver: 3 }), cm_daily: J(daily), cm_streak: J({ n: 365, last: 365 }), cm_solve_streak: J({ n: 365, last: 365 }),
     cm_saved_at: String(Date.now()) };
   assert.deepStrictEqual(Object.keys(save).sort(), [...Cloud.KEYS].sort(), 'the measured save has every key');
   const bytes = Object.entries(save).reduce((n, [k, v]) => n + Buffer.byteLength(k) + Buffer.byteLength(v), 0);

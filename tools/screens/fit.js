@@ -70,16 +70,19 @@ const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];
     for (const n of [12, 200]) { await openLevel(p, base, n); await p.click('#brand'); await p.waitForTimeout(500); await check(p, `home-${n}`, w, h); }
     // The daily puzzle, on test dates (developer mode): the home card with a streak, the turn tiles' card before a daily that
     // has them, the daily screen, its result card (solved on the second run), out of runs, and keep your streak.
-    await openHomeOn(p, base, '2026-12-11', { set: { cm_streak: { n: 11, last: 4 } } }); await check(p, 'home-daily', w, h);
+    await openHomeOn(p, base, '2027-01-01', { set: { cm_streak: { n: 11, last: 4 } } }); await check(p, 'home-daily', w, h);
     await p.click('#homeDaily'); await p.waitForTimeout(500); await check(p, 'daily-card', w, h);
     await p.click('#guideNext'); await p.waitForTimeout(400); await check(p, 'level-daily', w, h);
     await playDaily(p, { fails: 1 }); await p.waitForTimeout(2600); await check(p, 'daily-solved', w, h);   // after the confetti
-    await openHomeOn(p, base, '2026-12-09'); await p.click('#homeDaily'); await p.waitForTimeout(400);
+    await openHomeOn(p, base, '2026-12-30'); await p.click('#homeDaily'); await p.waitForTimeout(400);
     await playDaily(p, { fails: 3, solve: false }); await check(p, 'daily-out', w, h);
-    await openHomeOn(p, base, '2026-12-09', { set: { cm_streak: { n: 12, last: 1 } } }); await check(p, 'daily-streak', w, h);
-    // The archive (on 3 January 2027, so two months): the card's archive row, the panel, last month's long list, and an
+    await openHomeOn(p, base, '2026-12-30', { set: { cm_streak: { n: 12, last: 1 } } }); await check(p, 'daily-streak', w, h);
+    // Before launch day (the card says when it starts) and after the last daily in data/dailies.json (more on the way).
+    await openHomeOn(p, base, '2026-12-20', { set: { cm_streak: { n: 4, last: 0 } } }); await check(p, 'home-before-launch', w, h);
+    await openHomeOn(p, base, '2027-12-31'); await check(p, 'home-after-last', w, h);
+    // The archive (on 24 January 2027, so two months): the card's archive row, the panel, last month's long list, and an
     // archive puzzle's result card.
-    await openHomeOn(p, base, '2027-01-03'); await check(p, 'home-archive', w, h);
+    await openHomeOn(p, base, '2027-01-24'); await check(p, 'home-archive', w, h);
     await p.click('#homeArch'); await p.waitForTimeout(500); await check(p, 'archive', w, h);
     await p.click('#arPrev'); await p.waitForTimeout(300); await check(p, 'archive-month', w, h);
     await p.click('#arNext'); await p.waitForTimeout(300); await p.click('.ar-row[data-n="27"]'); await p.waitForTimeout(500);

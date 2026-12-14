@@ -11,14 +11,14 @@
 //   cm_gift         level 101's cheese gift was given: if either (it's never given twice)
 //   cm_intro        the opening cards were seen: if either
 //   cm_doors2, cm_seen_rooms, cm_seen_areas   rooms cleared and rooms and floors seen on the map: the union
-//   cm_streak_best  the best daily streak ever: the higher
+//   cm_streak_best, cm_solve_best   the best daily streak and the best solving streak ever: the higher
 //   cm_level        the level you're on: the higher
-//   cm_cheese, cm_held (kit items and streak savers), cm_daily (the daily log), cm_streak
+//   cm_cheese, cm_held (kit items and streak savers), cm_daily (the daily log), cm_streak, cm_solve_streak
 //                   from whichever copy was saved most recently (cm_saved_at, the time any of them last changed), so
 //                   cheese can't double up across two phones
 // Left out, as they belong to one phone: sound on or off, developer mode (neither is a cm_ key), cm_map_at (where the
 // map's walker stands), the old cm_hints2 and cm_doors, and anything a pull request preview or the demo saves.
-// A full save after level 1100 is about 210 KB at most (16 keys; web/test/check-cloud.js measures it), and a year of
+// A full save after level 1100 is about 210 KB at most (18 keys; web/test/check-cloud.js measures it), and a year of
 // dailies adds about 55 KB: well under iCloud's 1 MB and 1,024 keys.
 //
 // When: at launch, before the game reads anything; and whenever another phone changes iCloud while the game runs
@@ -27,7 +27,7 @@
 // Each change the game saves is sent on to iCloud a moment later.
 const Cloud = (() => {
   const UNION = ['cm_solved'], LISTS = ['cm_txns', 'cm_doors2', 'cm_seen_rooms', 'cm_seen_areas'], EITHER = ['cm_pass', 'cm_gift', 'cm_intro'],
-    HIGHER = ['cm_streak_best', 'cm_level'], LATEST = ['cm_cheese', 'cm_held', 'cm_daily', 'cm_streak'], HINTS = 'cm_hints3', STAMP = 'cm_saved_at';
+    HIGHER = ['cm_streak_best', 'cm_solve_best', 'cm_level'], LATEST = ['cm_cheese', 'cm_held', 'cm_daily', 'cm_streak', 'cm_solve_streak'], HINTS = 'cm_hints3', STAMP = 'cm_saved_at';
   const KEYS = [...UNION, ...LISTS, ...EITHER, ...HIGHER, ...LATEST, HINTS, STAMP];
   const parse = v => { try { return v == null ? undefined : JSON.parse(v); } catch (e) { return undefined; } };
   const some = o => !!o && typeof o === 'object' && Object.keys(o).length > 0;

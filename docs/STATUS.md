@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 14 December 2026 (the App Store screenshots)._
+_Last updated: 14 December 2026 (the dailies ready for launch)._
 
 ## Now
 
@@ -85,10 +85,22 @@ _Last updated: 14 December 2026 (the App Store screenshots)._
   puzzle in ...", Home); reopening a solved daily shows it again. Out of runs: "Watch an ad for another run" greyed as
   coming soon, and "Not now"; then "Keep your streak?" (streak savers greyed as coming soon, "Let it end"), which also
   shows after a missed day. A piece the player hasn't met in the castle yet (turn tiles, mousetraps, trapdoors) gets
-  its card first. A new puzzle at midnight, local time. **Daily #1 is a placeholder, Monday 7 December 2026**
-  (`DAILY_ONE` in `js/game.js`), so the preview has a daily today; set it to launch day (a Monday). The 28 dailies
-  run out on 3 January 2027, then the card says new puzzles are on the way. Developer mode can play any day with
+  its card first. A new puzzle at midnight, local time. Daily #1 is launch day, below. Developer mode can play any day with
   `?day=2026-12-16`. `fit.js` checks the daily's screens and `names.js` its titles. No phone notifications.
+- **The dailies are ready for launch** (Matt, 14 December 2026). **Daily #1 is Monday 28 December 2026**
+  (`DAILY_ONE`). Before then the home card says "Daily puzzle · Starts on Monday 28 December", greyed, with no number,
+  streak, archive or streak saver; progress saved against the old placeholder date (7 December) starts the daily log
+  again and keeps the streak's length (`anchorDaily`). **84 dailies** (29-84 built in this PR), which last until
+  **Sunday 21 March 2027**; after the last one the card says "New puzzles are on the way" and nothing breaks a
+  streak. **The streak counts days played, not days won:** today counts once one run ends, solved or not; only a day
+  with no run breaks it (or uses a saver). The saver, card, result card and shared result follow it. **The streak
+  achievements stay about solving** (Matt, 14 December 2026): a separate solving streak, never shown, counts days
+  solved in a row (a day played but not solved or a missed day ends it; a saver keeps it; archive puzzles don't count),
+  and its best ever (`cm_solve_best`, started from the best streak on old saves) gives streak.7 to streak.365 and the
+  first daily. Both go to iCloud. **Cheese:** 1 for
+  solving today's daily, 2 once the streak (today included) is 3 or more ("+2 cheese, streak bonus"); a played but
+  unsolved day gives none; the archive none. After a failed run: "Your streak is safe for today." and, out of runs,
+  "Your streak is safe. Come back tomorrow!" `fit.js` checks the card before launch and after the last daily.
 - **The daily archive is built** (#126, the last of the three PRs). The daily card has an "Archive" row under a dashed line:
   the last 3 days as chips (a tick on solved ones) and a locked "More". It opens the cream "Daily archive" panel: the
   note, the month with < and > (no < on the launch month, no > on the latest), and that month's dailies newest first
@@ -286,8 +298,10 @@ _Last updated: 14 December 2026 (the App Store screenshots)._
    (the Capacitor app, on TestFlight), 3 (native touches), 4 (the store) and 5 (rewarded ads) are built. Next: check
    the store and the ads on a test build, and on the next one the shop and Restore purchases on level 1, progress
    surviving a delete and reinstall, and a second iPhone with the same Apple ID getting the same progress; then step 6 (launch: the listing, privacy labels and policy, review).
-   Matt's own to-dos: the consent message in AdMob, a site for `app-ads.txt`, and the privacy policy. The next batch of dailies and `DAILY_ONE` (launch day) wait until near
-   launch.
+   Matt's own to-dos: the consent message in AdMob, a site for `app-ads.txt`, and the privacy policy.
+   **The next dailies (85-112) must be out in an app update before Sunday 21 March 2027**, when the 84 in 1.0 run out.
+   Each batch needs a new app build and App Review, so allow about two weeks: build them (`LevelsCli daily-plan 85
+   112`, then the Build levels workflow with `dailies=true`) by late February 2027.
 3. **Rework the scores** later (deferred by Matt).
 4. **Beyond the castle (past 1100):** on hold while the app ships. Ideas: the Kingdom (a map of named places) or a
    sky bridge to the Far tower; rooms of 25–30 named levels that keep getting harder. `trap-lab.json` stays (#60).

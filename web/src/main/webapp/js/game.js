@@ -2017,7 +2017,7 @@ Promise.all([
     const b=$('resetProgress');
     if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='Tap again to erase all progress'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.classList.remove('armed'); b.textContent='Reset progress (testing)'; },3000); return; }
     clearTimeout(b._t); b.classList.remove('armed'); b.textContent='Reset progress (testing)';
-    solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); dailyLog={}; streak={n:0,last:0}; bestStreak=0; saveDaily(); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
+    solved={}; store.set('cm_solved',solved); hintBook={}; store.set('cm_hints3',hintBook); cheese=START_CHEESE; store.set('cm_cheese',cheese); store.set('cm_gift',false); dailyLog={}; streak={n:0,last:0,one:DAILY_ONE.join('-')}; solving={...streak}; bestStreak=0; bestSolving=0; saveDaily(); doorsSeen=[]; store.set('cm_doors2',doorsSeen); store.set('cm_map_at',0); $('picker').classList.remove('show'); load(0); toast('Progress erased.');
   };
   /*</dev>*/
   $('picker').onclick=e=>{ if(e.target.id==='picker') closePicker(); };
@@ -2051,12 +2051,16 @@ Promise.all([
   // The daily puzzle (docs/APP_STORE.md, "Home screen and the daily puzzle"): one puzzle a day from data/dailies.json,
   // kept apart from the castle, played from the home screen's card once the castle gate (level 101) is reached. The
   // dailies are stored in weekday order from a Monday (easy Monday, hard Sunday), so Daily #1 is launch day and must be
-  // a Monday. A new puzzle comes at midnight, local time. Each day's puzzle gets 3 runs (each Go is one): solving it
-  // earns 2 cheese, however many runs it took, and keeps the streak going; running out of runs or missing a day ends it.
+  // a Monday. A new puzzle comes at midnight, local time. Each day's puzzle gets 3 runs (each Go is one).
+  // The streak counts days played, not days won (Matt, 14 December 2026): today counts as soon as one run ends, solved
+  // or not, and only a day with no run at all ends it (or uses a streak saver). Solving today's puzzle earns 1 cheese,
+  // or 2 once the streak (today included) is 3 days or more; a day played but not solved earns none.
   // The daily screen has the weekday as its title, no room bar and no Hint: just Reset and Go. Ads ("another run") and
   // streak savers come with the store, so for now they show greyed out as coming soon.
-  const DAILY_ONE = [2026, 12, 7];   // Daily #1 (year, month, day): a Monday. A placeholder until launch day is set.
-  const DAILY_RUNS = 3, DAILY_CHEESE = 2;
+  const DAILY_ONE = [2026, 12, 28];   // Daily #1 (year, month, day): launch day, a Monday (Matt, 14 December 2026)
+  const DAILY_RUNS = 3;
+  const STREAK_BONUS_AT = 3;   // from this many days in a row, a solved daily gives 2 cheese instead of 1
+  const dailyCheese = days => days >= STREAK_BONUS_AT ? 2 : 1;
   const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   // Each weekday's board looks like the part of the castle it's as hard as (Monday the cellars ... Sunday the throne room)
   const DAILY_BOARD = ['Throne room', 'Storeroom', 'Library', 'Chapel', 'Guard room', 'Royal chambers', 'Battlements'];
@@ -2074,16 +2078,44 @@ Promise.all([
   const dailyOpen = () => !DEMO && unlockedUpTo() >= CHEESE_FROM;
   const untilMidnight = () => { const t = clock(), m = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
     const mins = Math.max(1, Math.ceil((m - t) / 60000)), h = Math.floor(mins / 60); return h ? `${h}h ${mins % 60}m` : `${mins}m`; };
-  const nextText = () => daily && todayNo() > daily.n ? "Today's puzzle is ready." : dailyOf(todayNo() + 1) ? `Next puzzle in ${untilMidnight()}` : 'More puzzles are on the way.';
+  const nextText = () => daily && todayNo() > daily.n ? "Today's puzzle is ready." : dailyOf(todayNo() + 1) ? `Next puzzle in ${untilMidnight()}` : 'New puzzles are on the way.';
+  const longDate = d => `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;   // "Monday 28 December"
   const runsText = k => `${k} run${k === 1 ? '' : 's'}`;
   // Saved: each daily's runs and result (by the puzzle's layout, like the castle's levels), and the streak:
-  // n days in a row, the last one daily number `last`.
+  // n days played in a row, the last one daily number `last`, counted from the Daily #1 in `one`.
+  const ONE = DAILY_ONE.join('-');
   let dailyLog = store.get('cm_daily', {}), streak = store.get('cm_streak', { n: 0, last: 0 });
   // The longest streak ever (Matt, 9 December 2026), so a streak achievement added in a later update still goes to
   // players who already got there.
   let bestStreak = Math.max(store.get('cm_streak_best', 0), streak.n);
+  // The solving streak (Matt, 14 December 2026): days solved in a row, the same shape as the streak. The player never
+  // sees it; only the streak achievements use it, so they stay about solving. A day played but not solved ends it, as
+  // does a missed day (a streak saver keeps it, since it covers a missed day); archive puzzles don't count. Old saves
+  // start it from the streak, and its best from the best streak: before 14 December 2026 every streak day was solved.
+  let solving = store.get('cm_solve_streak', null) || { ...streak };
+  let bestSolving = Math.max(store.get('cm_solve_best', null) ?? store.get('cm_streak_best', 0), solving.n);
   const saveDaily = () => { store.set('cm_daily', dailyLog); store.set('cm_streak', streak);
-    bestStreak = Math.max(bestStreak, streak.n); store.set('cm_streak_best', bestStreak); };
+    bestStreak = Math.max(bestStreak, streak.n); store.set('cm_streak_best', bestStreak);
+    store.set('cm_solve_streak', solving); bestSolving = Math.max(bestSolving, solving.n); store.set('cm_solve_best', bestSolving); };
+  // Before launch the dailies were played from a placeholder Daily #1 (7 December 2026), so the numbers saved then mean
+  // other days now. Progress saved against another Daily #1 starts the daily log again, and the streak keeps its length
+  // but carries on from the day before Daily #1, so it shows what it showed and goes on with launch day's puzzle.
+  // (A cloud copy from an older version gets the same.) The cheese and the best streak are kept.
+  function anchorDaily() {
+    if (streak.one === ONE && solving.one === ONE) return;
+    const old = streak.n || streak.last || Object.keys(dailyLog).length;
+    if (streak.one !== ONE) streak = { n: streak.n || 0, last: 0, one: ONE };
+    if (solving.one !== ONE) solving = { n: solving.n || 0, last: 0, one: ONE };
+    if (old) { dailyLog = {}; saveDaily(); }
+  }
+  anchorDaily();
+  const setStreak = (n, last) => { streak = { n, last, one: ONE }; };
+  // Today counts for the streak (once one run of today's daily has ended, solved or not)
+  const countToday = n => { if (streak.last >= n) return; setStreak(streak.last === n - 1 ? streak.n + 1 : 1, n); };
+  // Today's daily solved: the solving streak goes on from yesterday's solve, or starts again. A day played but not
+  // solved, or missed, leaves a gap, so the next solve starts it again at 1.
+  const countSolved = n => { if (solving.last >= n) return; solving = { n: solving.last === n - 1 ? solving.n + 1 : 1, last: n, one: ONE }; };
+  const beforeLaunch = () => todayNo() < 1;
 
   // Game Center achievements (docs/APP_STORE.md, step 3; Matt picked the list, 9 December 2026). Each is worked out
   // from saved progress, never counted as it happens, so one added in a later update also goes to players who had
@@ -2100,8 +2132,9 @@ Promise.all([
     ['flame.ten', () => LEVELS.filter((_, i) => isHard(i) && isDone(i)).length >= 10],
     // a boss solved with no help at all: no hint, check or sweep (hintBook keeps them all)
     ['boss.clean', () => bossLevels().some(i => isDone(i) && !helpUsed(hintBook[levelKey(LEVELS[i])]))],
-    ['daily.first', () => bestStreak >= 1],
-    ...[7, 30, 100, 365].map(n => ['streak.' + n, () => bestStreak >= n]),
+    ['daily.first', () => bestSolving >= 1],
+    // days solved in a row (the solving streak), not days played
+    ...[7, 30, 100, 365].map(n => ['streak.' + n, () => bestSolving >= n]),
   ];
   const earnedAchievements = () => DEMO ? [] : ACHIEVEMENTS.filter(([, got]) => got()).map(([id]) => 'pipsqueak.' + id);
   // Nothing is sent before the castle gate (level 100 solved), so Game Center's sign-in never interrupts the Outside;
@@ -2112,10 +2145,9 @@ Promise.all([
   // (each ad watched for another run adds one: r.ads)
   const runsOut = r => !passOwned && r.runs >= DAILY_RUNS + (r.ads || 0);
   const dailyOver = () => daily.rec.won || runsOut(daily.rec);
-  // The streak is about to end: the day after its last day was missed or lost (and there was a puzzle that day).
-  // Until the player lets it end (or, with the store, uses a streak saver) it still shows.
-  const streakAtRisk = () => { const next = dailyOf(streak.last + 1);
-    return streak.n > 0 && !!next && (streak.last < todayNo() - 1 || !!(dailyLog[levelKey(next)] || {}).lost); };
+  // The streak is about to end: the day after its last day was missed, with no run at all (and there was a puzzle that
+  // day). Until the player lets it end (or uses a streak saver) it still shows.
+  const streakAtRisk = () => streak.n > 0 && !!dailyOf(streak.last + 1) && streak.last < todayNo() - 1;
   // The furthest level reached in the castle (developer mode aside): a daily with a piece the player hasn't met there
   // yet shows that piece's card first.
   const reached = () => { let hi = -1; LEVELS.forEach((_, i) => { if (isDone(i)) hi = i; }); return hi + 1; };
@@ -2139,8 +2171,10 @@ Promise.all([
       + `<span class="ha-chip more">${dailyPass() ? 'All' : icon('lock', 14) + 'More'}</span>`;
     $('homeArch').onclick = openArchive;
     if (!open) {
-      $('homeDailyArt').innerHTML = icon('lock', 30); $('homeDailyTitle').textContent = 'Daily puzzle';
-      $('homeDailyNote').textContent = !dailyOpen() ? 'Opens at the castle gate' : 'New puzzles are on the way';
+      // before launch day: the date it starts; after the last daily in this version: more are coming (with an update)
+      const soon = dailyOpen() && beforeLaunch();
+      $('homeDailyArt').innerHTML = soon ? calendarArt(dateOf(1)) : icon('lock', 30); $('homeDailyTitle').textContent = 'Daily puzzle';
+      $('homeDailyNote').textContent = !dailyOpen() ? 'Opens at the castle gate' : soon ? `Starts on ${longDate(dateOf(1))}` : 'New puzzles are on the way';
       return;
     }
     const r = dailyLog[levelKey(D)] || {};
@@ -2183,13 +2217,16 @@ Promise.all([
     const r = daily.rec;
     if (res.win) {
       mode = 'won'; r.won = true; r.placed = placed.map(p => ({ t: p.t, x: p.x, y: p.y }));
-      if (!daily.arch) streak = { n: streak.last === daily.n - 1 ? streak.n + 1 : streak.last === daily.n ? streak.n : 1, last: daily.n };
+      if (!daily.arch) { countToday(daily.n); countSolved(daily.n); r.cheese = dailyCheese(streak.n); }
       saveDaily(); dailyTip(); Sound.win(); Native.haptic('win');
-      if (!daily.arch) { setTimeout(() => addCheese(DAILY_CHEESE), 600); Native.signal('Daily.solved', { daily: daily.n, runs: r.runs }); reportAchievements(); }
+      if (!daily.arch) { setTimeout(() => addCheese(r.cheese), 600); Native.signal('Daily.solved', { daily: daily.n, runs: r.runs }); reportAchievements(); }
       setTimeout(() => { showDailyWin(); confetti($('dailyWin').querySelector('.card')); }, 350);
     } else {
       Sound.fail();
-      const [msg, wait] = failNote(res); toast(msg);
+      // a run that ended counts the day for the streak, solved or not: the first one says so
+      const today = !daily.arch, first = today && streak.last !== daily.n;
+      if (today) { countToday(daily.n); saveDaily(); reportAchievements(); }
+      const [msg, wait] = failNote(res); toast(first && streak.n > 1 && !runsOut(r) ? `${msg} Your streak is safe for today.` : msg);
       if (!runsOut(r)) { mode = 'failed'; backTimer = setTimeout(() => { if (mode === 'failed') backToStart(); }, wait); }
       else { mode = 'won'; backTimer = setTimeout(showDailyOut, wait); }   // that was the last run
     }
@@ -2202,7 +2239,8 @@ Promise.all([
     $('dwTitle').textContent = `Solved in ${runsText(r.runs)}!`;
     $('dwStreak').innerHTML = `${icon('paws', 26)}<span></span>`;
     $('dwStreak').querySelector('span').textContent = s > 1 ? `${s} days in a row` : 'Day 1 of a new streak';
-    $('dwCheese').innerHTML = `${icon('cheese', 24)}<span>+${DAILY_CHEESE} cheese</span>`;
+    const c = r.cheese || 2;   // a daily solved before this rule gave 2
+    $('dwCheese').innerHTML = `${icon('cheese', 24)}<span>+${c} cheese${c > 1 ? ', streak bonus' : ''}</span>`;
     $('dwShare').textContent = 'Share'; $('dwNext').textContent = nextText();
     // from the archive: no streak, no cheese and nothing to share, and a way back to the archive
     $('dwStreak').hidden = $('dwCheese').hidden = daily.arch;
@@ -2224,7 +2262,9 @@ Promise.all([
   function showDailyOut() {
     const r = daily.rec;
     $('doBig').innerHTML = art('mouse', 64);
-    $('doText').textContent = !r.lost ? "Pip didn't make it out this time." : daily.arch ? `You used all ${r.runs} runs on this puzzle.` : `You used all ${r.runs} runs on today's puzzle. ${nextText()}`;
+    // today's daily: playing it kept the streak going, solved or not
+    const safe = !daily.arch && streak.last === daily.n && streak.n > 1 ? ' Your streak is safe. Come back tomorrow!' : '';
+    $('doText').textContent = !r.lost ? "Pip didn't make it out this time." + safe : daily.arch ? `You used all ${r.runs} runs on this puzzle.` : `You used all ${r.runs} runs on today's puzzle.${safe || ' ' + nextText()}`;
     $('doAd').hidden = !!r.lost; $('doAd').innerHTML = `${icon('play', 16)} Watch an ad for another run`;
     $('doPass').hidden = !!r.lost || passOwned; $('doPass').innerHTML = `Daily pass: unlimited runs, forever${prices[PASS] ? `<small>${prices[PASS]}</small>` : ''}`;
     $('doNo').innerHTML = r.lost ? icon('home', 18) + ' Home' : 'Not now';
@@ -2475,7 +2515,7 @@ Promise.all([
   $('market').innerHTML = icon('stall', 20);
   $('market').onclick = $('cheese').onclick = () => openShop();
 
-  // Keep your streak? After a missed or lost day. A streak saver (10 cheese in the shop) keeps it going: the streak
+  // Keep your streak? After a missed day (a day with no run at all). A streak saver (10 cheese in the shop) keeps it going: the streak
   // carries on from yesterday.
   function showStreakSave() {
     $('ssBar').innerHTML = icon('paws', 26) + streak.n;
@@ -2486,10 +2526,12 @@ Promise.all([
   }
   $('ssGet').onclick = () => {
     if (!held.saver) { $('streakSave').classList.remove('show'); openShop({ saver: true, give: () => streakAtRisk() && showStreakSave() }); return; }
-    held.saver--; saveHeld(); streak = { n: streak.n, last: todayNo() - 1 }; saveDaily();
+    // the solving streak is kept too if it was still going on the streak's last day (that day was solved)
+    held.saver--; saveHeld(); if (solving.n && solving.last === streak.last) solving = { ...solving, last: todayNo() - 1 };
+    setStreak(streak.n, todayNo() - 1); saveDaily();
     $('streakSave').classList.remove('show'); renderDailyCard(); toast(`Streak saved: ${streak.n} days and counting.`);
   };
-  $('ssEnd').onclick = () => { streak = { n: 0, last: streak.last }; saveDaily(); $('streakSave').classList.remove('show'); renderDailyCard(); };
+  $('ssEnd').onclick = () => { setStreak(0, streak.last); solving = { ...solving, n: 0 }; saveDaily(); $('streakSave').classList.remove('show'); renderDailyCard(); };
   // the countdowns stay current
   setInterval(() => {
     if ($('home').classList.contains('show')) renderDailyCard();
@@ -2541,7 +2583,8 @@ Promise.all([
     cheese = store.get('cm_cheese', cheese); held = { hint: 0, check: 0, sweep: 0, saver: 0, ...store.get('cm_held', {}) };
     passOwned = !!store.get('cm_pass', false); ledger = store.get('cm_txns', ledger);
     doorsSeen = store.get('cm_doors2', doorsSeen); seenRooms = store.get('cm_seen_rooms', seenRooms); seenAreas = store.get('cm_seen_areas', seenAreas);
-    dailyLog = store.get('cm_daily', dailyLog); streak = store.get('cm_streak', streak); bestStreak = Math.max(bestStreak, store.get('cm_streak_best', 0), streak.n);
+    dailyLog = store.get('cm_daily', dailyLog); streak = store.get('cm_streak', streak); solving = store.get('cm_solve_streak', solving); anchorDaily();
+    bestStreak = Math.max(bestStreak, store.get('cm_streak_best', 0), streak.n); bestSolving = Math.max(bestSolving, store.get('cm_solve_best', 0), solving.n);
     showCheese();
     if (mode === 'running' || mode === 'replay') return;
     updateButtons(); levelTitle();
