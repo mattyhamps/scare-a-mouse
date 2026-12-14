@@ -33,7 +33,7 @@
   </dependencies>
 
   <properties>
-    <choco.version>6.0.3</choco.version>
+    <choco.version>6.0.4</choco.version>
     <!-- set to "none" to run the builder test (see the surefire settings below) -->
     <builder.tests.excluded>builder</builder.tests.excluded>
     <!-- set to "none" to run FrontierSearchTest, which proves the quicker 4/5-animal search is right (slow;
