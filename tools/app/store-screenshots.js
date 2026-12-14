@@ -16,7 +16,8 @@ const SAFE_BOTTOM = 34;
 const GW = 416, GS = W / GW;                          // the home bar's safe area on a 6.9-inch iPhone, in points
 const PORT = 8794, base = `http://localhost:${PORT}/`;
 
-const CHEESE = 37;   // the same cheese count in every shot (Matt)
+const CHEESE = 37;
+const HELP_LEVEL = +(process.env.HELP_LEVEL || 104);   // an early castle level (101-110)   // the same cheese count in every shot (Matt)
 // Matt's order and captions (14 December 2026). No button is greyed out, and the daily shows nothing placed.
 const SHOTS = [
   { file: '1-hard-level', caption: '1,100 puzzles', make: hardLevel },
@@ -77,23 +78,30 @@ async function runTo(p, n, k) {
   await p.waitForTimeout(250); await step(p); await p.waitForTimeout(70);   // the last one caught as it moves
 }
 
-// 1. A hard castle level with a turn tile and trapdoors, all but one animal placed (with all of them, Hint has
-// nothing to give and greys out, and the whole answer would show).
+// No animal picked, so no drop dots (Matt). The game picks the first one on opening; as a player would, put it on
+// a free square, then tap it twice, which sends it back to the tray with nothing picked.
+async function unpick(p) {
+  const box = await p.evaluate(() => { const e = [...document.querySelectorAll('.floor')].find(f => !f.classList.contains('turn') && !f.classList.contains('hole'));
+    e.click(); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await p.waitForTimeout(300);
+  for (let k = 0; k < 2; k++) { await p.mouse.click(box.x, box.y); await p.waitForTimeout(300); }
+  await p.mouse.move(1, 1); await p.waitForTimeout(400);
+}
+// Round 4 (Matt): no shot may give away any part of a solution, so nothing is placed on any board.
+// 1. A hard castle level with a turn tile and trapdoors, the full tray ready to place.
 async function hardLevel(p) {
   const n = 1070;   // Precious Stones: a flame level with a turn tile and two trapdoors
-  await openLevel(p, base, n); const L = await level(p, n); await place(p, L, L.solution.length - 1);
-  await p.waitForTimeout(400);
+  await openLevel(p, base, n); await closeCards(p); await unpick(p);
 }
-// 2. Help on a hard level, as in the first round (Matt): one animal placed (so Check is live), a sweep (the squares
-// still in play glow gold, the board in full colour) and a hint's 3x3 patch. Sweep then reads "done". It starts with
-// the 6 cheese they cost, so it ends with the same count as the others.
+// 2. Help on an early castle level, so the hint gives little away: nothing placed, a sweep (the squares still in
+// play glow gold) and a hint's 3x3 patch. Sweep then reads "done". It starts with the 6 cheese they cost, so it ends
+// with the same count as the others.
 async function help(p) {
-  const n = 899;   // Mind the Step, a flame level of the Royal floor with a turn tile
+  const n = HELP_LEVEL;
   await openLevel(p, base, n);
   await p.evaluate(c => localStorage.setItem('cm_cheese', String(c)), CHEESE + 6); await p.reload(); await p.waitForTimeout(1200);
   if (await p.$('#home.show')) { await p.click('#homeContinue'); await p.waitForTimeout(400); }
-  await closeCards(p);
-  await place(p, await level(p, n), 1);
+  await closeCards(p); await unpick(p);
   await p.click('#sweepBtn'); await p.waitForTimeout(1200);
   await p.click('#hintBtn'); await p.waitForTimeout(1200);
 }
@@ -104,28 +112,22 @@ async function dailyPuzzle(p) {
   const day = new Date(Date.UTC(y, m - 1, d + 27)).toISOString().slice(0, 10);
   await openHomeOn(p, base, day, { reach: 640 });
   await p.click('#homeDailyMain'); await p.waitForTimeout(800); await closeCards(p);
-  // No animal picked, so no drop dots (Matt). The game picks the first one on opening; as a player would, put it on
-  // a free square, then tap it twice, which sends it back to the tray with nothing picked.
-  const box = await p.evaluate(() => { const e = [...document.querySelectorAll('.floor')].find(f => !f.classList.contains('turn') && !f.classList.contains('hole'));
-    e.click(); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
-  await p.waitForTimeout(300);
-  for (let k = 0; k < 2; k++) { await p.mouse.click(box.x, box.y); await p.waitForTimeout(300); }
-  await p.mouse.move(1, 1); await p.waitForTimeout(400);
+  await unpick(p);
   const tip = await p.textContent('#tip');
   if (!/#28\b/.test(tip)) throw new Error('expected Daily #28, got: ' + tip);
 }
-// 4. A chain reaction set up: a flame level with 14 animals on the board, all but one placed (as in 1).
+// 4. A chain reaction to set up: a flame level with 14 animals on the board, the full tray ready to place.
 async function chainReaction(p) {
   const n = 1038;   // Hanging Bats, a flame level of the Towers
-  await openLevel(p, base, n); const L = await level(p, n); await place(p, L, L.solution.length - 1);
-  await p.waitForTimeout(400);
+  await openLevel(p, base, n); await closeCards(p); await unpick(p);
 }
 // 5. The floor map, part way up the castle.
 async function castleMap(p) {
   await openLevel(p, base, 640); await openMap(p); await p.waitForTimeout(900);
   await p.click('#pickBack'); await p.waitForTimeout(900);
 }
-// 6. Get Pip home: the win card after a run. Solving pays a cheese, so it starts one short.
+// 6. Get Pip home: the win card after a run, the board behind it blurred and darker so it shows no answer.
+// Solving pays a cheese, so it starts one short.
 async function pipHome(p) {
   const n = 646;   // Tournament Cup, a flame level of the Second floor
   await openLevel(p, base, n);
@@ -134,7 +136,9 @@ async function pipHome(p) {
   await closeCards(p);
   await place(p, await level(p, n));
   await p.click('#goBtn');
-  await p.waitForSelector('#win.show', { timeout: 60000 }); await p.waitForTimeout(2500);
+  await p.waitForSelector('#win.show', { timeout: 60000 });
+  await p.addStyleTag({ content: '#win.show{background:rgba(43,29,20,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}' });
+  await p.waitForTimeout(2500);
 }
 
 // What's on screen ends at the lowest of the level's own rows or an open card: the shot is cut there, and set in the
