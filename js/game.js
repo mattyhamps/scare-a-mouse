@@ -330,7 +330,7 @@ Promise.all([
     for (const k in old) { const lvl = LEVELS.find(l => levelKey(l) === k); if (!lvl) continue;
       hintBook[k] = { h: lvl.solution.map((_, j) => Math.max(0, Math.min(2, old[k] - 2 * j))), c: lvl.solution.map(() => false) }; }
     store.set('cm_hints3', hintBook); }
-  function showCheese(bump){ const e=$('cheese'); e.hidden = !daily && !hasCheese(li); $('market').hidden = e.hidden || DEMO; e.innerHTML=`${icon('cheese', 16)} ${cheese}`; if(bump){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
+  function showCheese(bump){ const e=$('cheese'); e.hidden = !daily && !hasCheese(li); $('market').hidden = DEMO; e.innerHTML=`${icon('cheese', 16)} ${cheese}`; if(bump){ e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }
   function addCheese(n){ cheese = Math.max(0, cheese + n); store.set('cm_cheese', cheese); showCheese(n > 0); }
   if (!seenAreas) { seenAreas = AREAS.map((_,a)=>a).filter(a => roomsOf(a).length && areaReached(a)); store.set('cm_seen_areas', seenAreas); }
   const markSeen = () => {
@@ -2390,7 +2390,9 @@ Promise.all([
     const row = (id, title, what, opt = {}) => `<div class="shop-row${opt.best ? ' best' : ''}">${opt.best ? '<span class="tag">Best value</span>' : ''}
       <div class="what">${title}<small>${what}</small></div><button class="buy" data-id="${id}"${storeOn() ? '' : ' disabled'}>${price(id) || 'App'}</button></div>`;
     const kitWhat = p => `${p.hint} hints, ${p.check} checks, ${p.sweep} sweeps, ${p.cheese} cheese${p.pass ? ' + the Daily pass' : ''}`;
-    let h = '<div class="shop-sec">Cheese</div>'
+    // before the castle gate help is free, so the shop says when cheese starts to matter
+    let h = (unlockedUpTo() < CHEESE_FROM ? '<p class="shop-note">Help is free in the first 100 levels. Cheese pays for help in the castle, from level 101.</p>' : '')
+      + '<div class="shop-sec">Cheese</div>'
       + row('pipsqueak.cheese15', '15 cheese', "About 5 hints' worth") + row('pipsqueak.cheese40', '40 cheese', "About 13 hints' worth")
       + '<div class="shop-sec">Kits: kept until you use them</div>'
       + KITS.map(([k, name, best]) => { const id = `pipsqueak.kit.${k}${passOwned ? '' : '.pass'}`; return row(id, name, kitWhat(PRODUCTS[id]), { best }); }).join('');
@@ -2412,7 +2414,7 @@ Promise.all([
     const ids = await Store.restore();
     if (ids === null) { notice("That didn't go through", "Couldn't reach the App Store. Try again in a moment."); return; }
     if (ids.some(id => PRODUCTS[id] && PRODUCTS[id].pass)) { setPass(); afterGrant(); notice('Restored', 'Your Daily pass is back.'); }
-    else notice('Nothing to restore', 'There are no earlier purchases to bring back. Cheese and kits stay on the phone they were bought on.');
+    else notice('Nothing to restore', 'There are no earlier purchases to bring back. Cheese and kits come back with your progress through iCloud.');
   };
   // Rewarded ads (docs/APP_STORE.md, step 5): only ever when the player taps "Watch an ad", for one hint step, check,
   // sweep or daily run. Only an ad watched to the end gives it: nothing is free when no ad plays.
@@ -2481,8 +2483,7 @@ Promise.all([
   // The game always opens here (Matt, 9 December 2026), even the very first time: a new player's Continue reads
   // "Play" and starts level 1 with its story. The tester link (?demo) never shows it, and keeps the Level button for
   // the map. The Home button at the top right of a level (where the Level button was; the map is on home), or the
-  // game's name, comes back here. The shop button beside the sound button says the shop
-  // is coming (it comes with the store, docs/APP_STORE.md step 4); before level 101 it's greyed and opens at the gate.
+  // game's name, comes back here. The shop button beside the sound button opens the cheese shop, from level 1.
   let homeCard = false;   // the level's card still to show when Continue is tapped (the game opened on home)
   // Continue's level: the one you're on, or, once it's solved, the next one (Matt, 9 December 2026: after a win,
   // home offers the next level, as the win card's "Next level" does). The last level stays put.
@@ -2493,9 +2494,7 @@ Promise.all([
     const to = continueTo();
     $('homeContinue').querySelector('b').textContent = Object.keys(solved).length || li > 0 ? 'Continue' : 'Play';
     $('homeLevel').textContent = `Level ${to + 1}, ${LEVELS[to].name}`;
-    const gate = unlockedUpTo() < CHEESE_FROM;
     renderDailyCard();
-    $('homeShop').classList.toggle('locked', gate);
     $('home').classList.add('show');
     if (dailyOpen() && streakAtRisk()) showStreakSave();
   }
@@ -2510,11 +2509,27 @@ Promise.all([
   $('pickHome').innerHTML = icon('home', 22);
   $('pickHome').onclick = () => { mapFromHome = false; homeCard = false; showHome(); };
   $('homeShop').innerHTML = icon('stall', 24);
-  // before level 101 the shop button is greyed like the daily's card: there's no cheese until the castle gate
-  $('homeShop').onclick = () => unlockedUpTo() < CHEESE_FROM ? showGuide([{ art: icon('stall', 72), title: 'The cheese shop', text: 'The cheese shop opens at the castle gate.' }]) : openShop();
+  // the shop opens from level 1 (Matt, 14 December 2026), so a player who reinstalled can reach Restore purchases
+  $('homeShop').onclick = () => openShop();
   $('homeBtn').innerHTML = icon('home', 18) + ' Home';
   if (DEMO) { $('homeBtn').hidden = true; $('lvlBtn').hidden = false; }
   else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }
+  // The phone app keeps progress in the player's iCloud too (js/native.js, Cloud): when another phone with the same
+  // Apple ID changes it while the game runs, the merged progress is saved here and the game takes it in. The level on
+  // screen stays as it is. Never on the website.
+  window.progressSynced = () => {
+    solved = store.get('cm_solved', solved); hintBook = store.get('cm_hints3', hintBook);
+    cheese = store.get('cm_cheese', cheese); held = { hint: 0, check: 0, sweep: 0, saver: 0, ...store.get('cm_held', {}) };
+    passOwned = !!store.get('cm_pass', false); ledger = store.get('cm_txns', ledger);
+    doorsSeen = store.get('cm_doors2', doorsSeen); seenRooms = store.get('cm_seen_rooms', seenRooms); seenAreas = store.get('cm_seen_areas', seenAreas);
+    dailyLog = store.get('cm_daily', dailyLog); streak = store.get('cm_streak', streak); bestStreak = Math.max(bestStreak, store.get('cm_streak_best', 0), streak.n);
+    showCheese();
+    if (mode === 'running' || mode === 'replay') return;
+    updateButtons(); levelTitle();
+    if ($('home').classList.contains('show')) showHome();
+    if ($('shop').classList.contains('show')) renderShop();
+    reportAchievements();
+  };
   if (DEMO) load(li);
   else { load(li, true); homeCard = true; showHome(); reportAchievements(); }
   startAds();

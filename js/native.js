@@ -1,7 +1,129 @@
+// Progress in the player's own iCloud (Matt, 14 December 2026): iCloud key-value storage (NSUbiquitousKeyValueStore)
+// through the app's own plugin, so it comes back after reinstalling or on another iPhone with the same Apple ID. We
+// never see it. Not signed in to iCloud, or iCloud off for the app: the plugin's calls fail or find nothing, and
+// everything stays on the phone as before, with no message. The values are the same JSON text as in localStorage.
+//
+// The keys copied (everything a player would miss), and how two copies are merged:
+//   cm_solved       solved levels and their winning setups: the union of both
+//   cm_hints3       the hints already taken on each level: both, level by level (the larger step, a check if either)
+//   cm_txns         the purchase ledger (every transaction already given): the union, so none is given twice
+//   cm_pass         the Daily pass: owned if either copy has it
+//   cm_gift         level 101's cheese gift was given: if either (it's never given twice)
+//   cm_intro        the opening cards were seen: if either
+//   cm_doors2, cm_seen_rooms, cm_seen_areas   rooms cleared and rooms and floors seen on the map: the union
+//   cm_streak_best  the best daily streak ever: the higher
+//   cm_level        the level you're on: the higher
+//   cm_cheese, cm_held (kit items and streak savers), cm_daily (the daily log), cm_streak
+//                   from whichever copy was saved most recently (cm_saved_at, the time any of them last changed), so
+//                   cheese can't double up across two phones
+// Left out, as they belong to one phone: sound on or off, developer mode (neither is a cm_ key), cm_map_at (where the
+// map's walker stands), the old cm_hints2 and cm_doors, and anything a pull request preview or the demo saves.
+// A full save after level 1100 is about 210 KB at most (16 keys; web/test/check-cloud.js measures it), and a year of
+// dailies adds about 55 KB: well under iCloud's 1 MB and 1,024 keys.
+//
+// When: at launch, before the game reads anything; and whenever another phone changes iCloud while the game runs
+// (NSUbiquitousKeyValueStoreDidChangeExternallyNotification): the same merge, then the game takes the result in
+// (window.progressSynced in js/game.js), or, if this phone had no progress yet, starts again with iCloud's.
+// Each change the game saves is sent on to iCloud a moment later.
+const Cloud = (() => {
+  const UNION = ['cm_solved'], LISTS = ['cm_txns', 'cm_doors2', 'cm_seen_rooms', 'cm_seen_areas'], EITHER = ['cm_pass', 'cm_gift', 'cm_intro'],
+    HIGHER = ['cm_streak_best', 'cm_level'], LATEST = ['cm_cheese', 'cm_held', 'cm_daily', 'cm_streak'], HINTS = 'cm_hints3', STAMP = 'cm_saved_at';
+  const KEYS = [...UNION, ...LISTS, ...EITHER, ...HIGHER, ...LATEST, HINTS, STAMP];
+  const parse = v => { try { return v == null ? undefined : JSON.parse(v); } catch (e) { return undefined; } };
+  const some = o => !!o && typeof o === 'object' && Object.keys(o).length > 0;
+  // any progress a player would mind losing (a new install writes its starting cheese and map, which don't count)
+  const hasProgress = v => some(parse(v.cm_solved)) || some(parse(v.cm_txns)) || parse(v.cm_pass) === true || some(parse(v.cm_daily));
+  const pick = (v, keys) => { const o = {}; for (const k of keys) if (v[k] != null) o[k] = v[k]; return o; };
+
+  // Merges two copies ({ key: JSON text }) of the keys above. A value that comes out the same as this phone's keeps
+  // its exact text, so nothing is written for it.
+  function merge(local, cloud) {
+    if (!hasProgress(cloud)) return { ...pick(cloud, KEYS), ...pick(local, KEYS) };
+    if (!hasProgress(local)) return { ...pick(local, KEYS), ...pick(cloud, KEYS) };
+    const out = pick(local, KEYS);
+    const both = k => { const a = parse(local[k]), b = parse(cloud[k]); if (a === undefined) { if (cloud[k] != null) out[k] = cloud[k]; return null; } return b === undefined ? null : [a, b]; };
+    for (const k of UNION) { const ab = both(k); if (!ab) continue; const [a, b] = ab;
+      if (!some(b) || typeof a !== 'object' || !a) continue;
+      const m = { ...a }; let added = false; for (const x in b) if (!(x in m)) { m[x] = b[x]; added = true; }
+      if (added) out[k] = JSON.stringify(m); }
+    for (const k of LISTS) { const ab = both(k); if (!ab) continue; const [a, b] = ab;
+      if (!Array.isArray(a) || !Array.isArray(b)) continue;
+      const add = b.filter(x => !a.includes(x)); if (add.length) out[k] = JSON.stringify(a.concat(add)); }
+    for (const k of EITHER) { const ab = both(k); if (ab && ab[0] !== true && ab[1] === true) out[k] = cloud[k]; }
+    for (const k of HIGHER) { const ab = both(k); if (ab && +ab[1] > +ab[0]) out[k] = cloud[k]; }
+    { const ab = both(HINTS); if (ab && some(ab[1]) && ab[0] && typeof ab[0] === 'object') { const [a, b] = ab; const m = { ...a }; let changed = false;
+      for (const lvl in b) {
+        const x = a[lvl], y = b[lvl];
+        if (!x) { m[lvl] = y; changed = true; continue; }
+        if (!y || !Array.isArray(x.h) || !Array.isArray(y.h)) continue;
+        const h = x.h.map((s, j) => Math.max(s, y.h[j] || 0)), c = (x.c || []).map((s, j) => !!(s || (y.c || [])[j]));
+        if (h.some((s, j) => s !== x.h[j]) || c.some((s, j) => s !== !!(x.c || [])[j])) { m[lvl] = { ...x, h, c }; changed = true; }
+      }
+      if (changed) out[HINTS] = JSON.stringify(m); } }
+    // cheese, kit items and the daily: all from the copy saved last (a tie keeps this phone's)
+    const lt = +parse(local[STAMP]) || 0, ct = +parse(cloud[STAMP]) || 0;
+    if (ct > lt) { for (const k of LATEST) if (cloud[k] != null) out[k] = cloud[k]; out[STAMP] = cloud[STAMP]; }
+    return out;
+  }
+
+  const plugin = () => { const C = window.Capacitor; return C && C.Plugins && C.Plugins.Pipsqueak; };
+  const on = () => { const p = plugin(); return !!(p && p.cloudRead); };
+  let P = null, rawSet = null, pending = new Set(), timer = null;
+  const localCopy = () => { const o = {}; for (const k of KEYS) { const v = localStorage.getItem(k); if (v != null) o[k] = v; } return o; };
+  const readCloud = async () => { const r = await plugin().cloudRead(); return (r && r.values) || {}; };
+  // merges iCloud's copy into this phone's, and sends iCloud whatever it lacks; says what changed here
+  async function sync() {
+    const local = localCopy(), cloud = await readCloud(), m = merge(local, cloud);
+    const here = [], there = {};
+    for (const k in m) {
+      if (m[k] !== local[k]) { rawSet(k, m[k]); here.push(k); await P.set({ key: k, value: m[k] }); }
+      if (m[k] !== cloud[k]) there[k] = m[k];
+    }
+    if (Object.keys(there).length) await plugin().cloudWrite({ values: there });
+    return { here, fresh: !hasProgress(local) && hasProgress(m) };
+  }
+  function flush() {
+    timer = null; if (!on() || !pending.size) return;
+    const values = {}; for (const k of pending) { const v = localStorage.getItem(k); if (v != null) values[k] = v; }
+    pending.clear();
+    Promise.resolve(plugin().cloudWrite({ values })).catch(() => {});
+  }
+  return {
+    merge, KEYS,
+    async start(prefs, setRaw) {
+      if (!on()) return;
+      P = prefs; rawSet = setRaw;
+      await sync();
+      // one merge at a time (the plugin keeps a change that came before this listener, and sends it now)
+      let chain = Promise.resolve();
+      plugin().addListener('cloudChange', () => {
+        chain = chain.then(sync).then(r => {
+          if (r.fresh) location.reload();   // this phone had nothing yet: start again with iCloud's progress
+          else if (r.here.length && window.progressSynced) window.progressSynced();
+        }).catch(() => {});
+      });
+    },
+    // the game saved key k (its value before was `before`): send it to iCloud a moment later. A change to cheese, kit
+    // items or the daily also stamps the time, which decides between two phones; a first save from nothing (a new
+    // install's starting cheese) doesn't, so it never wins over a copy that was really played.
+    saved(k, before) {
+      if (!rawSet || !KEYS.includes(k) || k === STAMP) return;
+      pending.add(k);
+      if (LATEST.includes(k) && before != null && before !== localStorage.getItem(k)) {
+        const t = String(Date.now()); rawSet(STAMP, t); P.set({ key: STAMP, value: t }); pending.add(STAMP);
+      }
+      if (!timer) timer = setTimeout(flush, 1500);
+    },
+  };
+})();
+if (typeof module === 'object' && module.exports) module.exports = { Cloud };   // web/test/check-cloud.js
+
 // In the phone app (Capacitor), saved progress lives in the phone's own storage (the Preferences plugin, UserDefaults
 // on iOS): iOS can wipe a web view's storage, and players pay for cheese. The game keeps using localStorage as it does
 // on the website; this copies the saved values in before the game starts and sends every change on to Preferences.
-// On the website it does nothing. js/game.js waits for window.storageReady before it reads anything.
+// The progress is also kept in the player's own iCloud (Cloud, above), so it comes back after reinstalling or on a new
+// iPhone with the same Apple ID. On the website it does nothing. js/game.js waits for window.storageReady before it
+// reads anything.
 window.storageReady = (async () => {
   const C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Preferences;
   if (!P) return;
@@ -15,7 +137,13 @@ window.storageReady = (async () => {
     for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); await P.set({ key, value: localStorage.getItem(key) }); }
   }
   const S = Storage.prototype, set = S.setItem, remove = S.removeItem, clear = S.clear;
-  S.setItem = function (k, v) { set.call(this, k, v); if (this === localStorage) P.set({ key: String(k), value: String(v) }); };
+  // merge with iCloud before the game reads anything (it does nothing without iCloud)
+  await Cloud.start(P, (k, v) => set.call(localStorage, k, v)).catch(() => {});
+  S.setItem = function (k, v) {
+    const before = this === localStorage ? this.getItem(k) : null;
+    set.call(this, k, v);
+    if (this === localStorage) { P.set({ key: String(k), value: String(v) }); Cloud.saved(String(k), before); }
+  };
   S.removeItem = function (k) { remove.call(this, k); if (this === localStorage) P.remove({ key: String(k) }); };
   S.clear = function () { clear.call(this); if (this === localStorage) P.clear(); };
 })().catch(() => {});
