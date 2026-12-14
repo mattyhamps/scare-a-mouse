@@ -84,15 +84,17 @@ async function hardLevel(p) {
   await openLevel(p, base, n); const L = await level(p, n); await place(p, L, L.solution.length - 1);
   await p.waitForTimeout(400);
 }
-// 2. Help on a hard level: one animal placed (so Check is live), then a hint's 3x3 patch. No sweep: once used it
-// greys out ("done"). It starts with the hint's 3 cheese more, so it ends with the same count as the others.
+// 2. Help on a hard level, as in the first round (Matt): one animal placed (so Check is live), a sweep (the squares
+// still in play glow gold, the board in full colour) and a hint's 3x3 patch. Sweep then reads "done". It starts with
+// the 6 cheese they cost, so it ends with the same count as the others.
 async function help(p) {
   const n = 899;   // Mind the Step, a flame level of the Royal floor with a turn tile
   await openLevel(p, base, n);
-  await p.evaluate(c => localStorage.setItem('cm_cheese', String(c)), CHEESE + 3); await p.reload(); await p.waitForTimeout(1200);
+  await p.evaluate(c => localStorage.setItem('cm_cheese', String(c)), CHEESE + 6); await p.reload(); await p.waitForTimeout(1200);
   if (await p.$('#home.show')) { await p.click('#homeContinue'); await p.waitForTimeout(400); }
   await closeCards(p);
   await place(p, await level(p, n), 1);
+  await p.click('#sweepBtn'); await p.waitForTimeout(1200);
   await p.click('#hintBtn'); await p.waitForTimeout(1200);
 }
 // 3. The daily puzzle with nothing placed: the last of the 28 made (a Sunday, the hardest day), four weeks after
@@ -102,6 +104,13 @@ async function dailyPuzzle(p) {
   const day = new Date(Date.UTC(y, m - 1, d + 27)).toISOString().slice(0, 10);
   await openHomeOn(p, base, day, { reach: 640 });
   await p.click('#homeDailyMain'); await p.waitForTimeout(800); await closeCards(p);
+  // No animal picked, so no drop dots (Matt). The game picks the first one on opening; as a player would, put it on
+  // a free square, then tap it twice, which sends it back to the tray with nothing picked.
+  const box = await p.evaluate(() => { const e = [...document.querySelectorAll('.floor')].find(f => !f.classList.contains('turn') && !f.classList.contains('hole'));
+    e.click(); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await p.waitForTimeout(300);
+  for (let k = 0; k < 2; k++) { await p.mouse.click(box.x, box.y); await p.waitForTimeout(300); }
+  await p.mouse.move(1, 1); await p.waitForTimeout(400);
   const tip = await p.textContent('#tip');
   if (!/#28\b/.test(tip)) throw new Error('expected Daily #28, got: ' + tip);
 }
