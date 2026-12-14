@@ -23,7 +23,7 @@ Hidden: No. Achievable more than once: No. Points: 460 of Apple's 1000 in all.
 | `pipsqueak.flame.first` | Extra Hard | Solve your first extra-hard level. | You solved your first extra-hard level. | 10 | `pipsqueak.flame.first.png` |
 | `pipsqueak.flame.ten` | Ten Flames | Solve ten extra-hard levels. | You solved ten extra-hard levels. | 20 | `pipsqueak.flame.ten.png` |
 | `pipsqueak.daily.first` | Daily Puzzler | Solve a daily puzzle. | You solved your first daily puzzle. | 5 | `pipsqueak.daily.first.png` |
-| `pipsqueak.streak.7` | One Week | Solve the daily puzzle 7 days in a row. | You solved the daily puzzle 7 days in a row. | 10 | `pipsqueak.streak.7.png` |
-| `pipsqueak.streak.30` | One Month | Solve the daily puzzle 30 days in a row. | You solved the daily puzzle 30 days in a row. | 25 | `pipsqueak.streak.30.png` |
-| `pipsqueak.streak.100` | Hundred Days | Solve the daily puzzle 100 days in a row. | You solved the daily puzzle 100 days in a row. | 40 | `pipsqueak.streak.100.png` |
-| `pipsqueak.streak.365` | A Whole Year | Solve the daily puzzle 365 days in a row. | You solved the daily puzzle every day for a year. | 50 | `pipsqueak.streak.365.png` |
+| `pipsqueak.streak.7` | One Week | Play the daily puzzle 7 days in a row. | You played the daily puzzle 7 days in a row. | 10 | `pipsqueak.streak.7.png` |
+| `pipsqueak.streak.30` | One Month | Play the daily puzzle 30 days in a row. | You played the daily puzzle 30 days in a row. | 25 | `pipsqueak.streak.30.png` |
+| `pipsqueak.streak.100` | Hundred Days | Play the daily puzzle 100 days in a row. | You played the daily puzzle 100 days in a row. | 40 | `pipsqueak.streak.100.png` |
+| `pipsqueak.streak.365` | A Whole Year | Play the daily puzzle 365 days in a row. | You played the daily puzzle every day for a year. | 50 | `pipsqueak.streak.365.png` |

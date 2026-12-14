@@ -41,7 +41,10 @@ async function openLevel(p, base, n, { showCards = false } = {}) {
 // The home screen on a given day, in developer mode (its ?day= test date), with every level before `reach` solved (201:
 // past the castle gate, so the daily is open, and before the turn tiles, so a daily with them shows their card). `set`
 // is put in localStorage too (say a streak, cm_streak). The daily's number on that day is in the card.
+// A streak is saved with the Daily #1 it counts from (js/game.js, anchorDaily): the game's own DAILY_ONE unless `set` says.
+const dailyOne = () => JSON.parse(/const DAILY_ONE = (\[[^\]]*\])/.exec(fs.readFileSync(path.join(root, 'js/game.js'), 'utf8'))[1]).join('-');
 async function openHomeOn(p, base, day, { reach = 201, set = {} } = {}) {
+  if (set.cm_streak && !set.cm_streak.one) set = { ...set, cm_streak: { ...set.cm_streak, one: dailyOne() } };
   await openLevel(p, base, reach);
   await p.evaluate(set => { localStorage.setItem('sam_dev', '1'); for (const k in set) localStorage.setItem(k, JSON.stringify(set[k])); }, set);
   await p.goto(`${base}?day=${day}`); await p.waitForTimeout(1200);
