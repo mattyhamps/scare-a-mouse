@@ -28,6 +28,9 @@ show screenshots of visual changes first, as usual.
   it early).
 - **Builds:** Matt has only occasional time on a Mac. iOS builds run on a cloud Mac (GitHub Actions macOS
   runners or Codemagic) and upload to TestFlight. Matt tests on his iPhone.
+- **The web game stays free** (Matt, 13 December 2026): no ads and no purchases on the website. GitHub Pages doesn't
+  allow commercial sites, and purchases on the web would need accounts. From launch day it points to the App Store
+  wherever the app would offer an ad or the shop (step 6, "Launch day").
 - **How the game earns** (help, daily puzzle and store: Matt, 8 December 2026). **All numbers here are starting
   points,** to be tuned once testers have played. Nothing new below is built yet: it comes after the Capacitor step.
   - **Hints cost cheese, per animal:** 3 shades its 3x3 patch, 3 more shows its exact square (one animal fully
@@ -261,9 +264,8 @@ the phone, and the board's squares are easy enough to tap (item 6).
   30, 100 and 365 days. **460 of Apple's 1000 points** (Matt halved them, so later achievements, such as for new
   levels, have room: a live achievement's points can never change, and archiving one doesn't free them). **No
   leaderboard.**
-- **Achievements only, nothing else goes to Game Center:** progress, cheese and streaks stay on the phone. A player on a
-  new phone starts again at level 1 (their achievements come back, and the Daily pass by "Restore purchases"). No
-  iCloud sync for 1.0.
+- **Achievements only, nothing else goes to Game Center:** progress, cheese and streaks don't go there. (At first there
+  was no iCloud sync for 1.0 either; Matt changed that on 14 December 2026: see "Progress in iCloud" below.)
 - Each achievement is **worked out from saved progress**, never counted as it happens, so one added in a later update
   also goes to players who already earned it. For that the game now also saves the **best streak ever**
   (`cm_streak_best`), not just the current one.
@@ -318,6 +320,49 @@ the phone, and the board's squares are easy enough to tap (item 6).
    far in the Game Center page (Settings → Game Center, or the banner), and test signals in TelemetryDeck (switch the
    dashboard to Test Mode).
 
+### Progress in iCloud (Matt, 14 December 2026)
+
+Progress comes back after deleting and reinstalling the app, or on a new iPhone with the same Apple ID: it's kept in
+the player's own iCloud too (iCloud key-value storage, `NSUbiquitousKeyValueStore`), which we never see.
+
+**Built:**
+- The app's own plugin reads and writes the saved values as text (`cloudRead`, `cloudWrite`) and sends a `cloudChange`
+  event when another phone changes them. `js/native.js` (`Cloud`) decides what to keep; its comment lists the keys.
+- **What goes to iCloud:** solved levels, the hints taken on each level, cheese, held items (`cm_held`), the purchase
+  ledger (`cm_txns`), the Daily pass (`cm_pass`), the daily log, the streak and best streak, the level you're on, level
+  101's gift, the opening cards seen, and the rooms cleared and seen on the map. Not the one-phone settings (sound,
+  developer mode, where the map's walker stands).
+- **At launch:** a phone with no progress takes iCloud's. If both have progress they're merged: solved levels, the
+  ledger and the rooms are the union; hints taken on either phone stay taken; the pass, the gift and the opening cards
+  if either has them; the higher best streak and level; and cheese, held items, the daily log and the streak from
+  whichever copy was saved last (`cm_saved_at`, the time any of them last changed), so cheese can't double up across
+  two phones. A new install's starting cheese doesn't count as a save, so it never wins over a copy that was played.
+- **While the game runs:** the same merge when another phone changes iCloud
+  (`NSUbiquitousKeyValueStoreDidChangeExternallyNotification`), and the game takes the result in at once (the level
+  on screen stays). A new phone that hears from iCloud only after it opened (the first download can take a moment)
+  starts again with the player's progress.
+- **Size:** a full save after level 1100, with a hint taken on every level and a year of dailies, is 16 keys and
+  213 KB (`web/test/check-cloud.js` measures it, and checks the merge). A year of dailies adds about 55 KB. iCloud's
+  limits are 1 MB and 1,024 keys.
+- **Without iCloud** (not signed in, or iCloud turned off for the app): everything works as before, on the phone only,
+  with no message.
+- **Two phones at once:** if both change cheese before either hears from the other, the later save wins. Purchases
+  are never given twice (the ledger is merged), but cheese spent or bought on the earlier phone in that moment can be
+  lost. Rare, and accepted.
+- The website is unchanged (it has no iCloud). The app needs the iCloud entitlement (`App.entitlements`,
+  `com.apple.developer.ubiquity-kvstore-identifier`).
+
+**Matt's setup** (done on 14 December 2026; the steps for next time, after a new bundle ID or a lost profile):
+1. developer.apple.com → Certificates, Identifiers & Profiles → Identifiers → `com.pipsqueak.puzzle` → tick
+   **iCloud** (key-value storage needs no container, so no CloudKit) → Save. Apple warns that profiles using it become
+   invalid: that's expected.
+2. Profiles → **Pipsqueak App Store** → Edit → Save (keep the name) → Download, into `%USERPROFILE%\pipsqueak-signing`.
+3. `powershell -ExecutionPolicy Bypass -File tools\app\signing.ps1 profile PATH-TO.mobileprovision` replaces the
+   `SIGNING_PROFILE` secret. The certificate and its expiry (9 December 2027) don't change.
+
+Check on a test build: progress survives deleting and reinstalling the app, and a second iPhone with the same Apple
+ID gets the same progress (and a level solved on one shows on the other within a minute or so).
+
 ## Step 4: the store (in-app purchases)
 
 The products are in "How the game earns" above. Check and sweep, held items and the Daily pass need the game
@@ -361,8 +406,10 @@ purchase confirmed while the app was closed.
 - **"Need more cheese"** when the player can't pay (never in the Outside): the strip ("1 of 3 for a sweep"), "Need 3
   cheese. You have 1.", "Watch an ad: free" (greyed, "Coming soon", until step 5), "Get cheese" and "Not now". After a
   purchase that covers it, the shop closes and the help they tapped is given.
-- **The shop** ("Cheese shop"): opened by the market stall left of the cheese count (from level 101), the cheese count
-  itself, home's shop button and "Get cheese". "You have", the two cheese packs, the three kits (with the pass, or the
+- **The shop** ("Cheese shop"): opened by the market stall left of the cheese count (on every level, from level 1:
+  Matt, 14 December 2026, so a player who reinstalled can reach "Restore purchases"), the cheese count itself (from
+  101), home's shop button and "Get cheese". Before 101 it starts with a note: "Help is free in the first 100 levels.
+  Cheese pays for help in the castle, from level 101." "You have", the two cheese packs, the three kits (with the pass, or the
   cheaper ones once the pass is owned; "Best value" on the Explorer Kit), the Daily pass, a streak saver for 10 cheese,
   "Restore purchases" and "Close". Prices come from the store. On the website it says purchases work in the app.
 - **The Daily pass:** unlimited daily runs ("unlimited runs (Daily pass)" in the tip; the out-of-runs panel offers it
@@ -418,8 +465,8 @@ stays where it was. Every wording below is from the mockups and can be tuned wit
 3. **The shop ("Cheese shop").** Opened by tapping the market icon or the cheese count in the header, or "Get
    cheese", and nothing else.
    - **The market icon:** a small drawn market stall (a red and white striped awning over a counter with a wedge of
-     cheese) in a paper pill, just left of the cheese count on the level's title row, from level 101 on. No icon
-     before 101. `tools/screens/names.js` with the icon in the header: every level name still fits at 360px and
+     cheese) in a paper pill, just left of the cheese count on the level's title row. Since 14 December 2026 (Matt) it
+     shows on every level, alone at the right of the title row before 101, where there's no cheese count yet. `tools/screens/names.js` with the icon in the header: every level name still fits at 360px and
      390px, with a 4-digit cheese count and the crown or flame.
    - At the top, "You have": cheese, hints, checks, sweeps, and "Daily pass" once owned.
    - **Cheese:** 15 cheese "About 5 hints' worth", 40 cheese "About 13 hints' worth" (a hint step is 3 cheese).
@@ -476,9 +523,8 @@ yet: the shop and the Daily pass.
 5. **The shop:** a bigger button with the market stall, "Cheese shop · 12 cheese", once the store is built. For now
    it's the stall button beside sound (below).
 6. **A row of small icons** at the bottom: sound and the shop (the market stall; Matt, 9 December 2026), with room
-   for settings, achievements and more later. **Before level 101 the shop button shows greyed out**, like the
-   daily's locked card, not hidden; tapping it says "The cheese shop opens at the castle gate." From 101 on it opens
-   the shop (until the store is built, a "The cheese shop · Coming soon" card).
+   for settings, achievements and more later. The shop button opens the shop from level 1 (Matt, 14 December 2026;
+   it used to be greyed before 101, "The cheese shop opens at the castle gate").
 
 **Getting around:**
 - The map opened from home goes back to home when it's closed without picking a level (Close or a tap outside);
@@ -598,6 +644,13 @@ UK).
    create the public showcase repo (README, GIFs, the write-ups, a few chosen code files such as the simulator and
    a test), with the built site published on its GitHub Pages so the play link stays free (Matt, 7 December 2026).
    The README says "All rights reserved".
+6. **Launch day** (Matt, 13 December 2026: the web game stays free, with no ads and no purchases):
+   - The "Download on the App Store" badge on mattyhamps.github.io (Apple's own badge artwork, from its marketing
+     resources, linking to the app's store page).
+   - Safari's Smart App Banner on the web game: `<meta name="apple-itunes-app" content="app-id=6845237964">` in the
+     head of `index.html`.
+   - The web game points to the App Store wherever the app would offer an ad or the shop (the shop, "Watch an ad",
+     "Get cheese"), instead of saying "Purchases work in the Pipsqueak app."
 
 ## Privacy checklist (for the launch steps)
 
@@ -613,8 +666,10 @@ Store Connect and Play Console, so check them against the app each time an SDK i
 | The App Store (StoreKit) | purchases, handled by Apple | the store, restoring the Daily pass |
 | Level stats (TelemetryDeck, step 3) | anonymous: which level, hints used, Go presses, where players stop, and a hashed install ID to count players; never anything that identifies a player | finding too-hard levels |
 | Game Center (step 3) | handled by Apple, under Apple's policy | achievements |
+| iCloud (Apple) | the player's progress, cheese and held items, in their own iCloud account; we never see it | progress that comes back on a new iPhone |
 
-Progress, cheese and held items stay on the phone (Capacitor Preferences). There are no accounts, no sign-in and no
+Progress, cheese and held items are kept on the phone (Capacitor Preferences) and in the player's own iCloud, if they
+use iCloud (Matt, 14 December 2026), which we never see. There are no accounts, no sign-in and no
 email address asked for.
 
 1. **The store builds leave developer mode out entirely,** not just the passphrase: the `#dev=` handler, the
@@ -647,7 +702,8 @@ email address asked for.
      ask for purchase history when the app itself keeps only what was bought on the phone.
    - **Level stats:** product interaction, for analytics, not linked to the player and not used for tracking.
    - **Game Center:** Apple's, nothing to declare for it.
-   - Data is encrypted in transit (Google asks), and nothing else is collected. Progress stays on the device.
+   - Data is encrypted in transit (Google asks), and nothing else is collected. Progress stays on the device and in
+     the player's own iCloud (Apple's, under the player's own account: not data we collect, so no label for it).
 4. **Age: 13 or older in both stores** (the game is for 15-45), and no marketing to children (no Kids category, no
    "for kids" wording or art in the listing). Then the stricter children's rules (COPPA, Google's Families policy)
    don't apply.
@@ -666,7 +722,8 @@ email address asked for.
 5. **Google's consent screen (UMP) for EU and UK players,** shown and answered before any ad is requested. Set the
    message up in AdMob's "Privacy & messaging". If AdMob also asks for a US state privacy message, add it there.
 6. **A privacy policy page and a support page** on GitHub Pages:
-   - The policy lists exactly the table above, says progress stays on the phone, names Google, the stats
+   - The policy lists exactly the table above, says progress stays on the phone and in the player's own iCloud,
+     names Google, the stats
      service and Apple with links to their policies, gives a contact address, and says the website's host (GitHub)
      sees visitors' IP addresses. The website itself has no ads, store or stats.
    - The support page: how to play, restoring purchases, and a contact address.
@@ -730,6 +787,10 @@ in Play Console when each part starts, since they change from time to time.
     August). Use the level Play Console asks for.
 - **Step 3 (native touches):** Google Play Games achievements are optional; skip them at first unless Matt
   wants them. Capacitor's Haptics plugin works on Android too. The same privacy-friendly level stats.
+  **Progress backup:** Android's Auto Backup does the job iCloud does on the iPhone: it backs up the app's own storage
+  (Capacitor Preferences) to the player's Google account and puts it back on a reinstall or a new phone. It's on by
+  default (`allowBackup`); check that it includes the Preferences file and that progress comes back after a reinstall.
+  It doesn't merge two phones played at the same time; `Cloud` in `js/native.js` does nothing on Android.
 - **Step 4 (the store):** **Google Play Billing** in the app's own plugin, as StoreKit is on the iPhone: the same
   products in Play Console (consumable cheese packs, the Daily pass and the kits), with the same names and prices,
   behind the same `Native.store` calls, so the cheese shop code is the same. Test with Play's license testers (purchases that aren't charged). Google takes 15% of the first $1M

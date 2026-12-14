@@ -705,8 +705,6 @@ svg.art{display:block;overflow:visible}
 .homebtn{display:inline-flex;align-items:center;gap:5px}
 .title h2 .lvnum{font:inherit;color:inherit;white-space:nowrap}
 #guide,#streakSave{z-index:16}   /* a card opened from the home screen (the shop, keep your streak) shows over it */
-.home-icons .soundbtn.locked{background:#cfc2a6;box-shadow:0 4px 0 #b3a586}
-.home-icons .soundbtn.locked svg{filter:grayscale(1);opacity:.55}
 .pick-nav button.nav-home{flex:none;width:52px;padding:0;display:grid;place-items:center;color:var(--paper-ink);background:var(--paper-d);border:0;box-shadow:0 4px 0 #cfae78}
 .pick-nav button.nav-home:active{box-shadow:0 1px 0 #cfae78}
 .pick-nav button[hidden]{display:none}
@@ -771,8 +769,8 @@ body.daily .controls .help{display:none}
 .card.archive .btn + .btn{margin-top:10px}
 .card.archive #arPass{margin-top:10px}
 
-/* The store (docs/APP_STORE.md, step 4, "The cheese flow"). The cheese count is a button that opens the shop, and the
-   market stall beside it (from level 101) too. */
+/* The store (docs/APP_STORE.md, step 4, "The cheese flow"). The cheese count (from level 101) is a button that opens the
+   shop, and so is the market stall beside it, on every level (Matt, 14 December 2026: Restore purchases from level 1). */
 button.cheese{border:0;cursor:pointer}
 .market{flex:none;margin-top:2px;margin-right:6px;border:0;border-radius:999px;padding:2px 8px;display:grid;place-items:center;cursor:pointer;
   background:var(--paper);box-shadow:0 2px 0 var(--paper-d)}

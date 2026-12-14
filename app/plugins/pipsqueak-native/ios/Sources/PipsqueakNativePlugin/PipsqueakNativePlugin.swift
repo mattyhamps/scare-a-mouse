@@ -16,6 +16,9 @@ import UserMessagingPlatform
 //   it, and only then calls finish, so a purchase is never lost if the app closes half way.
 //   Rewarded ads (AdMob, docs/APP_STORE.md step 5): adsStart, adsShow, adsPrivacy. Only ever shown when the player
 //   taps "Watch an ad", always non-personalized and only ads rated for general audiences.
+//   Progress in the player's own iCloud (iCloud key-value storage, Matt, 14 December 2026): cloudRead, cloudWrite,
+//   and a "cloudChange" event when another device changes it. js/native.js decides what to keep (it merges); this
+//   only reads and writes the "cm_" keys as text. Without iCloud the store just stays on the phone, with no error.
 @objc(PipsqueakNativePlugin)
 public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PipsqueakNativePlugin"
@@ -32,8 +35,19 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "unfinished", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "adsStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "adsShow", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "adsPrivacy", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "adsPrivacy", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudRead", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudWrite", returnType: CAPPluginReturnPromise)
     ]
+
+    // Listen for iCloud changes from the start, as Apple asks: a change that arrives before the game listens is kept
+    // for it (retainUntilConsumed), such as a new install's first download of the player's progress.
+    override public func load() {
+        let store = NSUbiquitousKeyValueStore.default
+        NotificationCenter.default.addObserver(self, selector: #selector(cloudChanged(_:)),
+                                               name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: store)
+        store.synchronize()
+    }
 
     // ---- Game Center ----
 
@@ -338,4 +352,33 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
 extension PipsqueakNativePlugin: FullScreenContentDelegate {
     public func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) { endShow(earned ? "rewarded" : "closed") }
     public func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { endShow("noad") }
+}
+
+// ---- Progress in iCloud (iCloud key-value storage) ----
+
+extension PipsqueakNativePlugin {
+
+    // Every "cm_" value saved in the player's iCloud (or in the phone's own copy of it, without iCloud), as text.
+    @objc func cloudRead(_ call: CAPPluginCall) {
+        let store = NSUbiquitousKeyValueStore.default
+        store.synchronize()
+        var values: [String: String] = [:]
+        for (k, v) in store.dictionaryRepresentation where k.hasPrefix("cm_") { if let s = v as? String { values[k] = s } }
+        call.resolve(["values": values])
+    }
+
+    // Saves the values given ({ key: text }); iCloud sends them on when it can.
+    @objc func cloudWrite(_ call: CAPPluginCall) {
+        let store = NSUbiquitousKeyValueStore.default
+        for (k, v) in call.getObject("values") ?? [:] where k.hasPrefix("cm_") { if let s = v as? String { store.set(s, forKey: k) } }
+        store.synchronize()
+        call.resolve()
+    }
+
+    @objc func cloudChanged(_ note: Notification) {
+        let reason = note.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int ?? -1
+        // over iCloud's limit (1 MB): nothing new arrived; the game's own copy stays as it is
+        if reason == NSUbiquitousKeyValueStoreQuotaViolationChange { return }
+        notifyListeners("cloudChange", data: ["reason": reason], retainUntilConsumed: true)
+    }
 }
