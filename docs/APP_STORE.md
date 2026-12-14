@@ -671,7 +671,7 @@ UK).
 ## Step 6: launch 1.0
 
 1. **App Store listing:**
-   - screenshots at the required iPhone sizes, taken with `tools/screens`;
+   - screenshots: the six in `app/store-screenshots/` (6.9-inch, 1320x2868), remade by `tools/app/store-screenshots.js`;
    - a short description, keywords and an age rating;
    - a support URL and a privacy policy page (GitHub Pages is fine). The policy says what's collected:
      purchases, level stats and ads (see "Privacy checklist" below).
