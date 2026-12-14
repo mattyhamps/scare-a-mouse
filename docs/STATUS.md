@@ -184,10 +184,12 @@ _Last updated: 14 December 2026 (the App Store screenshots)._
 - **The App Store screenshots for 1.0** (14 December 2026, waiting for Matt's review): six at Apple's 6.9-inch size
   (1320x2868, PNG with no transparency) in `app/store-screenshots/`, made from the real game by
   `tools/app/store-screenshots.js`: the iPhone's own size (440x956 points at 3x) with the home bar's safe area, under a
-  caption band in the game's title font and colours. Puzzle-focused, flame levels only: a chain reaction mid-run
-  (1038), a level with a turn tile and trapdoors just before Go (1070), the Third floor's map, Sunday's daily puzzle,
-  Pip going into the hole (646), and a sweep with a hint (899). Captions: "Every animal scares the next one", "1,100
-  puzzles up a castle", "Climb room by room", "A new puzzle every day", "Get Pip home", "Help when you're stuck".
+  caption in the game's title font and colours, the game a little bigger and centred below it. Matt's order and
+  captions (second round): a turn-tile and trapdoor level one animal short of done (1070, "1,100 puzzles"), a hint on
+  899 ("Stuck? Get a hint"), Daily #28 with nothing placed ("A puzzle every day"), a 14-animal level one short of done
+  (1038, "Every animal scares the next one"), the Third floor's map ("Climb room by room") and the win card on 646
+  ("Get Pip home"). No greyed-out buttons, 37 cheese in every shot, and no word alone on a caption line (the script
+  checks the last two).
   Remake them after a change to the game's look.
 - **The web game stays free** (Matt, 13 December 2026): no ads and no purchases on the website (GitHub Pages doesn't
   allow commercial sites, and web purchases would need accounts). On launch day it points to the App Store wherever
