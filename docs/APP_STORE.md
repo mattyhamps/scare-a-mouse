@@ -439,6 +439,46 @@ purchase confirmed while the app was closed.
 4. **A test build** ("iPhone app", kind test). On TestFlight purchases are free sandbox ones: buy each product, close the
    app half way through one, cancel one, and restore the pass after deleting and reinstalling the app.
 
+### Offer codes: the Daily pass for free (Matt, 14 December 2026)
+
+Matt gives the Daily pass away free with **Apple's offer codes**. Apple's rules don't allow a code system of our own
+for unlocking things, so the codes are made in App Store Connect and redeemed through Apple.
+
+**Built:**
+- The shop has a **"Redeem a code"** link beside "Restore purchases" (and "Ad privacy choices" when it shows), in the
+  app only. It opens Apple's redeem sheet (`AppStore.presentOfferCodeRedeemSheet(in:)`, on the game's own window,
+  iOS 16.3 or later; on an older iOS the game says to redeem it in the App Store instead).
+- A redeemed code arrives as an ordinary transaction (`Transaction.updates`, which the plugin already sends to the
+  game), so `grant()` gives the pass exactly once: the transaction's ID goes into the purchase ledger (`cm_txns`)
+  before it's finished. After the sheet closes the game looks for it (`recheck`) and gives it a few seconds; if the
+  pass came, a "Daily pass" card says so. As a non-consumable it's in the App Store's own list of what the player
+  owns, so it comes back at launch and with "Restore purchases" like a bought pass. A code redeemed in the App Store
+  app arrives the same way, at the next launch or while the game is open.
+- With three links the shop shows two on one row and the third under them, centred (checked at 360x640 and 390x844).
+- Developer mode on the website: the pretend store's "Redeem a code" gives the pass after a moment, so the flow can be
+  tried on a preview.
+
+**Making a free offer** (App Store Connect):
+1. Apps → Pipsqueak → **In-App Purchases** → **Daily pass** (`pipsqueak.dailypass`) → **Offer Codes** → **Create
+   Offer**.
+2. A reference name of your own (say "Daily pass free, testers"), the countries (every one the app sells in), and the
+   price **free**.
+3. Then the codes, either:
+   - **one-time codes:** a number of unique codes (each works once), downloaded as a file to hand out one per person,
+     with an expiry date; or
+   - **a custom code:** one code of your own (say `PIPPASS`) that many people can use, with a **redemption limit**
+     and an expiry date.
+4. A code can be shared as the code itself, to type into "Redeem a code" (or the App Store: your picture at the top
+   right, then **Redeem Gift Card or Code**), or as Apple's redemption link for it.
+
+**Limits:**
+- Real codes work only once the app is **Ready for Sale** on the App Store. Before that, test with codes in the
+  sandbox (a TestFlight build, signed in with a sandbox account); check App Store Connect's current wording when
+  making them.
+- Apple counts the redemptions in App Store Connect. A redeemed free pass earns nothing and costs nothing.
+- **Launch-day check:** redeem one real code before giving any out. Some developers report "This promotional offer is
+  not available" for codes on non-consumables; if that happens, it needs Apple's developer support, not a change here.
+
 ### The cheese flow (Matt approved the mockups and decided the details, 9 December 2026)
 
 How a player meets the shop and the ads. Small panels over the level, in the game's paper-card style; the level
@@ -651,6 +691,7 @@ UK).
      head of `index.html`.
    - The web game points to the App Store wherever the app would offer an ad or the shop (the shop, "Watch an ad",
      "Get cheese"), instead of saying "Purchases work in the Pipsqueak app."
+   - Redeem one real Daily pass offer code on the live app before giving any out (step 4, "Offer codes").
 
 ## Privacy checklist (for the launch steps)
 

@@ -13,7 +13,8 @@ import UserMessagingPlatform
 //   signal({ name, params, test }) one anonymous level stat (TelemetryDeck). test: a test build's stats, kept apart.
 //   In-app purchases (StoreKit 2, docs/APP_STORE.md step 4): products, purchase, finish, owned, restore, and start,
 //   which sends each transaction that arrives on its own as a "transaction" event. The game gives a purchase, saves
-//   it, and only then calls finish, so a purchase is never lost if the app closes half way.
+//   it, and only then calls finish, so a purchase is never lost if the app closes half way. redeem shows Apple's
+//   sheet for an offer code (Matt, 14 December 2026); a redeemed code arrives as a transaction like any other.
 //   Rewarded ads (AdMob, docs/APP_STORE.md step 5): adsStart, adsShow, adsPrivacy. Only ever shown when the player
 //   taps "Watch an ad", always non-personalized and only ads rated for general audiences.
 //   Progress in the player's own iCloud (iCloud key-value storage, Matt, 14 December 2026): cloudRead, cloudWrite,
@@ -33,6 +34,7 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "unfinished", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "redeem", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "adsStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "adsShow", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "adsPrivacy", returnType: CAPPluginReturnPromise),
@@ -229,6 +231,19 @@ public class PipsqueakNativePlugin: CAPPlugin, CAPBridgedPlugin {
         Task { @MainActor in
             for await r in Transaction.unfinished { if case .verified(let t) = r { self.send(t) } }
             call.resolve()
+        }
+    }
+
+    // Apple's sheet for redeeming an offer code (the Daily pass given away free), on the game's own window. It answers
+    // once the sheet closes; what was redeemed comes through Transaction.updates (start, above) like any purchase, so
+    // the game gives it once and saves it before it's finished. Before iOS 16.3: { available: false }.
+    @objc func redeem(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard #available(iOS 16.3, *), let scene = self.bridge?.viewController?.view.window?.windowScene else {
+                call.resolve(["available": false]); return
+            }
+            do { try await AppStore.presentOfferCodeRedeemSheet(in: scene); call.resolve(["available": true]) }
+            catch { call.resolve(["available": true, "failed": true]) }
         }
     }
 
