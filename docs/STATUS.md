@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 10 December 2026 (rewarded ads, App Store step 5)._
+_Last updated: 14 December 2026 (the shop from level 1, and progress in iCloud)._
 
 ## Now
 
@@ -116,8 +116,8 @@ _Last updated: 10 December 2026 (rewarded ads, App Store step 5)._
   already earned them, with the **best streak** now saved too; the sign-in waits for the castle gate. Badges and the
   App Store Connect table in `app/achievements/` (`tools/app/achievements.js`). **Haptics** on placing, a trap
   springing and a win, following the phone's setting. **Level stats** with TelemetryDeck (level solved, hints, daily
-  solved; nothing that identifies a player; test builds in test mode). Progress stays on the phone: only achievements
-  go to Game Center, and no iCloud sync for 1.0. The app's own native code is a small local Capacitor plugin
+  solved; nothing that identifies a player; test builds in test mode). Only achievements go to Game Center (progress
+  goes to iCloud since 14 December 2026, below). The app's own native code is a small local Capacitor plugin
   (`app/plugins/pipsqueak-native`). Nothing changes on the website.
 - **The castle map fits the phone app's screen** (Matt, build 5, 9 December 2026): the map card was sized to the
   whole screen less 24px each end, but in the app the overlay leaves more room for the notch and the home bar, so the
@@ -158,6 +158,25 @@ _Last updated: 10 December 2026 (rewarded ads, App Store step 5)._
   "Privacy & messaging", and a site for `app-ads.txt`. The old RevenueCat mentions are gone (the store uses StoreKit).
   **iPad:** the app stays iPhone-only for now; Matt can decide before the listing (step 6). An app that has
   supported iPad can't drop it later, so starting iPhone-only keeps both ways open.
+- **The shop opens from level 1** (Matt, 14 December 2026): after reinstalling, a player had no way to "Restore
+  purchases" before level 101. The market stall shows on every level's title row (alone before 101: the cheese count
+  still starts at 101), home's shop button is no longer greyed and opens the shop, and before 101 the shop starts with
+  "Help is free in the first 100 levels. Cheese pays for help in the castle, from level 101." "Nothing to restore" now
+  says cheese and kits come back with your progress through iCloud. Checked at 360x640 and 390x844 (nothing in the
+  header overlaps) and with `fit.js`.
+- **Progress in iCloud** (Matt, 14 December 2026; not yet run on a phone, the Swift only compiles on a Mac): the app
+  keeps progress in the player's own iCloud too (iCloud key-value storage, through the app's own plugin), so it comes
+  back after reinstalling or on a new iPhone with the same Apple ID. A phone with no progress takes iCloud's; two
+  copies are merged (solved levels and the purchase ledger the union, the pass if either, the higher best streak,
+  cheese, held items and the daily from whichever was saved last, so cheese can't double), at launch and when another
+  phone changes it. A full save after level 1100 is 213 KB of iCloud's 1 MB. Without iCloud everything stays on the
+  phone, with no message. `web/test/check-cloud.js` (in CI) checks the merge. Matt's iCloud setup is done (iCloud on
+  the bundle ID, the profile remade, `SIGNING_PROFILE` updated). The website is unchanged. Details in
+  `docs/APP_STORE.md`, "Progress in iCloud". Next: check it on a test build (below).
+- **The web game stays free** (Matt, 13 December 2026): no ads and no purchases on the website (GitHub Pages doesn't
+  allow commercial sites, and web purchases would need accounts). On launch day it points to the App Store wherever
+  the app would offer an ad or the shop, mattyhamps.github.io gets the App Store badge, and the web game Safari's
+  Smart App Banner (`docs/APP_STORE.md`, step 6, "Launch day").
 - **Still planned for home** (not built): ads (App Store step 5). Details in `docs/APP_STORE.md`, "Home screen and the
   daily puzzle".
 - **The cheese flow is agreed** (Matt approved the mockups, 9 December 2026; built with the store in step 4, the ads
@@ -166,7 +185,7 @@ _Last updated: 10 December 2026 (rewarded ads, App Store step 5)._
   with "Best value" on the Explorer Kit, the Daily pass, Restore); the daily's out-of-runs panel; plain panels for
   pending and failed purchases; and the shop never opens on its own. Then (Matt, 9 December 2026): no help in the
   daily (no Hint, Check or Sweep; extra runs only); a market-stall icon left of the cheese count opens the shop
-  (from 101; every name still fits, checked with names.js); "Hint · ad" when you can't afford a hint; and nothing
+  (every name still fits, checked with names.js; on every level since 14 December 2026); "Hint · ad" when you can't afford a hint; and nothing
   is free when an ad doesn't play (offline: "You're offline" with one OK; no ad to show: "Just a moment" with Try
   again, Get cheese and Not now). Details in
   `docs/APP_STORE.md`, "The cheese flow".
@@ -246,7 +265,8 @@ _Last updated: 10 December 2026 (rewarded ads, App Store step 5)._
 2. **The App Store:** ship the castle as **Pipsqueak: Puzzle Game**, iPhone first, then Android from the same Capacitor
    project. The plan, Matt's decisions and the steps are in `docs/APP_STORE.md`, one pull request per step. Steps 2
    (the Capacitor app, on TestFlight), 3 (native touches), 4 (the store) and 5 (rewarded ads) are built. Next: check
-   the store and the ads on a test build, then step 6 (launch: the listing, privacy labels and policy, review).
+   the store and the ads on a test build, and on the next one the shop and Restore purchases on level 1, progress
+   surviving a delete and reinstall, and a second iPhone with the same Apple ID getting the same progress; then step 6 (launch: the listing, privacy labels and policy, review).
    Matt's own to-dos: the consent message in AdMob, a site for `app-ads.txt`, and the privacy policy. The next batch of dailies and `DAILY_ONE` (launch day) wait until near
    launch.
 3. **Rework the scores** later (deferred by Matt).
