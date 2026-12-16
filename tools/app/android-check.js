@@ -43,6 +43,11 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
   const cards = async () => { for (let k = 0; k < 12 && await up('guide'); k++) await click('#guideNext'); };
   const front = () => new RegExp(`(topResumedActivity|mResumedActivity|ResumedActivity)[^\\n]*${PKG.replace(/\./g, '\\.')}/`).test(sh('dumpsys', 'activity', 'activities'));
 
+  // a new emulator is busy setting itself up for minutes, and freezes whatever is open: wait until half its time is free
+  const idle = () => { const t = /^cpu +(.*)/.exec(sh('cat', '/proc/stat'))[1].split(' ').map(Number); return [t[3] + t[4], t.reduce((a, b) => a + b)]; };
+  for (let k = 0, quiet = 0, a = idle(); k < 60 && quiet < 3; k++) { await wait(5000); const b = idle(), free = (b[0] - a[0]) / (b[1] - a[1]); a = b; quiet = free > .5 ? quiet + 1 : 0;
+    if (quiet === 3 || k === 59) console.log(`the emulator is ${quiet === 3 ? 'quiet' : 'still busy'} after ${5 * (k + 1)} seconds (${Math.round(100 * free)}% free)`); }
+
   try { adb('uninstall', PKG); } catch (e) {}
   adb('install', '-r', APK); adb('logcat', '-c');
   // a web view too old for the game (an Android 11 emulator has one from 2020) gets a message saying what to update
@@ -56,6 +61,12 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
   const ua = await page.evaluate(() => navigator.userAgent); console.log(`Android API ${api}, web view ${(/Chrome\/([\d.]+)/.exec(ua) || [])[1]}`);
   shot('new-player');
   await progress(501, { cm_txns: ['play-1', 'play-2'], cm_pass: true, sam_dev: '1' });
+
+  // started from nothing five times: it must come up and answer a tap each time
+  const starts = []; let froze = 0;
+  for (let k = 0; k < 5; k++) { await close(); const t = Date.now(); await open(); starts.push(((Date.now() - t - 1200) / 1000).toFixed(1));
+    sh('input', 'tap', '5', '1200'); await wait(1500); if (/Application Not Responding/.test(sh('dumpsys', 'window', 'windows'))) froze++; }
+  check('starting it five times never freezes', !froze, `home after ${starts.join(', ')} seconds`);
 
   // ---- The edges, with each kind of bar ----
   for (const bar of ['gestural', 'threebutton']) {
