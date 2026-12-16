@@ -39,7 +39,7 @@ into its hole. The levels climb a castle, floor by floor. Owner: Matt (GitHub `m
   repo; Matt has it. Never write it in a commit, PR, issue or file here.
   Anything new that belongs to developer mode goes between dev markers (`/*<dev>*/ ... /*</dev>*/`, in the page
   `<!--<dev>--> ... <!--</dev>-->`): the app's store builds cut those out (`tools/app/strip-dev.js`, checked in CI).
-- The phone app is in `app/` (Capacitor, iOS): see `app/README.md` and `docs/APP_STORE.md`, step 2.
+- The phone app is in `app/` (Capacitor, iPhone and Android): see `app/README.md` and `docs/APP_STORE.md`, step 2.
 
 ## Build and test
 

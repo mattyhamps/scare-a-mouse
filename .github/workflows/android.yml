@@ -138,8 +138,8 @@ jobs:
           path: ${{ runner.temp }}/out/*.aab
           if-no-files-found: error
 
-  # Pull requests: the app in real Android emulators. An older Android (its backup rules and web view differ), the one
-  # Google Play asks for, and a newer one, whose web view draws under the bars itself.
+  # Pull requests: the app in real Android emulators. Android 11, whose emulator has a web view too old for the game (it
+  # must say so), Android 14, the one Google Play asks for (16), and 17, whose web view draws under the bars itself.
   emulator:
     if: github.event_name == 'pull_request'
     needs: site
@@ -150,6 +150,7 @@ jobs:
       matrix:
         include:
           - { name: android-11, image: 'system-images;android-30;google_apis;x86_64' }
+          - { name: android-14, image: 'system-images;android-34;google_apis;x86_64' }
           - { name: android-16, image: 'system-images;android-36;google_apis;x86_64' }
           - { name: android-17, image: 'system-images;android-37.0;google_apis;x86_64' }
     steps:

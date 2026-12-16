@@ -31,7 +31,11 @@ They serve the built game from `web/target/site` (build it with `mvn -q package 
   builds, and fails if any trace is left (CI runs it on every build of the site).
 - `tools/app/signing.ps1`: Matt's iPhone app signing (the certificate, the profile and GitHub's secrets), done once a
   year; see `docs/APP_STORE.md`, "Step 2: the one-time setup".
-- `node tools/app/icons.js`: draws the app's icon and launch screen into the iOS project, from the game's own Pip.
+- `tools/app/android-signing.ps1`: makes Matt's Android upload key, once, and puts it into GitHub's secrets.
+- `node tools/app/icons.js`: draws the app's icon and launch screen into the iOS and Android projects, from the game's own
+  Pip. `--masks` also shows the Android icon under the masks phones use.
+- `node tools/app/android-check.js APP.apk`: runs a debug build of the Android app in an emulator `adb` can see: the
+  screen's edges with both navigation bars, the back button, and progress after a reinstall (GitHub runs it).
 - `node tools/screens/play.js 501 650`: plays each level with its intended solution and says whether the
   mouse escapes; saves a screenshot.
 - `node tools/screens/room.js 501`: a tall screenshot of the room map that level 501 is in.
@@ -44,7 +48,7 @@ They serve the built game from `web/target/site` (build it with `mvn -q package 
   `python tools/screens/frames-to-gif.py tools/screens/out/gif-26 docs/chain-reaction.gif` makes the README's GIF.
 - `node tools/screens/fit.js`: checks that the game fits a phone without scrolling, and that no text or icon is
   clipped by its box (or a map tile's boss crown covering its icon), at 390×664 (an iPhone's browser), 360×640,
-  375×667, 390×844 and 430×932: the story and how-to-play cards, a spread of levels (with their cards), the room,
+  375×667, 390×844, 430×932, 360×800 and 412×915 (two common Android phones): the story and how-to-play cards, a spread of levels (with their cards), the room,
   floor and castle maps, all nine floors' maps, the daily puzzle (its home card, a piece's card, the daily screen,
   the result card, out of runs and "Keep your streak?", and the archive, on test dates in developer mode), and the tester link's
   "Coming soon" map. Saves `fit-<size>-*.png`

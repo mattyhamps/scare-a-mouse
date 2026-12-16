@@ -2,6 +2,7 @@
 //   the edges      with the gesture bar and with the 3-button bar, nothing sits under the bars or the camera
 //   the back button  every row of the table in docs/APP_STORE.md, "Android: the back button"
 //   what's left out  no purchase, ad or achievement button does anything broken: they aren't there
+//   an old web view  says what to update
 //   the backup     progress, cheese and the purchase records come back after a reinstall; developer mode doesn't
 // Screenshots of the home screen, a level, the castle map and a card, with both bars, go to OUT (tools/screens/out).
 // It needs a debug build (Playwright reads the page through the web view's debugging) and wipes the app's progress.
@@ -44,6 +45,13 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
 
   try { adb('uninstall', PKG); } catch (e) {}
   adb('install', '-r', APK); adb('logcat', '-c');
+  // a web view too old for the game (an Android 11 emulator has one from 2020) gets a message saying what to update
+  sh('am', 'start', '-W', '-n', `${PKG}/.MainActivity`); await wait(1500); shot('launch');
+  page = await (await device.webView({ pkg: PKG }, { timeout: 60000 })).page();
+  if (await page.evaluate(() => !CSS.supports('height', '1dvh'))) {
+    check('an old web view says what to update', await until(() => page.evaluate(() => !!document.getElementById('oldWebView')))); await wait(6000); shot('old-web-view');
+    await device.close(); process.exit(bad.length ? 1 : 0);
+  }
   await open();
   const ua = await page.evaluate(() => navigator.userAgent); console.log(`Android API ${api}, web view ${(/Chrome\/([\d.]+)/.exec(ua) || [])[1]}`);
   shot('new-player');
@@ -61,7 +69,7 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
     const top = status ? status[3] - status[1] : 0, bottom = nav ? nav[3] - nav[1] : 0;
     const look = async (what, first, last) => {
       const p = await page.evaluate(({ first, last }) => { const r = s => document.querySelector(s).getBoundingClientRect(), d = devicePixelRatio;
-        const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(t);
+        const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;box-sizing:content-box;height:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(t);
         const cs = getComputedStyle(t), env = [parseFloat(cs.height) * d, parseFloat(cs.paddingBottom) * d]; t.remove();
         return { top: r(first).top * d, bottom: r(last).bottom * d, high: innerHeight * d, env, scroll: document.scrollingElement.scrollHeight - innerHeight }; }, { first, last });
       // an older web view is given only the room between the bars; a newer one the whole screen and its safe areas
@@ -93,6 +101,7 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
   // no store or ads on Android yet: too little cheese for a hint (developer mode off, as it has pretend ones)
   await page.evaluate(() => { localStorage.removeItem('sam_dev'); localStorage.setItem('cm_cheese', '0'); localStorage.setItem('cm_pass', 'false'); }); await wait(1000); await close(); await open();
   await click('#homeContinue'); await cards(); await click('#hintBtn'); shot('need-cheese');
+  check("the help buttons don't offer an ad", !/ad/.test(await page.evaluate(() => ['hintBtn', 'sweepBtn'].map(id => document.querySelector(`#${id} small`).textContent).join())));
   check('too little cheese: no ad or shop button that would go nowhere', await up('needCheese') && await page.evaluate(() => [...document.querySelectorAll('#needCheese button')].filter(b => b.offsetParent).map(b => b.id).join()) === 'ncNo');
   await back(); check('Back closes that panel, the level is showing', await none());
   await click('#cheese'); shot('shop');

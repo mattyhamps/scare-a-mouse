@@ -42,6 +42,11 @@ public class PipsqueakNativePlugin extends Plugin {
             );
     }
 
+    // the game has started (the last thing it does before it shows the home screen is ask for the back button)
+    public boolean started() {
+        return hasListeners("back");
+    }
+
     @PluginMethod
     public void leave(PluginCall call) {
         getActivity().runOnUiThread(() -> getActivity().moveTaskToBack(true));

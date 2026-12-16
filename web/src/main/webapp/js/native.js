@@ -127,6 +127,13 @@ if (typeof module === 'object' && module.exports) module.exports = { Cloud };   
 // What belongs to one phone (sound, and developer mode) stays in the web view and never reaches a backup. On the website
 // this does nothing. js/game.js waits for window.storageReady before it reads anything.
 window.storageReady = (async () => {
+  // Android draws the app with its "System WebView", which Google Play keeps up to date. One from before 2022 can't lay out
+  // the game (the home screen lands off the screen), so it says what to update and the game never starts.
+  if (window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'android' && !CSS.supports('height', '1dvh')) {
+    const say = () => { document.body.innerHTML = '<p id="oldWebView" style="margin:0;padding:90px 28px;font:500 19px/1.5 Fredoka,sans-serif;color:#f1e3c2;text-align:center">Pipsqueak needs a newer Android System WebView.<br><br>Open Google Play, search for "Android System WebView" (or "Google Chrome"), tap Update, then open Pipsqueak again. Your progress is safe.</p>'; };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', say); else say();
+    return new Promise(() => {});
+  }
   const C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Preferences;
   if (!P) return;
   const ours = k => C.getPlatform() !== 'android' || k.startsWith('cm_');   // what goes into the phone's storage
