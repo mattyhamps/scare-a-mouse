@@ -11,3 +11,18 @@ node_modules/
 tools/levels/build.log
 .cache/
 /pool/
+
+# Signing keys, certificates and passwords: never in the repo (they live in GitHub's app-store environment)
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+*.jks
+*.keystore
+*.csr
+*.certSigningRequest
+*.cer
+*.mobileprovision
+.env
+.env.*

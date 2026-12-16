@@ -279,6 +279,11 @@ _Last updated: 14 December 2026 (the dailies ready for launch)._
     levels solved), with a crown at the end of the 9 boss rooms and a door on the others. "Boss next!" on the level
     before a boss; clearing a room fills it with a shine. The board gave up about 12px for it; everything still fits
     at 360px and 390px.
+- **Security check (16 December 2026):** nothing serious, no keys in the repo or its history, no library with a known problem.
+  The build setup is tighter: the one build tool that isn't GitHub's own (`setup-xcode`) is locked to an exact commit, the
+  iPhone's ad and stats libraries to the versions in build 20, Dependabot also covers the phone app (npm and Swift; add
+  `gradle` for `/app/android` once the Android app is merged), and `.gitignore` blocks key files. CI doesn't build the iPhone
+  app, so after merging a library update make a test build first.
 - **Bug fixed (#103, 7 December 2026):** the quicker 4/5-animal search (`FrontierSearch`) can miss answers where two of
   your animals sit side by side without scaring each other (FrontierSearchTest, level 649 with its dog at 1,5
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
