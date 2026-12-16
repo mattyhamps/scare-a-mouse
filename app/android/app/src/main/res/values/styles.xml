@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The game's brown page (css/game.css, theme-color) -->
+    <color name="page">#4a3328</color>
+
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="colorPrimary">@color/page</item>
+        <item name="colorPrimaryDark">@color/page</item>
+        <item name="colorAccent">#e9b44c</item>
+    </style>
+
+    <!-- While the game runs: Capacitor switches to this one by name. The page is drawn under clear bars. -->
+    <style name="AppTheme.NoActionBar" parent="AppTheme">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- The launch screen: Pip on the brown page, like the iPhone's (tools/app/icons.js draws Pip) -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/page</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_pip</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

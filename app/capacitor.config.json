@@ -6,10 +6,22 @@
     "contentInset": "never",
     "backgroundColor": "#4a3328"
   },
+  "android": {
+    "backgroundColor": "#4a3328",
+    "includePlugins": [
+      "@capacitor/preferences",
+      "pipsqueak-native"
+    ]
+  },
   "plugins": {
     "Pipsqueak": {
       "statsAppId": "",
       "rewardedAdUnit": "ca-app-pub-5226045080469323/2143079346"
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
     }
   }
 }

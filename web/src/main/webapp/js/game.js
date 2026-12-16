@@ -2265,8 +2265,8 @@ Promise.all([
     // today's daily: playing it kept the streak going, solved or not
     const safe = !daily.arch && streak.last === daily.n && streak.n > 1 ? ' Your streak is safe. Come back tomorrow!' : '';
     $('doText').textContent = !r.lost ? "Pip didn't make it out this time." + safe : daily.arch ? `You used all ${r.runs} runs on this puzzle.` : `You used all ${r.runs} runs on today's puzzle.${safe || ' ' + nextText()}`;
-    $('doAd').hidden = !!r.lost; $('doAd').innerHTML = `${icon('play', 16)} Watch an ad for another run`;
-    $('doPass').hidden = !!r.lost || passOwned; $('doPass').innerHTML = `Daily pass: unlimited runs, forever${prices[PASS] ? `<small>${prices[PASS]}</small>` : ''}`;
+    $('doAd').hidden = !!r.lost || !offersAds(); $('doAd').innerHTML = `${icon('play', 16)} Watch an ad for another run`;
+    $('doPass').hidden = !!r.lost || passOwned || !sells(); $('doPass').innerHTML = `Daily pass: unlimited runs, forever${prices[PASS] ? `<small>${prices[PASS]}</small>` : ''}`;
     $('doNo').innerHTML = r.lost ? icon('home', 18) + ' Home' : 'Not now';
     $('dailyOut').classList.add('show');
   }
@@ -2294,7 +2294,7 @@ Promise.all([
   function renderArchive() {
     const days = archiveDays(), first = monthOf(days[days.length - 1]), last = monthOf(days[0]);
     const same = (a, b) => a[0] === b[0] && a[1] === b[1];
-    $('arNote').textContent = (dailyPass() ? 'Your Daily pass opens every past puzzle.' : `The last ${ARCHIVE_FREE} days are free. The Daily pass opens every past puzzle.`)
+    $('arNote').textContent = (dailyPass() ? 'Your Daily pass opens every past puzzle.' : `The last ${ARCHIVE_FREE} days are free.` + (sells() ? ' The Daily pass opens every past puzzle.' : ''))
       + " Archive puzzles don't count for your streak or earn cheese.";
     $('arMonth').textContent = `${MONTHS[arAt[1]]} ${arAt[0]}`;
     $('arPrev').style.visibility = same(arAt, first) ? 'hidden' : ''; $('arNext').style.visibility = same(arAt, last) ? 'hidden' : '';
@@ -2305,8 +2305,8 @@ Promise.all([
       return `<div class="ar-row${open || dayWon(k) ? '' : ' locked'}" data-n="${k}"><b>#${k}</b><span class="ar-day">${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}</span>${right}</div>`;
     }).join('');
     $('arList').querySelectorAll('.ar-row').forEach(row => row.onclick = () => { const k = +row.dataset.n;
-      if (archiveOpen(k)) openDaily(k, true); else if (!dayWon(k)) passCard(); });
-    $('arPass').hidden = dailyPass(); $('arPass').textContent = 'Daily pass: every past puzzle' + (prices[PASS] ? ' ' + prices[PASS] : '');
+      if (archiveOpen(k)) openDaily(k, true); else if (!dayWon(k) && sells()) passCard(); });
+    $('arPass').hidden = dailyPass() || !sells(); $('arPass').textContent = 'Daily pass: every past puzzle' + (prices[PASS] ? ' ' + prices[PASS] : '');
   }
   const passCard = () => openShop();
   const stepMonth = k => { const d = new Date(arAt[0], arAt[1] + k, 1); arAt = [d.getFullYear(), d.getMonth()]; renderArchive(); };
@@ -2354,6 +2354,9 @@ Promise.all([
   /*</dev>*/
   const Store = /*<dev>*/fakeStore || /*</dev>*/Native.store;
   const storeOn = () => /*<dev>*/!!fakeStore || /*</dev>*/Native.store.available;
+  // the Android app has no store or ads yet (docs/APP_STORE.md, "Android"): it leaves out what it can't do. The website
+  // keeps the buttons, which say they work in the app.
+  const sells = () => storeOn() || !Native.app, offersAds = () => adsOn() || !Native.app;
   const loadPrices = () => storeOn() ? Store.products(Object.keys(PRODUCTS)).then(list => { if (list) list.forEach(p => { prices[p.id] = p.price; }); }) : Promise.resolve();
   const setPass = () => { if (!passOwned) { passOwned = true; store.set('cm_pass', true); } };
   // Gives one confirmed transaction, once: everything is saved before the store is told it's done, so a purchase is
@@ -2435,17 +2438,17 @@ Promise.all([
     const kitWhat = p => `${p.hint} hints, ${p.check} checks, ${p.sweep} sweeps, ${p.cheese} cheese${p.pass ? ' + the Daily pass' : ''}`;
     // before the castle gate help is free, so the shop says when cheese starts to matter
     let h = (unlockedUpTo() < CHEESE_FROM ? '<p class="shop-note">Help is free in the first 100 levels. Cheese pays for help in the castle, from level 101.</p>' : '')
-      + '<div class="shop-sec">Cheese</div>'
+      + (sells() ? '<div class="shop-sec">Cheese</div>'
       + row('pipsqueak.cheese15', '15 cheese', "About 5 hints' worth") + row('pipsqueak.cheese40', '40 cheese', "About 13 hints' worth")
       + '<div class="shop-sec">Kits: kept until you use them</div>'
-      + KITS.map(([k, name, best]) => { const id = `pipsqueak.kit.${k}${passOwned ? '' : '.pass'}`; return row(id, name, kitWhat(PRODUCTS[id]), { best }); }).join('');
-    if (!passOwned) h += '<div class="shop-sec">Daily puzzle</div>' + row(PASS, 'Daily pass', 'Unlimited daily runs and every past puzzle, forever');
+      + KITS.map(([k, name, best]) => { const id = `pipsqueak.kit.${k}${passOwned ? '' : '.pass'}`; return row(id, name, kitWhat(PRODUCTS[id]), { best }); }).join('') : '<p class="shop-note">Cheese packs and the Daily pass are coming soon.</p>');
+    if (!passOwned && sells()) h += '<div class="shop-sec">Daily puzzle</div>' + row(PASS, 'Daily pass', 'Unlimited daily runs and every past puzzle, forever');
     h += '<div class="shop-sec">Streak saver</div><div class="shop-row"><div class="what">Streak saver<small>Keeps your daily streak going after a missed day</small></div>'
       + `<button class="buy cheesy" id="buySaver"${cheese >= SAVER_PRICE ? '' : ' disabled'}>${SAVER_PRICE} ${icon('cheese', 14)}</button></div>`;
-    if (!storeOn()) h += '<p class="shop-note">Purchases work in the Pipsqueak app.</p>';
+    if (!storeOn() && sells()) h += '<p class="shop-note">Purchases work in the Pipsqueak app.</p>';
     $('shopList').innerHTML = h;
     $('shopPrivacy').hidden = !adPrivacy;
-    $('shopRedeem').hidden = !storeOn();
+    $('shopRedeem').hidden = !storeOn(); $('shopRestore').hidden = !sells();
     $('shopList').querySelectorAll('.buy[data-id]').forEach(b => b.onclick = () => buy(b.dataset.id));
     $('buySaver').onclick = () => { if (cheese < SAVER_PRICE) return; addCheese(-SAVER_PRICE); held.saver++; saveHeld(); toast('Streak saver added.'); renderShop();
       if (shopAfter && shopAfter.saver) { const f = shopAfter.give; shopAfter = null; $('shop').classList.remove('show'); f(); } };
@@ -2503,7 +2506,8 @@ Promise.all([
   const HELP_NAME = { hint: 'a hint', check: 'a check', sweep: 'a sweep' };
   function needCheese(kind, cost, again) {
     $('ncStrip').innerHTML = `${icon('cheese', 24)}<span>${cheese} of ${cost} for ${HELP_NAME[kind]}</span>`;
-    $('ncText').textContent = `Need ${cost} cheese. You have ${cheese}.`;
+    $('ncText').textContent = `Need ${cost} cheese. You have ${cheese}.` + (sells() ? '' : ' Solve levels without hints to earn more.');
+    $('ncAd').hidden = !offersAds(); $('ncShop').hidden = !sells();
     $('ncAd').innerHTML = `${icon('play', 16)} Watch an ad for ${HELP_NAME[kind]}`;
     // the ad gives one held item of that kind, then the help they tapped uses it (kept if it can't be used right now)
     $('ncAd').onclick = () => watchAd(kind, $('ncAd'), () => { held[kind]++; saveHeld(); $('needCheese').classList.remove('show'); updateButtons(); again(); });
@@ -2575,6 +2579,25 @@ Promise.all([
   $('homeBtn').innerHTML = icon('home', 18) + ' Home';
   if (DEMO) { $('homeBtn').hidden = true; $('lvlBtn').hidden = false; }
   else { $('homeBtn').onclick = showHome; $('brand').classList.add('home-link'); $('brand').onclick = showHome; }
+  // Android's back button and back gesture (Matt, 16 December 2026): first whatever is open closes, the top one first,
+  // then a level or the daily goes home, and home leaves the app. The map closes in one go, from any view of it. Back never
+  // gives anything up: it leaves the offer of another run and the streak's question for next time, where "Not now" and
+  // "Let it end" would end them. While a chain runs, or in the moment before the win card, it waits.
+  function goBack() {
+    const up = id => $(id).classList.contains('show');
+    if (up('notice')) $('notice').classList.remove('show');
+    else if (up('guide')) $('guideSkip').onclick();
+    else if (up('shop')) $('shopClose').onclick();
+    else if (up('archive')) $('arClose').onclick();
+    else if (up('streakSave')) $('streakSave').classList.remove('show');
+    else if (up('home')) Native.leave();
+    else if (up('needCheese')) $('ncNo').onclick();
+    else if (up('picker')) closePicker();
+    else if (up('win') || up('dailyWin') || up('dailyOut')) showHome();
+    else if (mode === 'replay') endReplay();
+    else if (mode !== 'running' && mode !== 'won') showHome();
+  }
+  Native.back(goBack);
   // The phone app keeps progress in the player's iCloud too (js/native.js, Cloud): when another phone with the same
   // Apple ID changes it while the game runs, the merged progress is saved here and the game takes it in. The level on
   // screen stays as it is. Never on the website.

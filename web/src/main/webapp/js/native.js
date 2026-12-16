@@ -122,19 +122,22 @@ if (typeof module === 'object' && module.exports) module.exports = { Cloud };   
 // on iOS): iOS can wipe a web view's storage, and players pay for cheese. The game keeps using localStorage as it does
 // on the website; this copies the saved values in before the game starts and sends every change on to Preferences.
 // The progress is also kept in the player's own iCloud (Cloud, above), so it comes back after reinstalling or on a new
-// iPhone with the same Apple ID. On the website it does nothing. js/game.js waits for window.storageReady before it
-// reads anything.
+// iPhone with the same Apple ID. On Android, Google's Auto Backup does that job: it keeps a copy of the Preferences file
+// and nothing else (res/xml/backup_rules.xml in app/android), so only progress (the cm_ keys) goes into that file there.
+// What belongs to one phone (sound, and developer mode) stays in the web view and never reaches a backup. On the website
+// this does nothing. js/game.js waits for window.storageReady before it reads anything.
 window.storageReady = (async () => {
   const C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Preferences;
   if (!P) return;
+  const ours = k => C.getPlatform() !== 'android' || k.startsWith('cm_');   // what goes into the phone's storage
   const { keys } = await P.keys();
   if (keys.length) {
     // the phone's storage is the real copy: load it
-    localStorage.clear();
+    Object.keys(localStorage).filter(ours).forEach(k => localStorage.removeItem(k));
     for (const key of keys) { const { value } = await P.get({ key }); if (value != null) localStorage.setItem(key, value); }
   } else {
     // the first launch of this version: keep anything the web view had saved
-    for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); await P.set({ key, value: localStorage.getItem(key) }); }
+    for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (ours(key)) await P.set({ key, value: localStorage.getItem(key) }); }
   }
   const S = Storage.prototype, set = S.setItem, remove = S.removeItem, clear = S.clear;
   // merge with iCloud before the game reads anything (it does nothing without iCloud)
@@ -142,15 +145,18 @@ window.storageReady = (async () => {
   S.setItem = function (k, v) {
     const before = this === localStorage ? this.getItem(k) : null;
     set.call(this, k, v);
-    if (this === localStorage) { P.set({ key: String(k), value: String(v) }); Cloud.saved(String(k), before); }
+    if (this === localStorage && ours(String(k))) { P.set({ key: String(k), value: String(v) }); Cloud.saved(String(k), before); }
   };
   S.removeItem = function (k) { remove.call(this, k); if (this === localStorage) P.remove({ key: String(k) }); };
   S.clear = function () { clear.call(this); if (this === localStorage) P.clear(); };
 })().catch(() => {});
 
 // The phone's own touches (docs/APP_STORE.md, step 3). On the website every call does nothing.
-//   Native.haptic(kind)   'place' a light tap, 'snap' a trap springing, 'win' Pip reaching the hole. iOS skips them
-//                         when the phone's System Haptics setting is off.
+//   Native.haptic(kind)   'place' a light tap, 'snap' a trap springing, 'win' Pip reaching the hole. The phone skips
+//                         them when its own setting is off (System Haptics on iPhone, Touch feedback on Android, where
+//                         the app's own plugin does them).
+//   Native.back(f)        Android only: f() each time the back button or gesture is used (js/game.js, goBack)
+//   Native.leave()        Android only: leaves the app as Back normally does (it stays in the background)
 //   Native.achievements(ids)  Game Center: the achievements earned so far (the plugin skips ones already unlocked).
 //   Native.signal(name, params)  one anonymous level stat (TelemetryDeck): never anything that identifies a player.
 //   Native.store          in-app purchases (below).
@@ -164,7 +170,10 @@ window.Native = (() => {
   const HAPTIC = { place: ['impact', { style: 'LIGHT' }], snap: ['impact', { style: 'MEDIUM' }], win: ['notification', { type: 'SUCCESS' }] };
   return {
     app, testBuild: false,
-    haptic(kind) { const h = HAPTIC[kind]; if (h) call('Haptics', h[0], h[1]); },
+    back(f) { const p = app && C.Plugins && C.Plugins.Pipsqueak; if (p && p.leave) p.addListener('back', f); },
+    leave() { call('Pipsqueak', 'leave'); },
+    haptic(kind) { const own = app && C.Plugins && C.Plugins.Pipsqueak, h = HAPTIC[kind];
+      if (own && own.haptic) call('Pipsqueak', 'haptic', { kind }); else if (h) call('Haptics', h[0], h[1]); },
     achievements(ids) { if (ids.length) call('Pipsqueak', 'achievements', { ids }); },
     signal(name, params = {}) { call('Pipsqueak', 'signal', { name, params, test: this.testBuild }); },
     // In-app purchases (docs/APP_STORE.md, step 4), StoreKit through the app's own plugin. Every call answers a
@@ -180,7 +189,7 @@ window.Native = (() => {
     //   listen(f)      f({ id, product }) for each transaction that arrives on its own: one approved later (Ask to
     //                  Buy), one confirmed while the game was closed, or one not finished last time
     store: {
-      get available() { return !!(app && C.Plugins && C.Plugins.Pipsqueak); },
+      get available() { return !!(app && C.Plugins && C.Plugins.Pipsqueak && C.Plugins.Pipsqueak.purchase); },   // no store on Android yet
       ask(method, args) { if (!this.available) return Promise.resolve(null);
         try { return Promise.resolve(C.Plugins.Pipsqueak[method](args || {})).catch(() => null); } catch (e) { return Promise.resolve(null); } },
       products(ids) { return this.ask('products', { ids }).then(r => r ? r.products : null); },
