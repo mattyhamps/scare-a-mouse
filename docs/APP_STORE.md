@@ -730,6 +730,7 @@ Store Connect and Play Console, so check them against the app each time an SDK i
 | The App Store (StoreKit) | purchases, handled by Apple | the store, restoring the Daily pass |
 | Level stats (TelemetryDeck, step 3) | anonymous: which level, hints used, Go presses, where players stop, and a hashed install ID to count players; never anything that identifies a player | finding too-hard levels |
 | Game Center (step 3) | handled by Apple, under Apple's policy | achievements |
+| Auto Backup (Android) | the player's progress, cheese and held items, in their own Google account; we never see it | progress that comes back after a reinstall |
 | iCloud (Apple) | the player's progress, cheese and held items, in their own iCloud account; we never see it | progress that comes back on a new iPhone |
 
 Progress, cheese and held items are kept on the phone (Capacitor Preferences) and in the player's own iCloud, if they
@@ -806,6 +807,10 @@ The same game ships on Google Play from the same Capacitor project (`npx cap add
 Almost everything in steps 1–6 carries over; this section is what's different. Check Google's current rules
 in Play Console when each part starts, since they change from time to time.
 
+**Where it stands** (16 December 2026): step 1 is built, the Android app itself ("Android step 1" below). Still to come, one pull
+request each: **prompt 2**, Google Play Billing and AdMob; **prompt 3**, Play Games achievements. Until then the app
+has no store, ads or achievements and leaves their buttons out.
+
 ### Matt's to-dos for Android
 
 1. **A Google Play developer account as an individual: $25, paid once** (Apple's is $99 a year). Google
@@ -824,9 +829,103 @@ in Play Console when each part starts, since they change from time to time.
    on his iPhone; a few real Android checks before launch are still worth it.
 4. **Payments profile** in Play Console (tax and bank details) before anything can be sold.
 
+### Android step 1: the app (built, 16 December 2026)
+
+- **The project** is `app/android`, beside `app/ios`, from the same game. Application ID `com.pipsqueak.puzzle`, name
+  "Pipsqueak", version 1.0, portrait only. It targets **API 36 (Android 16)**, which Google Play has asked of new apps
+  since 31 August 2026, and runs on Android 7 and later. Tablets get the phone layout, upright (Android 17's own rules
+  will end that once the app targets API 37, so look at it again then). The phone's font size setting doesn't change the
+  game's text, as on the iPhone, because its screens are made to fit without scrolling.
+- **The icon** is "Peek" in two layers: Pip in the hole in front, the cream and the faded castle behind. The castle is a
+  little further in than on the iPhone so a round icon doesn't cut it. `node tools/app/icons.js --masks` also draws it
+  under the round, squircle and square masks. The launch screen is Pip on the brown page, like the iPhone's.
+- **Screen edges:** Capacitor tells the page the size of the bars and the camera cut-out, so `css/game.css` works
+  unchanged. A phone with an old web view (before version 140) gives the game only the room between the bars instead. One from before 2022 can't lay out the game, so it says to update
+  "Android System WebView" in Google Play (phones normally do that by themselves).
+- **The app's own plugin** has haptics (the phone's own touch feedback, so its setting is followed), the level stats
+  (TelemetryDeck's Android SDK 6.3, the same signals and App ID; version 7 needs newer build tools than Capacitor 8 has)
+  and the back button. `js/native.js` looks for the store's, the ads' and the achievements' methods, which aren't there.
+- **No store yet:** the shop shows what you have and the streak saver, and says cheese packs and the Daily pass are
+  coming soon. "Watch an ad", "Get cheese", the Daily pass and Restore purchases are left out. A test build with
+  developer mode on has the pretend store and ads, as the website does.
+- **The back button** (Matt, 16 December 2026). It never gives anything up, and only home leaves the app:
+
+  | What's showing | What Back shows next |
+  | --- | --- |
+  | A card, "Need more cheese", the shop, a message | What was behind it |
+  | The daily archive | Home |
+  | The castle map, from any view of it (one press: Matt) | Home, or the level just solved if it was opened from the win card |
+  | Instant replay | The win card |
+  | The win card, the daily's result card | Home |
+  | Out of runs | Home; the day isn't ended, as "Not now" would |
+  | Keep your streak? | Home; the streak isn't ended, and it asks again next time |
+  | A chain running | Nothing, for those few seconds |
+  | A level or the daily | Home |
+  | Home | The phone's own home screen; the app stays in the background |
+
+- **Progress backup:** Android's Auto Backup keeps a copy of one file, the progress, cheese and purchase records
+  (`res/xml/backup_rules.xml`, and `backup_rules_old.xml` before Android 12), in the player's Google account, and puts it
+  back when the app is installed again. Developer mode and the stats' random ID are never in that file. A phone makes
+  its copy by itself about once a day, when it's charging on Wi-Fi and not in use, so the last day's progress can be missing.
+- **Building:** the "Android app" workflow (`.github/workflows/android.yml`, on Linux), run by hand on main: `test` or
+  `release`. The run has an APK (for a phone) and an AAB (for Google Play), both signed with Matt's upload key. The
+  build number is the run number. Uploading to Play Console from the workflow comes once the account is verified.
+- **Checked on every pull request that changes the app:** `tools/app/android-check.js` runs it in Android 14, 16 and 17
+  emulators on GitHub, with the gesture bar and the 3-button bar: the screen edges, the back button, what's left out,
+  and progress coming back after a reinstall. The run keeps the screenshots.
+
+### Android: the upload key (Matt, once)
+
+In PowerShell, in the repository's folder:
+
+`powershell -ExecutionPolicy Bypass -File tools\app\android-signing.ps1`
+
+It makes the key in `%USERPROFILE%\pipsqueak-signing` (`pipsqueak-upload.p12` and `pipsqueak-upload-password.txt`) and
+puts both into GitHub's app-store environment. Then **copy those two files onto a USB stick or into a password manager**.
+
+**Why it must never be lost:** the key is like your signature. Google Play only takes an update that carries it, which
+is how it knows the update comes from you. Lose it and you can't send updates until Google swaps it for a new one: you
+ask in Play Console, prove it's you, and it takes days. Players keep their game meanwhile, because what's on their
+phones is signed with a second key that Google keeps safe (Play App Signing). Keep it private too: someone who has it
+is one step closer to putting out an app in your name. The script never replaces a key that's already there.
+
+### Android: trying the app yourself
+
+**Use an Android phone, borrowed is fine.** Matt's PC has an ARM (Snapdragon) processor. Android Studio's emulator only runs on
+Intel and AMD PCs, and Google's preview emulator for ARM crashed within a minute or two in every setup tried there (16 December 2026, versions 37.1.10 and 37.1.11).
+
+1. GitHub, Actions, "Android app", Run workflow: branch main, kind `test`. Approve it when it waits for you.
+2. When it's done, download the `...-apk` file under Artifacts and unzip it: inside is the `.apk`.
+3. Get the `.apk` onto the phone (a USB cable, or Google Drive) and tap it there. Android asks once to allow
+   installing from that app: allow it, install, and turn that setting off again afterwards.
+4. To update, install the next one over it. If Android says it conflicts, it was signed with another key (a pull
+   request's, or Google Play's): uninstall the old one first.
+
+On a PC with an Intel or AMD processor, Android Studio's emulator does the job:
+
+1. Install Android Studio from developer.android.com/studio, with the standard setup.
+2. On its welcome screen: More Actions, Virtual Device Manager, the + button, Create Virtual Device. Pick a Pixel (say
+   the Pixel 8), then an Android 16 (API 36) image with Google Play, download it, and Finish.
+3. Press the play button beside the phone and wait for its home screen.
+4. Drag the `.apk` from the folder onto the phone. It installs and shows up among the apps (swipe up).
+5. For the other navigation bar: the phone's Settings, System, Navigation mode.
+
+### Android: Play Console, once the account is verified (Matt)
+
+1. Play Console, Create app: "Pipsqueak: Puzzle Game", English (United States), Game, Free.
+2. Run the "Android app" workflow (kind `test`) and download the AAB.
+3. Testing, Internal testing, Create new release: accept Play App Signing (Google makes and keeps the players' key) and
+   upload the AAB. Add your own email as a tester and install the game from the link, to see that it works.
+4. Fill in what "Set up your app" asks for: the privacy policy, ads, content rating, target audience (13 and up) and
+   Data safety ("Privacy checklist" below). Level stats are in this build, so Data safety needs them from the start.
+5. Testing, Closed testing: the same AAB, with the testers' list. **At least 12 testers must opt in and stay in for 14
+   days in a row**, so invite 15 to 20. The 14 days can run while prompts 2 and 3 are built: new builds go to the
+   same test.
+6. After the 14 days: Dashboard, Apply for production. The public release must be a `release` build, never a test one.
+
 ### What changes in each step
 
-- **Step 1 (this one):** nothing extra. The fit check already covers a small Android phone (360×640).
+- **Step 1 (iPhone's step 1):** nothing extra. The fit check already covers a small Android phone (360×640).
 - **Step 2 (Capacitor):**
   - The same bundled site, Capacitor Preferences for saved progress (it uses Android's own storage), and the
     same first-launch copy from browser storage.
@@ -854,7 +953,7 @@ in Play Console when each part starts, since they change from time to time.
   **Progress backup:** Android's Auto Backup does the job iCloud does on the iPhone: it backs up the app's own storage
   (Capacitor Preferences) to the player's Google account and puts it back on a reinstall or a new phone. It's on by
   default (`allowBackup`); check that it includes the Preferences file and that progress comes back after a reinstall.
-  It doesn't merge two phones played at the same time; `Cloud` in `js/native.js` does nothing on Android.
+  It doesn't merge two phones played at the same time; `Cloud` in `js/native.js` does nothing on Android. (Built, above.)
 - **Step 4 (the store):** **Google Play Billing** in the app's own plugin, as StoreKit is on the iPhone: the same
   products in Play Console (consumable cheese packs, the Daily pass and the kits), with the same names and prices,
   behind the same `Native.store` calls, so the cheese shop code is the same. Test with Play's license testers (purchases that aren't charged). Google takes 15% of the first $1M

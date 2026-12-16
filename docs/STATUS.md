@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 14 December 2026 (the dailies ready for launch)._
+_Last updated: 16 December 2026 (the Android app, step 1)._
 
 ## Now
 
@@ -284,6 +284,13 @@ _Last updated: 14 December 2026 (the dailies ready for launch)._
   taken out: 8 answers found of 10). Now a still neighbour that can't scare or be scared doesn't count as a
   touch; every level still passes, so no level changed.
 
+- **The Android app, step 1** (Matt, 16 December 2026): `app/android`, from the same Capacitor project. Portrait, API 36,
+  the "Peek" icon in two layers, the iPhone's launch screen, safe areas for both kinds of navigation bar, haptics,
+  level stats, Auto Backup of progress, and the back button as agreed with Matt (the map closes in one press; Back never
+  ends a day or a streak). No store, ads or achievements yet: their buttons are left out. The "Android app" workflow
+  builds a signed APK and AAB, and each pull request that changes the app runs it in Android 14, 16 and 17 emulators
+  (`tools/app/android-check.js`). On the iPhone and the website nothing changes. Details in `docs/APP_STORE.md`, "Android".
+
 ## Next
 
 1. **Readability first** (Matt is applying for jobs, 7 December 2026), one pull request each, nothing in the game
@@ -298,6 +305,10 @@ _Last updated: 14 December 2026 (the dailies ready for launch)._
    (the Capacitor app, on TestFlight), 3 (native touches), 4 (the store) and 5 (rewarded ads) are built. Next: check
    the store and the ads on a test build, and on the next one the shop and Restore purchases on level 1, progress
    surviving a delete and reinstall, and a second iPhone with the same Apple ID getting the same progress; then step 6 (launch: the listing, privacy labels and policy, review).
+   **Android:** Matt's next steps are to run `tools/app/android-signing.ps1` once (and copy the key somewhere safe), try a
+   test build on a borrowed phone, line up 15 to 20 testers (12 must stay opted in for 14 days in a row), and, once Google has
+   verified his Play account, the Play Console steps in `docs/APP_STORE.md`. Then prompt 2 (Google Play Billing and
+   AdMob) and prompt 3 (Play Games achievements).
    Matt's own to-dos: the consent message in AdMob, a site for `app-ads.txt`, and the privacy policy.
    **The next dailies (85-112) must be out in an app update before Sunday 21 March 2027**, when the 84 in 1.0 run out.
    Each batch needs a new app build and App Review, so allow about two weeks: build them (`LevelsCli daily-plan 85

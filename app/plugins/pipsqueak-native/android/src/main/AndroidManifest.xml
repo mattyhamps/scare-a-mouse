@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- The stats SDK would start by itself from an App ID in the manifest; the plugin starts it instead, on the first
+             stat, with the App ID from capacitor.config.json, as on the iPhone. -->
+        <provider
+            android:name="com.telemetrydeck.sdk.TelemetryDeckInitProvider"
+            android:authorities="${applicationId}.TelemetryDeckInitProvider"
+            tools:node="remove" />
+    </application>
+</manifest>

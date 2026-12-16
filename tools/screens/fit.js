@@ -1,11 +1,11 @@
 // Checks that the game fits a phone without scrolling: the level screen (header, tip, board, tray and the
 // Hint, Reset and Go buttons), the home screen, the daily puzzle (its home card, screen, result card and panels, and the archive), the floor-map pop-ups (its bottom buttons, and all nine floors' maps) and the cards,
-// at 390×664 (an iPhone browser), 360×640 and the iPhone screens 375×667, 390×844 and 430×932. Takes a screenshot of
+// at 390×664 (an iPhone browser), 360×640, the iPhone screens 375×667, 390×844 and 430×932, and the Android 360×800 and 412×915. Takes a screenshot of
 // each and fails if anything needs scrolling, or if any text or icon is clipped by the box around it.
 // Usage: node tools/screens/fit.js [level ...]    (images go to tools/screens/out/fit-<w>x<h>-*.png)
 // Build the site first: mvn -q package -DskipTests -pl web -am
 const fs = require('fs'), path = require('path'), { serve, browser, openLevel, openMap, openHomeOn, playDaily } = require('./common');
-const SIZES = [[390, 664], [360, 640], [375, 667], [390, 844], [430, 932]];
+const SIZES = [[390, 664], [360, 640], [375, 667], [390, 844], [430, 932], [360, 800], [412, 915]];
 // A spread of boards: small early ones, 10×10 with a long name and tip, a boss, a moving level, a card.
 const LEVELS = process.argv.slice(2).map(Number).filter(Boolean);
 const levels = LEVELS.length ? LEVELS : [1, 33, 200, 501, 800, 950, 1075, 1100];

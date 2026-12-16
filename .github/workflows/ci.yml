@@ -15,7 +15,7 @@ name: Build, test and publish
 #   builder  can every kind of recipe still be built? Only when the physics or the level builder change.
 #   frontier does the quicker 4/5-animal search agree with trying every square? Only when it or the engine changes.
 #   screens  tools/screens/fit.js on the built site: nothing needs scrolling and no text or icon is clipped, on every
-#            level screen, card and map at five phone sizes. Pull requests that change web/ or tools/screens/.
+#            level screen, card and map at seven phone sizes. Pull requests that change web/ or tools/screens/.
 #   live     publishes the live site from main, only after every test passed.
 # A pull request shows red if any job fails.
 

@@ -1,0 +1,196 @@
+name: Android app
+
+# Builds the Android app (docs/APP_STORE.md, "Android"). Run it by hand from the Actions tab, on main, and pick the kind:
+#   test     keeps developer mode (still behind the passphrase), for Matt and testers.
+#   release  strips developer mode out entirely (tools/app/strip-dev.js fails the run if any trace is left). Only a
+#            release build ever goes to the public on Google Play.
+# The run's page has two files to download (Artifacts, at the bottom): an APK, to install on a phone or an emulator, and
+# an AAB, for Google Play (uploaded by hand for now). Both are signed with Matt's upload key, which
+# tools/app/android-signing.ps1 makes; the secrets live in the "app-store" environment, like the iPhone's.
+# From the command line: gh workflow run android.yml --ref main -f kind=test
+#
+# A pull request that changes the Android app builds it too, with no secrets (signed with a throwaway key, so it only
+# installs over another one like it after uninstalling), and runs it in Android emulators (tools/app/android-check.js):
+# the edges of the screen with both kinds of navigation bar, the back button, and progress coming back after a reinstall.
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'test (keeps developer mode) or release (for Google Play)'
+        type: choice
+        options: [test, release]
+        default: test
+  pull_request:
+    paths:
+      - 'app/**'
+      - '!app/**/*.md'
+      - '!app/ios/**'
+      - '!app/store-screenshots/**'
+      - '!app/achievements/**'
+      - 'web/src/main/webapp/js/native.js'
+      - 'tools/app/android-check.js'
+      - 'tools/app/strip-dev.js'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  KIND: ${{ inputs.kind || 'test' }}
+
+jobs:
+  # The game's site, built like the website, and stripped for a release build.
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # fills the repository's cache of Maven libraries if it's missing, then brings it here, so Maven Central isn't asked
+      - uses: ./.github/actions/maven
+        with:
+          download: 'true'
+      - uses: ./.github/actions/maven
+      - name: Build the site
+        run: mvn -B -o -q package -DskipTests -pl web -am
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Strip developer mode (release builds)
+        if: env.KIND == 'release'
+        run: node tools/app/strip-dev.js web/target/site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-site
+          path: web/target/site
+
+  app:
+    needs: site
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && 'app-store' || '' }}
+    env:
+      BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-site
+          path: web/target/site
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Put the site and the plugins into the Android project
+        working-directory: app
+        run: npm ci && npx cap sync android
+      # the TelemetryDeck App ID, as in the iPhone app's workflow (none in a pull request, so it sends no stats)
+      - name: The level stats' App ID
+        working-directory: app
+        env:
+          STATS_APP_ID: ${{ vars.STATS_APP_ID }}
+        run: |
+          node -e "const f='android/app/src/main/assets/capacitor.config.json', c=JSON.parse(require('fs').readFileSync(f)); c.plugins.Pipsqueak.statsAppId=process.env.STATS_APP_ID||''; require('fs').writeFileSync(f, JSON.stringify(c, null, 2))"
+          if [ -z "$STATS_APP_ID" ]; then echo "No STATS_APP_ID variable: this build sends no level stats."; fi
+      - name: Build the app (not signed yet)
+        working-directory: app/android
+        run: |
+          ./gradlew --no-daemon -PbuildNumber="$BUILD" assembleRelease bundleRelease
+          mkdir -p "$RUNNER_TEMP/out"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/out/pipsqueak-$KIND-$BUILD.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/pipsqueak-$KIND-$BUILD.aab"
+      - name: Sign both
+        env:
+          KEY: ${{ secrets.ANDROID_UPLOAD_KEY }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/upload.p12"; trap 'rm -f "$KS"' EXIT
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ -z "$KEY" ] || [ -z "$KEY_PASSWORD" ]; then echo "::error::No upload key yet: run tools/app/android-signing.ps1 once (docs/APP_STORE.md, Android)"; exit 1; fi
+            echo "$KEY" | base64 --decode > "$KS"; export KEY_PASSWORD
+            SIGNED="your upload key"
+          else
+            export KEY_PASSWORD=throwaway
+            keytool -genkeypair -alias upload -keyalg RSA -keysize 2048 -validity 365 -dname 'CN=Pull request build' -storetype PKCS12 -keystore "$KS" -storepass:env KEY_PASSWORD
+            SIGNED="a throwaway key"
+          fi
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "${TOOLS}apksigner" sign --ks "$KS" --ks-key-alias upload --ks-pass env:KEY_PASSWORD "$RUNNER_TEMP/out/pipsqueak-$KIND-$BUILD.apk"
+          "${TOOLS}apksigner" verify --print-certs "$RUNNER_TEMP/out/pipsqueak-$KIND-$BUILD.apk"
+          jarsigner -keystore "$KS" -storepass:env KEY_PASSWORD "$RUNNER_TEMP/out/pipsqueak-$KIND-$BUILD.aab" upload > /dev/null
+          jarsigner -verify "$RUNNER_TEMP/out/pipsqueak-$KIND-$BUILD.aab" | grep -q 'jar verified'
+          "${TOOLS}aapt2" dump badging "$RUNNER_TEMP/out/pipsqueak-$KIND-$BUILD.apk" | grep -E "^package|^minSdk|^targetSdk|^sdkVersion|permission"
+          echo "Build $BUILD is a **$KIND** build, from ${GITHUB_SHA::7}, signed with $SIGNED. The APK (for a phone or an emulator) and the AAB (for Google Play) are under Artifacts." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pipsqueak-${{ env.KIND }}-${{ github.run_number }}-apk
+          path: ${{ runner.temp }}/out/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pipsqueak-${{ env.KIND }}-${{ github.run_number }}-aab
+          path: ${{ runner.temp }}/out/*.aab
+          if-no-files-found: error
+
+  # Pull requests: the app in real Android emulators. Android 11, whose emulator has a web view too old for the game (it
+  # must say so), Android 14, the one Google Play asks for (16), and 17, whose web view draws under the bars itself.
+  emulator:
+    if: github.event_name == 'pull_request'
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: android-11, image: 'system-images;android-30;google_apis;x86_64' }
+          - { name: android-14, image: 'system-images;android-34;google_apis;x86_64' }
+          - { name: android-16, image: 'system-images;android-36;google_apis;x86_64' }
+          - { name: android-17, image: 'system-images;android-37.0;google_apis;x86_64' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-site
+          path: web/target/site
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      # a build Playwright may look into (a debug build), with a stats App ID that belongs to nobody
+      - name: Build the app
+        working-directory: app
+        run: |
+          npm ci && npx cap sync android
+          node -e "const f='android/app/src/main/assets/capacitor.config.json', c=JSON.parse(require('fs').readFileSync(f)); c.plugins.Pipsqueak.statsAppId='00000000-0000-0000-0000-000000000000'; require('fs').writeFileSync(f, JSON.stringify(c, null, 2))"
+          cd android && ./gradlew --no-daemon assembleDebug
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.65.1
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"   # both tools look in the same place
+          yes 2>/dev/null | "$BIN/sdkmanager" --install emulator platform-tools "${{ matrix.image }}" > /dev/null
+          echo no | "$BIN/avdmanager" create avd -n phone -k "${{ matrix.image }}" -d pixel_7
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' \
+            || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+      - name: Check the app in it
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" OUT="$RUNNER_TEMP/shots" node tools/app/android-check.js app/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens-${{ matrix.name }}
+          path: ${{ runner.temp }}/shots
