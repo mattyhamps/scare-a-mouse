@@ -431,7 +431,8 @@ purchase confirmed while the app was closed.
   it).
 - **The products in App Store Connect**: the "In-app purchases" workflow (`tools/app/products.js`) creates the nine
   products with their names, descriptions, US prices, availability (not the EU) and a review screenshot of the shop
-  (`app/products/review-shop.png`).
+  (`app/products/review-shop.png`, 1320x2868: Apple refuses other sizes, but only when a product is added for review).
+  **An app's first purchases must be added to the same submission as an app version**; they don't go along by themselves.
 
 ### Step 4: Matt's setup
 

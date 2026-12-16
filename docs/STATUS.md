@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 14 December 2026 (the dailies ready for launch)._
+_Last updated: 16 December 2026 (the purchases' review screenshot)._
 
 ## Now
 
@@ -298,6 +298,8 @@ _Last updated: 14 December 2026 (the dailies ready for launch)._
    (the Capacitor app, on TestFlight), 3 (native touches), 4 (the store) and 5 (rewarded ads) are built. Next: check
    the store and the ads on a test build, and on the next one the shop and Restore purchases on level 1, progress
    surviving a delete and reinstall, and a second iPhone with the same Apple ID getting the same progress; then step 6 (launch: the listing, privacy labels and policy, review).
+   **1.0's review** (16 December 2026): Apple accepted the app, but the nine purchases weren't in the submission, so 1.0 goes
+   back to review with them. Their review screenshot had the wrong size; the new one is `app/products/review-shop.png`.
    Matt's own to-dos: the consent message in AdMob, a site for `app-ads.txt`, and the privacy policy.
    **The next dailies (85-112) must be out in an app update before Sunday 21 March 2027**, when the 84 in 1.0 run out.
    Each batch needs a new app build and App Review, so allow about two weeks: build them (`LevelsCli daily-plan 85

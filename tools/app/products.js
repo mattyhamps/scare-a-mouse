@@ -30,8 +30,8 @@ const LIST = [
 const EU = ['AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT',
   'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE'];
 const NOTE = 'Pipsqueak is a puzzle game. Cheese buys hints, checks and sweeps; kits hold those until used. The Daily pass gives '
-  + 'unlimited runs on the daily puzzle and opens its archive. Open the cheese shop from the cheese count at the top of any level '
-  + 'from level 101, or from the shop button on the home screen.';
+  + 'unlimited runs on the daily puzzle and opens its archive. Open the cheese shop from the cheese count at the top of any level, '
+  + 'or from the shop button on the home screen.';
 
 // the IDs in the game (PRODUCTS in js/game.js)
 const src = fs.readFileSync(path.resolve(__dirname, '../../web/src/main/webapp/js/game.js'), 'utf8');
@@ -43,6 +43,9 @@ const differ = [...inGame].filter(id => !here.has(id)).concat([...here].filter(i
 if (differ.length) { console.error('IDs differ from js/game.js: ' + differ.join(', ')); process.exit(1); }
 for (const p of LIST) if (p[3].length > 30 || p[4].length > 45) { console.error('too long for App Store Connect: ' + p[0]); process.exit(1); }
 if (!fs.existsSync(SHOT)) { console.error('missing ' + SHOT); process.exit(1); }
+// Apple takes a picture of any size here, then refuses the product when it's added for review: it must be a real iPhone screen's
+const png = fs.readFileSync(SHOT), size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
+if (size !== '1320x2868') { console.error(`${SHOT} is ${size}, not 1320x2868 (the 6.9-inch iPhone)`); process.exit(1); }
 
 (async () => {
   const app = await theApp();
