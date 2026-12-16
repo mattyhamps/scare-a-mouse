@@ -49,11 +49,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # fills the repository's cache of Maven libraries if it's missing, then brings it here, so Maven Central isn't asked
       - uses: ./.github/actions/maven
         with:
           download: 'true'
+      - uses: ./.github/actions/maven
       - name: Build the site
-        run: mvn -B -q package -DskipTests -pl web -am
+        run: mvn -B -o -q package -DskipTests -pl web -am
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
