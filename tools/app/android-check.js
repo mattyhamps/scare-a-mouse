@@ -24,7 +24,9 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
   let page;
   async function open() {
     sh('am', 'start', '-W', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', `${PKG}/.MainActivity`);
-    const view = await device.webView({ pkg: PKG }, { timeout: 60000 }); page = await view.page();
+    // this start's own web view: Playwright can still list the one from before the app was closed
+    let view; if (!await until(() => { const pid = +sh('pidof', PKG); return view = device.webViews().find(v => v.pid() === pid); }, 60000)) throw new Error("the app's web view never came");
+    page = await view.page();
     if (!await until(() => up('home'), 60000)) throw new Error('the home screen never came'); await wait(1200);
   }
   const close = async () => { sh('am', 'force-stop', PKG); await wait(800); };
