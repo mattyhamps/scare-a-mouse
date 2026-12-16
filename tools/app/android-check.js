@@ -22,9 +22,9 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
   const api = +sh('getprop', 'ro.build.version.sdk');
   let page;
   async function open() {
-    sh('monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1');
+    sh('am', 'start', '-W', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-n', `${PKG}/.MainActivity`);
     const view = await device.webView({ pkg: PKG }, { timeout: 60000 }); page = await view.page();
-    await page.waitForSelector('#home.show', { timeout: 60000 }); await wait(700);
+    if (!await until(() => up('home'), 60000)) throw new Error('the home screen never came'); await wait(1200);
   }
   const close = async () => { sh('am', 'force-stop', PKG); await wait(800); };
   // saves progress the way the game does (so through js/native.js to the phone's storage), then starts the app again
@@ -70,7 +70,7 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
         `screen ${size[1]}, bars ${top} and ${bottom}, from ${Math.round(y0)} to ${Math.round(y1)}, ${whole ? 'full screen, safe areas ' + p.env.map(Math.round) : 'between the bars'}`);
     };
     await look('home', '.home-hero', '.home-icons');
-    await click('#homeContinue'); shot(`${bar}-card`); await look('a card', '.overlay.show .card', '.overlay.show .card');
+    await click('#homeContinue'); await wait(800); shot(`${bar}-card`); await look('a card', '.overlay.show .card', '.overlay.show .card');
     await cards(); await wait(500); shot(`${bar}-level`); await look('a level', 'header', '.controls');
     await click('#homeBtn'); await click('#homeMap'); await wait(900); await click('#pickCastle'); await wait(700);
     shot(`${bar}-map`); await look('the castle map', '#picker .card', '#picker .card');
@@ -81,7 +81,7 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
   check('Back on the map (opened from home) goes home', await up('home') && !await up('picker'));
   await click('#homeShop'); check('the shop opens over home', await up('shop'));
   await back(); check('Back closes the shop, home is showing', !await up('shop') && await up('home'));
-  await click('#homeContinue'); check('the level opens with its card', await up('guide'));
+  await close(); await open(); await click('#homeContinue'); check('the level opens with its card', await up('guide'));
   await back(); check('Back closes the card, the level is showing', await none());
   const put = await page.evaluate(async () => { const t = document.querySelector('.piece'); t.click(); document.querySelector('.placeable').click(); return document.querySelectorAll('.animal').length; });
   await back(); check('Back on a level goes home', await up('home'));
@@ -122,7 +122,7 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
   check('developer mode is on before the reinstall', await page.evaluate(() => localStorage.getItem('sam_dev')) === '1');
   const kept = sh('run-as', PKG, 'cat', 'shared_prefs/CapacitorStorage.xml');
   check("developer mode isn't in the file that is backed up", !/sam_/.test(kept) && /cm_solved/.test(kept));
-  const pid = sh('pidof', PKG); sh('input', 'keyevent', 'KEYCODE_HOME'); await wait(1500);
+  sh('input', 'keyevent', 'KEYCODE_HOME'); await wait(1500);
   sh('bmgr', 'enable', 'true'); sh('bmgr', 'transport', 'com.android.localtransport/.LocalTransport'); sh('settings', 'put', 'secure', 'backup_local_transport_parameters', 'is_encrypted=true');
   const said = sh('bmgr', 'backupnow', PKG); check('the backup runs', /result: Success/i.test(said.split('\n').filter(l => l.includes(PKG)).join('\n')), said.split('\n').filter(l => /result|finished/i.test(l)).join('; '));
   adb('uninstall', PKG); await wait(1500); adb('install', APK); await wait(3000); await open();
@@ -133,7 +133,7 @@ const until = async (f, ms = 15000) => { for (const end = Date.now() + ms; Date.
   check('after a reinstall: developer mode is not', got.sam_dev === null);
 
   const log = adb('logcat', '-d'); fs.writeFileSync(path.join(OUT, 'logcat.txt'), log);
-  check('the app never crashed', !new RegExp(`FATAL EXCEPTION[\\s\\S]{0,200}${PKG}`).test(log), pid ? '' : 'no process');
+  check('the app never crashed', !new RegExp(`FATAL EXCEPTION[\\s\\S]{0,200}${PKG}`).test(log));
   await device.close();
   if (bad.length) { console.log(`\n${bad.length} check(s) failed:\n  ${bad.join('\n  ')}`); process.exit(1); }
   console.log('\nEverything works.');
