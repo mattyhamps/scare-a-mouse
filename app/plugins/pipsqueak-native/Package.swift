@@ -12,9 +12,10 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0"),
-        .package(url: "https://github.com/TelemetryDeck/SwiftSDK.git", from: "2.2.0"),
-        .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", from: "13.0.0"),
-        .package(url: "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git", from: "3.0.0")
+        // Exact versions (the ones in build 20), so a build never picks up a newer one by itself. Dependabot offers updates.
+        .package(url: "https://github.com/TelemetryDeck/SwiftSDK.git", exact: "2.14.3"),
+        .package(url: "https://github.com/googleads/swift-package-manager-google-mobile-ads.git", exact: "13.13.0"),
+        .package(url: "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git", exact: "3.1.0")
     ],
     targets: [
         .target(

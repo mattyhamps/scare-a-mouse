@@ -75,7 +75,9 @@ jobs:
           name: app-site
           path: web/target/site
       # Apple only takes builds made with a recent Xcode
-      - uses: maxim-lobanov/setup-xcode@v1
+      # Not GitHub's own, and it runs on the machine that gets the signing keys: locked to one exact commit, because a tag
+      # like v1 can be moved to other code. Dependabot offers newer ones.
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90   # v1.7.0
         with:
           xcode-version: latest-stable
       - uses: actions/setup-node@v7
