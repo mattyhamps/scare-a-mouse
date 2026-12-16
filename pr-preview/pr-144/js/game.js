@@ -1461,10 +1461,10 @@ Promise.all([
     const free = freeHints(li), edit = mode === 'edit' || mode === 'failed';
     $('controls').classList.toggle('outside', free && !daily);
     // under each help button: "free", a held count ("x3"), the price, or "ad" when neither is enough
-    const sub = (kind, price) => free ? 'free' : held[kind] ? `x${held[kind]}` : cheese >= price ? `${price} ${icon('cheese', 14)}` : `${icon('play', 11)} ad`;
+    const sub = (kind, price) => free ? 'free' : held[kind] ? `x${held[kind]}` : cheese >= price ? `${price} ${icon('cheese', 14)}` : offersAds() ? `${icon('play', 11)} ad` : `${price} ${icon('cheese', 14)}`;
     const btn = (id, ic, name, kind, price, off, note) => { const b = $(id); b.disabled = off;
       const s = note !== undefined ? note : off ? '' : sub(kind, price);
-      b.innerHTML = `<span class="hi">${icon(ic, 22)}</span>${name}<small class="${!off && !free && !held[kind] && cheese < price ? 'ad' : ''}">${s}</small>`; };
+      b.innerHTML = `<span class="hi">${icon(ic, 22)}</span>${name}<small class="${!off && !free && !held[kind] && cheese < price && offersAds() ? 'ad' : ''}">${s}</small>`; };
     const j = hintTarget(), price = j === null ? 0 : hintPrice(j);
     btn('hintBtn', 'bulb', 'Hint', 'hint', price, !edit || !price);
     const sameBoard = checkedAt !== null && checkedAt === boardNow();
