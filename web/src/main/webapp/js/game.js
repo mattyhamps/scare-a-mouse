@@ -154,6 +154,23 @@ Promise.all([
   // (Matt: they went before he could read them). The tap still does whatever it was going to do.
   function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); t._at=Date.now(); clearTimeout(t._h);
     t._h=setTimeout(()=>t.classList.remove('show'), Math.min(8000, 2500 + 50*msg.length)); }
+  // Short notes about a tap on the board ("All your animals are placed...") go in the tip box, not over the board,
+  // so they never cover its top row and tapping the board again doesn't pop one up over it. The tip comes back after
+  // the same time a toast would show, or as soon as an animal is placed, picked or moved (renderTray). If anything
+  // else writes the tip meanwhile (a hint, a check, a new level), that stays.
+  let tipNote = null;
+  function noteTip(msg){
+    const t = $('tip');
+    if (!tipNote) tipNote = { html: t.innerHTML };
+    clearTimeout(tipNote.h); tipNote.msg = msg; t.textContent = msg;
+    tipNote.h = setTimeout(endNote, Math.min(8000, 2500 + 50*msg.length));
+  }
+  function endNote(){
+    if (!tipNote) return;
+    clearTimeout(tipNote.h); const t = $('tip');
+    if (t.textContent === tipNote.msg) t.innerHTML = tipNote.html;
+    tipNote = null;
+  }
   document.addEventListener('pointerdown', () => { const t=$('toast'); if (t && t.classList.contains('show') && Date.now() - t._at > 300) { clearTimeout(t._h); t.classList.remove('show'); } }, true);
 
   // The castle: the Outside, then floors of rooms (plus the cellars below). Each area's last level is
@@ -1421,17 +1438,18 @@ Promise.all([
     if(mode!=='edit') return;
     if(occupied(x,y)) return;
     const rem=remaining();
-    if(!rem.length){ toast('All your animals are placed. Tap one twice to pick it up.'); return; }
-    if (isSwept(x, y)) { toast('No animal goes on a swept square.'); return; }
+    if(!rem.length){ noteTip('All your animals are placed. Tap one twice to pick it up.'); return; }
+    if (isSwept(x, y)) { noteTip('No animal goes on a swept square.'); return; }
     const want = revealedSquares().find(s=>s.x===x&&s.y===y);
     // placing an animal leaves nothing picked: you pick the next one yourself (Matt: it shouldn't pick it for you)
-    if (selected === null && !(want && rem.includes(want.t))) { toast('Pick an animal from your tray first.'); return; }
+    if (selected === null && !(want && rem.includes(want.t))) { noteTip('Pick an animal from your tray first.'); return; }
     const t = want && rem.includes(want.t) ? want.t : rem[Math.max(0, Math.min(selected, rem.length-1))];
     placed.push({t,x,y}); selected=null; selPlaced=null; Sound.place(); Native.haptic('place');
     renderTray(); renderAnimals(); updateButtons();
   }
 
   function renderTray(){
+    endNote();
     const rem=remaining(); const tr=$('tray');
     if(!L.inv.length){ tr.innerHTML='<span class="empty">No animals to place.</span>'; return; }
     tr.innerHTML = '<div class="lbl">Your animals</div>' + rem.map((t,i)=>`<div class="piece ${i===selected&&selPlaced===null?'sel':''}" data-i="${i}">${art(t,40)}</div>`).join('')
