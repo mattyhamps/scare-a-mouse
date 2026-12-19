@@ -5,7 +5,7 @@ The full history (what was built, room by room, and why) is in `docs/HISTORY.md`
 Update this file in every pull request: what changed, what's next, and any decision Matt made. Keep it short:
 history goes in `docs/HISTORY.md`.
 
-_Last updated: 14 December 2026 (the dailies ready for launch)._
+_Last updated: 19 December 2026 (board-tap notes in the tip box)._
 
 ## Now
 
@@ -204,6 +204,15 @@ _Last updated: 14 December 2026 (the dailies ready for launch)._
   placed, and Sweep reads "done" on the help shot. 37 cheese in every shot and no word alone on a caption line (the
   script checks both).
   Remake them after a change to the game's look.
+- **The iPhone app is with App Review** (Matt, December 2026): rejected once, then resubmitted with the in-app purchases
+  and the achievements attached. Google Play is set up; its 14-day closed test needs 12 testers.
+- **Board-tap notes go in the tip box** (19 December 2026): "All your animals are placed. Tap one twice to pick it
+  up.", "No animal goes on a swept square." and "Pick an animal from your tray first." used to pop up over the board,
+  covering its top row, and came back with every tap on the board (each tap on a square showed them again). They now
+  replace the tip for the time a toast would show, or until an animal is placed, picked or moved, then the tip comes
+  back (`noteTip` in `js/game.js`). Anything that writes the tip meanwhile (a hint, a check, a sweep) stays. The toasts
+  still over the board (a failed run, the daily's notes, the shop's thanks) already close on any tap, and tapping the
+  board doesn't bring them back.
 - **The web game stays free** (Matt, 13 December 2026): no ads and no purchases on the website (GitHub Pages doesn't
   allow commercial sites, and web purchases would need accounts). On launch day it points to the App Store wherever
   the app would offer an ad or the shop, mattyhamps.github.io gets the App Store badge, and the web game Safari's
